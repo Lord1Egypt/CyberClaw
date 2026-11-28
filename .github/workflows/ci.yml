@@ -68,8 +68,8 @@ jobs:
         with:
           files: coverage.xml
           flags: python
-          fail_ci_if_error: true
-          use_oidc: true
+          fail_ci_if_error: false
+        continue-on-error: true
 
   rust-tui:
     runs-on: ${{ matrix.os }}

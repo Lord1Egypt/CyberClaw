@@ -63,11 +63,11 @@ fn collapsed_secondary_previews_docking_until_release_and_escape_cancels() {
     use crossterm::event::{
         KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
     };
-    use ratatui::layout::Rect;
     use cyberclaw_tui::{
         events::{handle_key, handle_mouse},
         workbench::{ContainerId, Gesture, ViewId},
     };
+    use ratatui::layout::Rect;
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     app.terminal_size = Rect::new(0, 0, 120, 30);
@@ -162,12 +162,12 @@ fn collapsed_secondary_previews_docking_until_release_and_escape_cancels() {
 #[test]
 fn module_drag_previews_match_cross_sidebar_and_reordered_placements() {
     use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
-    use ratatui::layout::Rect;
     use cyberclaw_tui::{
         events::handle_mouse,
         theme,
         workbench::{ContainerId, Gesture, ViewId},
     };
+    use ratatui::layout::Rect;
 
     for (id, destination, at_top, collapsed) in [
         (ViewId::Status, ContainerId::Secondary, false, false),
@@ -480,7 +480,7 @@ fn composer_cursor_advances_by_display_cells_not_characters() {
 
     // A CJK glyph is one character but two terminal cells. Counting characters
     // would advance the caret by one and leave it trailing the text.
-    app.insert_text("Chinese");
+    app.insert_text("中");
     terminal.draw(|frame| render(frame, &app)).unwrap();
     let wide = terminal.get_cursor_position().unwrap();
     assert_eq!(
@@ -489,7 +489,7 @@ fn composer_cursor_advances_by_display_cells_not_characters() {
         "one CJK glyph must advance the caret by two cells"
     );
 
-    app.insert_text("Text");
+    app.insert_text("文");
     terminal.draw(|frame| render(frame, &app)).unwrap();
     let wider = terminal.get_cursor_position().unwrap();
     assert_eq!(wider.x - ascii.x, 4, "two CJK glyphs advance four cells");
@@ -543,8 +543,8 @@ fn task_confirmation_replaces_the_composer() {
 
 #[test]
 fn a_collapsed_view_renders_as_a_rule_with_its_title_set_in() {
-    use ratatui::layout::Rect;
     use cyberclaw_tui::workbench::ViewId;
+    use ratatui::layout::Rect;
 
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
@@ -675,9 +675,9 @@ fn settings_modal_shows_the_open_template_list_under_its_row() {
     assert!(rendered.contains("▾"));
     // Both templates are offered under the focused row.
     assert!(rendered.contains("DeepSeek"));
-    // The CJK label is measured in cells, so TestBackend pads its second
-    // column; match the glyph rather than the contiguous string.
-    assert!(rendered.contains('self'));
+    // The provider label is measured in cells; match the label text rather than
+    // the contiguous row string.
+    assert!(rendered.contains("user-defined"));
     assert!(rendered.contains("choose template"));
 }
 

@@ -1,5 +1,5 @@
-use std::time::Instant;
 use cyberclaw_tui::theme::*;
+use std::time::Instant;
 
 #[test]
 fn spinner_animates_off_the_wall_clock() {

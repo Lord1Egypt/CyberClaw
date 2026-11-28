@@ -2,13 +2,13 @@ use std::fs;
 use std::sync::mpsc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use ratatui::layout::{Position, Rect};
 use cyberclaw_tui::{
     app::{App, COMPOSER_FRAME_ROWS, COMPOSER_STATUS_ROWS},
     preferences,
     sessions::SessionState,
     workbench::{resize, ContainerId, LayoutGeometry, LayoutState, SashId, ViewId, ViewInstance},
 };
+use ratatui::layout::{Position, Rect};
 
 const COMPOSER_ROWS: u16 = COMPOSER_FRAME_ROWS + COMPOSER_STATUS_ROWS;
 

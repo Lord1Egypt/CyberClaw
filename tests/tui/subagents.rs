@@ -1,7 +1,4 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use ratatui::layout::Rect;
-use serde_json::{json, Value};
-use std::sync::mpsc;
 use cyberclaw_tui::{
     app::TranscriptKind,
     events::handle_key,
@@ -10,6 +7,9 @@ use cyberclaw_tui::{
     workbench::ViewId,
     App, AppEvent,
 };
+use ratatui::layout::Rect;
+use serde_json::{json, Value};
+use std::sync::mpsc;
 
 fn app() -> App {
     let (tx, _) = mpsc::channel();

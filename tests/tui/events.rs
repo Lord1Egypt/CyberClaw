@@ -1,5 +1,5 @@
-use std::sync::mpsc;
 use cyberclaw_tui::workbench::ViewId;
+use std::sync::mpsc;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
@@ -692,7 +692,9 @@ fn y_approves_and_clears_modal() {
 
     assert!(app.pending_execution.is_none());
     assert!(
-        app.transcript.iter().any(|i| i.text.contains("Submitted for approval")),
+        app.transcript
+            .iter()
+            .any(|i| i.text.contains("Approval has been submitted.")),
         "approval submission must be visible"
     );
 }
@@ -707,7 +709,9 @@ fn esc_denies_by_default() {
     handle_key(&mut app, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     assert!(app.pending_execution.is_none());
     assert!(
-        app.transcript.iter().any(|i| i.text.contains("The rejection has been submitted.")),
+        app.transcript
+            .iter()
+            .any(|i| i.text.contains("The rejection has been submitted.")),
         "deny must be the default decision"
     );
 }
@@ -787,10 +791,9 @@ fn approval_closed_event_clears_modal() {
     ));
     // Timeout closure: The pop-up window disappears and the reason is displayed.
     assert!(app.pending_execution.is_none());
-    assert!(app
-        .transcript
-        .iter()
-        .any(|i| i.text.contains("The approval deadline has been exceeded; the request has been automatically rejected.")));
+    assert!(app.transcript.iter().any(|i| i.text.contains(
+        "The approval deadline has been exceeded; the request has been automatically rejected."
+    )));
 }
 
 #[test]
@@ -807,7 +810,10 @@ fn approval_closed_ignores_non_matching_hash() {
             status: "approved".into(),
         },
     ));
-    assert!(app.pending_execution.is_some(), "The hash mismatch must not result in accidental closure.");
+    assert!(
+        app.pending_execution.is_some(),
+        "The hash mismatch must not result in accidental closure."
+    );
 }
 
 fn open_settings_screen(app: &mut App) {
@@ -847,7 +853,10 @@ fn typing_into_a_settings_row_requires_a_confirming_enter_each_way() {
     assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::Provider);
 
     press(&mut harness.app, KeyCode::Down);
-    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::WebsiteUrl);
+    assert_eq!(
+        focus(&harness.app),
+        cyberclaw_tui::app::LlmField::WebsiteUrl
+    );
 
     // Selecting a row is not editing it: keys do nothing until Enter.
     assert!(!editing(&harness.app));
@@ -863,7 +872,10 @@ fn typing_into_a_settings_row_requires_a_confirming_enter_each_way() {
     // …and while open, ↑/↓ cannot move the selection elsewhere.
     press(&mut harness.app, KeyCode::Down);
     press(&mut harness.app, KeyCode::Up);
-    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::WebsiteUrl);
+    assert_eq!(
+        focus(&harness.app),
+        cyberclaw_tui::app::LlmField::WebsiteUrl
+    );
 
     // Editing now takes effect: backspace eats the template's trailing slash,
     // and Home then types at the front, proving the caret is tracked per row.

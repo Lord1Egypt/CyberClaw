@@ -1,5 +1,5 @@
-use std::sync::mpsc;
 use cyberclaw_tui::workbench::ViewId;
+use std::sync::mpsc;
 
 use crate::support::AppHarness;
 use cyberclaw_tui::app::{

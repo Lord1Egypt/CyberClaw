@@ -1,11 +1,11 @@
 use std::sync::mpsc;
 
-use ratatui::{backend::TestBackend, Terminal};
 use cyberclaw_tui::{
     app::App,
     protocol::Finding,
     ui::attack_chain::{dependency_preview, render},
 };
+use ratatui::{backend::TestBackend, Terminal};
 
 #[test]
 fn dependency_preview_truncates_by_characters_not_bytes() {

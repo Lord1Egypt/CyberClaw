@@ -137,6 +137,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cyberclaw-tui"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "jsonschema",
+ "ratatui",
+ "serde",
+ "serde_json",
+ "shell-words",
+]
+
+[[package]]
 name = "darling"
 version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1127,18 +1139,6 @@ name = "vsimd"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c3082ca00d5a5ef149bb8b555a72ae84c9c59f7250f013ac822ac2e49b19c64"
-
-[[package]]
-name = "cyberclaw-tui"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "jsonschema",
- "ratatui",
- "serde",
- "serde_json",
- "shell-words",
-]
 
 [[package]]
 name = "wasi"

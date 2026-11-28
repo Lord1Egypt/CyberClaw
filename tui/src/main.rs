@@ -14,8 +14,8 @@ use crossterm::{
 // silently does nothing. Only enable it where it actually helps.
 #[cfg(unix)]
 use crossterm::event::{DisableBracketedPaste, EnableBracketedPaste};
-use ratatui::{backend::CrosstermBackend, layout::Rect, Terminal};
 use cyberclaw_tui::{events, ui, App, AppEvent};
+use ratatui::{backend::CrosstermBackend, layout::Rect, Terminal};
 
 fn main() -> io::Result<()> {
     install_panic_hook();

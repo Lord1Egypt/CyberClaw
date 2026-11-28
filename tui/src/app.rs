@@ -2016,11 +2016,14 @@ impl App {
             return;
         };
         let decision = if approve { "approve" } else { "deny" };
-        let verb = if approve { "ratify" } else { "refuse" };
+        let verb = if approve { "Approval" } else { "The rejection" };
         // Record the operator decision first, then attempt delivery: even
         // when the backend is unreachable the request expires server-side
         // (default deny), so the UI must never sit blocked on the modal.
-        self.push(TranscriptKind::Status, format!("{} has been submitted.", verb));
+        self.push(
+            TranscriptKind::Status,
+            format!("{} has been submitted.", verb),
+        );
         self.pending_execution = None;
         let sent = self.send_control_during_task(
             "execution.approval.resolve",
