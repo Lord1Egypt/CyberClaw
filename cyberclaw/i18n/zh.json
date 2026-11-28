@@ -556,7 +556,7 @@
   "cli.kb_active": "✓ The knowledge base is enabled (ChromaDB semantic search)",
   "cli.kb_fallback": "⚠ The knowledge base has been downgraded to keyword mode (chromadb is not installed).",
   "cli.kb_disabled": "✗ The knowledge base is disabled (no available data)",
-  "cli.kb_semantic_hint": "Semantic search: Run [bold]pip install cyberclaw\\\\[kb][/] to enable ChromaDB.",
+  "cli.kb_semantic_hint": "Semantic search: Run [bold]pip install cyberclaw\\[kb][/] to enable ChromaDB.",
   "tui.config_panel.section_llm": "LLM",
   "tui.config_panel.section_session": "conversation",
   "tui.config_panel.section_safety": "safe",
