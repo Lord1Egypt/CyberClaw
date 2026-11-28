@@ -1,4 +1,4 @@
-"""VulnClaw CLI module tests for main.py."""
+"""CyberClaw CLI module tests for main.py."""
 
 import io
 
@@ -16,35 +16,35 @@ class TestCLI:
         return CliRunner()
 
     def test_cli_help(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["--help"])
         assert result.exit_code == 0
-        assert "VulnClaw" in result.output or "vulnclaw" in result.output.lower()
+        assert "CyberClaw" in result.output or "cyberclaw" in result.output.lower()
         assert "TUI" in result.output
 
     def test_cli_version(self, runner):
-        from vulnclaw import __version__
-        from vulnclaw.cli.main import app
+        from cyberclaw import __version__
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["--version"])
         assert result.exit_code == 0
         assert __version__ in result.output
 
     def test_cli_manual_command(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["manual"])
 
         assert result.exit_code == 0
-        assert "VULNCLAW(1)" in result.output
+        assert "CYBERCLAW(1)" in result.output
         assert "COMMON TASK FLAGS" in result.output
         assert "--only-port" in result.output
         assert "network-scan" in result.output
         assert "--parallel-agents" in result.output
 
     def test_cli_manual_topic_markdown(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["manual", "network-scan", "--format", "markdown"])
 
@@ -54,7 +54,7 @@ class TestCLI:
         assert "### `run`" not in result.output
 
     def test_cli_man_alias_and_root_flag(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         alias_result = runner.invoke(app, ["man", "config"])
         root_result = runner.invoke(app, ["--man"])
@@ -63,10 +63,10 @@ class TestCLI:
         assert "CONFIG" in alias_result.output
         assert "llm.api_keys" in alias_result.output
         assert root_result.exit_code == 0
-        assert "VULNCLAW(1)" in root_result.output
+        assert "CYBERCLAW(1)" in root_result.output
 
     def test_cli_manual_rejects_unknown_topic(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["manual", "does-not-exist"])
 
@@ -74,16 +74,16 @@ class TestCLI:
         assert "unknown manual topic" in result.output
 
     def test_cli_init(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["init"])
         # Should not crash
         assert result.exit_code == 0
-        assert "vulnclaw" in result.output
-        assert "vulnclaw tui" in result.output
+        assert "cyberclaw" in result.output
+        assert "cyberclaw tui" in result.output
 
     def test_cli_doctor(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["doctor"])
         # Should not crash
@@ -91,34 +91,34 @@ class TestCLI:
         assert "Registered:" in result.output
         assert "Tools:" in result.output
         assert (
-            "Environment ready. Run vulnclaw to start." in result.output
+            "Environment ready. Run cyberclaw to start." in result.output
             or "Set credentials first" in result.output
         )
 
     def test_cli_config_list(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["config", "list"])
         # Should not crash
         assert result.exit_code == 0
 
     def test_cli_config_provider_list(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["config", "provider", "--list"])
         # Should show available providers
         assert result.exit_code == 0
 
     def test_cli_config_provider_set(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["config", "provider", "deepseek"])
         # Should not crash
         assert result.exit_code == 0
 
     def test_cli_kb_update(self, runner, monkeypatch, tmp_path):
-        import vulnclaw.kb.store as kb_store
-        from vulnclaw.cli.main import app
+        import cyberclaw.kb.store as kb_store
+        from cyberclaw.cli.main import app
 
         monkeypatch.setattr(kb_store, "KB_DIR", tmp_path)
         result = runner.invoke(app, ["kb", "update"])
@@ -127,7 +127,7 @@ class TestCLI:
         assert (tmp_path / "index.json").exists()
 
     def test_cli_doctor_reports_registered_tools(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["doctor"])
         assert result.exit_code == 0
@@ -137,12 +137,12 @@ class TestCLI:
     def test_cli_doctor_probe_llm_reports_no_tool_call_endpoint(self, runner, monkeypatch):
         from types import SimpleNamespace
 
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config import llm_probe
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config import llm_probe
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
 
@@ -169,12 +169,12 @@ class TestCLI:
     def test_cli_doctor_probe_llm_ok(self, runner, monkeypatch):
         from types import SimpleNamespace
 
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config import llm_probe
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config import llm_probe
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
 
@@ -198,10 +198,10 @@ class TestCLI:
         assert "LLM Probe" in result.output
 
     def test_recon_resumes_target_state(self, runner, monkeypatch, tmp_path):
-        import vulnclaw.orchestrator as orchestrator_mod
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import PentestPhase, SessionState
-        from vulnclaw.cli.main import app
+        import cyberclaw.orchestrator as orchestrator_mod
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import PentestPhase, SessionState
+        from cyberclaw.cli.main import app
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path / "targets")
         state = SessionState(target="https://example.com")
@@ -223,9 +223,9 @@ class TestCLI:
         assert calls == [("https://example.com", None)]
 
     def test_recon_no_resume_skips_target_state(self, runner, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import PentestPhase, SessionState
-        from vulnclaw.cli.main import app
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import PentestPhase, SessionState
+        from cyberclaw.cli.main import app
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path / "targets")
         state = SessionState(target="https://example.com")
@@ -237,14 +237,14 @@ class TestCLI:
         assert result.output is not None
 
     def test_repl_persistent_explicit_target_restores_history(self, runner, monkeypatch):
-        import vulnclaw.agent.core as agent_core
-        import vulnclaw.cli.main as cli_main
-        import vulnclaw.mcp.lifecycle as lifecycle_mod
-        from vulnclaw.agent.context import PentestPhase, SessionState
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.agent.core as agent_core
+        import cyberclaw.cli.main as cli_main
+        import cyberclaw.mcp.lifecycle as lifecycle_mod
+        from cyberclaw.agent.context import PentestPhase, SessionState
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
 
         old_state = SessionState(target="https://old.example")
@@ -321,9 +321,9 @@ class TestCLI:
         assert "https://new.example" in observed["user_input"]
 
     def test_report_target_mode(self, runner, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.cli.main import app
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.cli.main import app
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path / "targets")
         state = SessionState(target="https://example.com")
@@ -335,15 +335,15 @@ class TestCLI:
 
         result = runner.invoke(app, ["report", "https://example.com", "--target"])
         assert result.exit_code == 0
-        assert "Report generated" in result.output or "报告已生成" in result.output, f"Expected report confirmation in output: {result.output[:200]}"
+        assert "Report generated" in result.output or "The report has been generated." in result.output, f"Expected report confirmation in output: {result.output[:200]}"
 
     def test_repl_report_command_uses_current_session_or_target_state(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        import vulnclaw.mcp.lifecycle as lifecycle_mod
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        import cyberclaw.mcp.lifecycle as lifecycle_mod
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
 
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
@@ -362,15 +362,15 @@ class TestCLI:
         )
 
         assert result.exit_code == 0
-        assert "Report generated" in result.output or "报告已生成" in result.output
+        assert "Report generated" in result.output or "The report has been generated." in result.output
         assert "report.md" in result.output
 
     def test_run_uses_shared_orchestrator(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
 
@@ -387,11 +387,11 @@ class TestCLI:
         assert called == [("run", "https://example.com")]
 
     def test_run_generates_report_after_completion(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
 
@@ -404,7 +404,7 @@ class TestCLI:
 
         def fake_generate_report(target, **kwargs):
             report_calls.append((target, kwargs))
-            return "/tmp/vulnclaw-output/report.md"
+            return "/tmp/cyberclaw-output/report.md"
 
         monkeypatch.setattr(cli_main, "_generate_report_for_target", fake_generate_report)
 
@@ -415,11 +415,11 @@ class TestCLI:
         assert "report.md" in result.output
 
     def test_run_passes_output_flag_to_report_generation(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
 
@@ -449,12 +449,12 @@ class TestCLI:
     def test_run_engine_team_routes_to_team_supervisor(self, runner, monkeypatch):
         from types import SimpleNamespace
 
-        import vulnclaw.agent.team as team
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.agent.team as team
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         config.session.solve_max_steps = 7
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
@@ -506,11 +506,11 @@ class TestCLI:
         assert calls[0]["max_steps"] == 7
 
     def test_run_cli_constraints_are_appended_to_prompt(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         config.session.engine = "rounds"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
@@ -549,11 +549,11 @@ class TestCLI:
         assert all(value in prompts[0] for value in ("443", "example.com", "/admin"))
 
     def test_run_cli_blocked_host_and_path_are_appended_to_prompt(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         config.session.engine = "rounds"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
@@ -591,29 +591,29 @@ class TestCLI:
         assert "/internal" in prompts[0]
 
     def test_cli_blocks_command_when_allowed_actions_conflict(self, runner, monkeypatch):
-        import vulnclaw.cli._helpers as helpers_mod
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli._helpers as helpers_mod
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
         monkeypatch.setattr(
             helpers_mod,
             "_append_cli_constraints",
-            lambda prompt, only_port, only_host, only_path, blocked_host=None, blocked_path=None: f"{prompt} 仅做信息收集。",
+            lambda prompt, only_port, only_host, only_path, blocked_host=None, blocked_path=None: f"{prompt} This is for information collection only.",
         )
 
         result = runner.invoke(app, ["run", "https://example.com"])
         assert result.exit_code == 0
 
     def test_cli_blocks_command_with_explicit_allow_actions_option(self, runner):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch = pytest.MonkeyPatch()
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
@@ -623,11 +623,11 @@ class TestCLI:
         assert result.exit_code == 0
 
     def test_persistent_command_uses_correct_cycle_callback(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
 
@@ -655,14 +655,14 @@ class TestCLI:
         assert result.exit_code == 0
 
     def test_repl_persistent_interrupt_generates_final_report(self, runner, monkeypatch):
-        import vulnclaw.agent.core as agent_core
-        import vulnclaw.cli.main as cli_main
-        import vulnclaw.mcp.lifecycle as lifecycle_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.cli.main import app
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.agent.core as agent_core
+        import cyberclaw.cli.main as cli_main
+        import cyberclaw.mcp.lifecycle as lifecycle_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.cli.main import app
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
 
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
@@ -706,13 +706,13 @@ class TestCLI:
         )
 
         assert result.exit_code == 0
-        assert "Final report" in result.output or "最终报告" in result.output
+        assert "Final report" in result.output or "final report" in result.output
         assert "final.md" in result.output
 
     def test_target_state_list_and_clear(self, runner, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.cli.main import app
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.cli.main import app
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path / "targets")
         state = SessionState(target="https://example.com")
@@ -720,16 +720,16 @@ class TestCLI:
 
         result_list = runner.invoke(app, ["target-state", "list", "https://example.com"])
         assert result_list.exit_code == 0
-        assert "snapshot" in result_list.output.lower() or "蹇収" in result_list.output
+        assert "snapshot" in result_list.output.lower() or "Jian Kuo" in result_list.output
 
         result_clear = runner.invoke(app, ["target-state", "clear", "https://example.com"])
         assert result_clear.exit_code == 0
         assert result_clear.output
 
     def test_target_state_preview_and_diff(self, runner, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.cli.main import app
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.cli.main import app
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path / "targets")
 
@@ -762,7 +762,7 @@ class TestCLI:
 
     @pytest.mark.asyncio
     async def test_repl_runner_executes_post_hook(self):
-        from vulnclaw.repl_runner import run_repl_call
+        from cyberclaw.repl_runner import run_repl_call
 
         observed = []
 
@@ -779,11 +779,11 @@ class TestCLI:
 
     def _patch_repl_chat(self, monkeypatch):
         """Patch the classic REPL so a fake ``AgentCore.chat`` drives it."""
-        import vulnclaw.cli.main as cli_main
-        import vulnclaw.mcp.lifecycle as lifecycle_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.main as cli_main
+        import cyberclaw.mcp.lifecycle as lifecycle_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         monkeypatch.setattr(cli_main, "load_config", lambda: config)
         monkeypatch.setattr(
@@ -793,29 +793,29 @@ class TestCLI:
 
     def test_repl_chat_surfaces_llm_error_before_streaming(self, runner, monkeypatch):
         """Single-turn chat errors raised before the first token must reach the user."""
-        import vulnclaw.agent.core as agent_core
-        from vulnclaw.agent.runtime_state import AgentResult
-        from vulnclaw.cli.main import app
+        import cyberclaw.agent.core as agent_core
+        from cyberclaw.agent.runtime_state import AgentResult
+        from cyberclaw.cli.main import app
 
         self._patch_repl_chat(monkeypatch)
 
         async def fake_chat(self, user_input, target=None, *, stream_sink=None, **kwargs):
             # Mirrors AgentCore.chat() when call_llm raises before any token
             # streams: the error lands in result.output, the sink saw nothing.
-            return AgentResult(output="[!] Agent 错误: boom", target=target)
+            return AgentResult(output="[!] Agent error: boom", target=target)
 
         monkeypatch.setattr(agent_core.AgentCore, "chat", fake_chat)
 
         result = runner.invoke(app, ["repl"], input="hey\nexit\n")
 
         assert result.exit_code == 0
-        assert "[!] Agent 错误: boom" in result.output
+        assert "[!] Agent error: boom" in result.output
 
     def test_repl_chat_does_not_reprint_streamed_output(self, runner, monkeypatch):
         """The chat error fix must not duplicate output already streamed to the terminal."""
-        import vulnclaw.agent.core as agent_core
-        from vulnclaw.agent.runtime_state import AgentResult
-        from vulnclaw.cli.main import app
+        import cyberclaw.agent.core as agent_core
+        from cyberclaw.agent.runtime_state import AgentResult
+        from cyberclaw.cli.main import app
 
         self._patch_repl_chat(monkeypatch)
 
@@ -833,7 +833,7 @@ class TestCLI:
         assert result.output.count("streamed answer") == 1
 
     def test_cli_kb_info(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["kb", "info"])
         # kb info might not exist in all versions, just verify no crash
@@ -841,8 +841,8 @@ class TestCLI:
 
     def test_cli_no_args(self, runner, monkeypatch):
         """Running with no args should open the original CLI/REPL by default."""
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
 
         called = []
         monkeypatch.setattr(cli_main, "_run_repl", lambda: called.append("repl"))
@@ -852,8 +852,8 @@ class TestCLI:
         assert called == ["repl"]
 
     def test_repl_command_starts_classic_repl(self, runner, monkeypatch):
-        import vulnclaw.cli.main as cli_main
-        from vulnclaw.cli.main import app
+        import cyberclaw.cli.main as cli_main
+        from cyberclaw.cli.main import app
 
         called = []
         monkeypatch.setattr(cli_main, "_run_repl", lambda: called.append("repl"))
@@ -863,9 +863,9 @@ class TestCLI:
         assert called == ["repl"]
 
     def test_tui_once_renders_workbench(self, runner):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.cli.main import app
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.cli.main import app
+        from cyberclaw.i18n import init_i18n
 
         init_i18n(lang="zh")
         tui_mod.rebuild_translations()
@@ -875,17 +875,17 @@ class TestCLI:
             init_i18n(lang="zh")
             tui_mod.rebuild_translations()
         assert result.exit_code == 0
-        assert "VulnClaw TUI" in result.output
-        assert "授权目标" in result.output
-        assert "运行概览" in result.output
-        assert "未选择目标" in result.output
-        assert "安全边界" in result.output
-        # [修改] 新版 TUI 使用 slash 命令系统替代了数字菜单, 移除 "操作菜单" 断言
+        assert "CyberClaw TUI" in result.output
+        assert "Authorization Objectives" in result.output
+        assert "Operational Overview" in result.output
+        assert "No target selected" in result.output
+        assert "safety limits" in result.output
+        # [Modification] The new version of TUI replaces the numeric menu system with a slash-command system and removes the "Operation Menu" assertion.
 
     def test_tui_once_renders_target_overview(self, runner, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.cli.main import app
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.cli.main import app
+        from cyberclaw.i18n import init_i18n
 
         monkeypatch.setattr(
             tui_mod,
@@ -919,17 +919,17 @@ class TestCLI:
             init_i18n(lang="zh")
             tui_mod.rebuild_translations()
         assert result.exit_code == 0
-        assert "2 个快照" in result.output
-        assert "3 个风险" in result.output
-        assert "限定端口: 443" in result.output
-        assert "限定路径: /admin" in result.output
-        assert "严格模式" in result.output
-        assert "1 次" in result.output
+        assert "2 snapshots" in result.output
+        assert "3 risks" in result.output
+        assert "Restricted port: 443" in result.output
+        assert "Constrained path: /admin" in result.output
+        assert "Strict mode" in result.output
+        assert "1 time" in result.output
 
     def test_tui_once_accepts_prefilled_target(self, runner):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.cli.main import app
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.cli.main import app
+        from cyberclaw.i18n import init_i18n
 
         init_i18n(lang="zh")
         tui_mod.rebuild_translations()
@@ -952,13 +952,13 @@ class TestCLI:
             tui_mod.rebuild_translations()
         assert result.exit_code == 0
         assert "https://example.com" in result.output
-        assert "快速摸底" in result.output
+        assert "Rapid preliminary assessment" in result.output
         assert "443" in result.output
 
     def test_tui_dry_run_renders_launch_summary(self, runner):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.cli.main import app
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.cli.main import app
+        from cyberclaw.i18n import init_i18n
 
         init_i18n(lang="zh")
         tui_mod.rebuild_translations()
@@ -988,22 +988,22 @@ class TestCLI:
             init_i18n(lang="zh")
             tui_mod.rebuild_translations()
         assert result.exit_code == 0
-        assert "启动摘要" in result.output
-        assert "vulnclaw scan https://example.com" in result.output
+        assert "Startup Summary" in result.output
+        assert "cyberclaw scan https://example.com" in result.output
         assert "--only-port 443" in result.output
         assert "--only-path /admin" in result.output
         assert "--blocked-host staging.example.com" in result.output
 
     def test_tui_rejects_unknown_mode(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["tui", "--mode", "unknown", "--dry-run"])
         assert result.exit_code == 1
         assert "Unknown TUI mode" in result.output
 
     def test_tui_interactive_launch_builds_task_draft(self, runner, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.cli.main import app
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.cli.main import app
 
         launched = []
 
@@ -1034,10 +1034,10 @@ class TestCLI:
         import json
         import sys
 
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         captured = {}
-        monkeypatch.setattr(tui_mod, "_find_tui_binary", lambda: "/tmp/vulnclaw-tui")
+        monkeypatch.setattr(tui_mod, "_find_tui_binary", lambda: "/tmp/cyberclaw-tui")
 
         def fake_call(args, *, env):
             captured["args"] = args
@@ -1056,16 +1056,16 @@ class TestCLI:
             tui_mod.run_tui(initial_state=state)
 
         assert caught.value.code == 0
-        assert captured["args"] == ["/tmp/vulnclaw-tui"]
-        assert captured["env"]["VULNCLAW_PYTHON"] == sys.executable
-        bootstrap = json.loads(captured["env"]["VULNCLAW_TUI_BOOTSTRAP"])
+        assert captured["args"] == ["/tmp/cyberclaw-tui"]
+        assert captured["env"]["CYBERCLAW_PYTHON"] == sys.executable
+        bootstrap = json.loads(captured["env"]["CYBERCLAW_TUI_BOOTSTRAP"])
         assert bootstrap["target"] == "https://example.test"
         assert bootstrap["command"] == "scan"
         assert bootstrap["only_port"] == 443
         assert bootstrap["allow_actions"] == ["recon", "scan", "exploit"]
 
     def test_tui_scope_prompt_updates_action_constraints(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         state = tui_mod.TuiState(target="https://example.com")
         # Test scope parsing via _cmd_scope with inline arguments
@@ -1092,7 +1092,7 @@ class TestCLI:
         assert "--block-actions exploit,post_exploitation" in draft.command_line
 
     def test_tui_slash_dot_flag_applies_scope_state(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         session = {"state": tui_mod.TuiState(), "_message": "", "_prompt": None}
 
@@ -1105,7 +1105,7 @@ class TestCLI:
         assert session["state"].resume is False
 
     def test_tui_slash_dot_flag_without_value_shows_skill_help(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         session = {"state": tui_mod.TuiState(), "_message": "", "_prompt": None}
 
@@ -1115,10 +1115,10 @@ class TestCLI:
         assert "--only-port" in session["_prompt"][1]
 
     def test_tui_persist_scope_state_writes_config(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         state = tui_mod.TuiState(
             only_host="example.com",
             only_port="443",
@@ -1132,7 +1132,7 @@ class TestCLI:
         )
         saved = []
         monkeypatch.setattr(
-            "vulnclaw.config.settings.save_config", lambda cfg: saved.append(cfg)
+            "cyberclaw.config.settings.save_config", lambda cfg: saved.append(cfg)
         )
 
         tui_mod._persist_scope_state(state, config)
@@ -1146,10 +1146,10 @@ class TestCLI:
         assert sc.tui_scope_resume is False
 
     def test_tui_restore_scope_state_reads_config(self):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         sc = config.session
         sc.tui_scope_only_host = "example.com"
         sc.tui_scope_only_port = "443"
@@ -1169,20 +1169,20 @@ class TestCLI:
         assert state.resume is True
 
     def test_tui_persist_restore_resume_round_trip(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         resume_state = tui_mod.TuiState(resume=True)
         nosave = []
 
         monkeypatch.setattr(
-            "vulnclaw.config.settings.save_config", lambda cfg: nosave.append(cfg)
+            "cyberclaw.config.settings.save_config", lambda cfg: nosave.append(cfg)
         )
         tui_mod._persist_scope_state(resume_state, config)
         assert nosave[0].session.tui_scope_resume is True
 
-        config2 = VulnClawConfig()
+        config2 = CyberClawConfig()
         config2.session.tui_scope_resume = True
         restored = tui_mod.TuiState(resume=False)
 
@@ -1190,10 +1190,10 @@ class TestCLI:
         assert restored.resume is True
 
     def test_tui_restore_scope_preserves_cli_explicit(self):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.session.tui_scope_only_host = "persisted.example.com"
         config.session.tui_scope_mode = "deep"
 
@@ -1203,7 +1203,7 @@ class TestCLI:
         assert state.mode == "quick"
 
     def test_tui_slash_palette_includes_available_skills(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         entries = dict(tui_mod.build_slash_palette_entries())
 
@@ -1214,7 +1214,7 @@ class TestCLI:
         assert "quit" in entries
 
     def test_tui_skill_slash_without_args_shows_skill_help(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         session = {"state": tui_mod.TuiState(), "_message": "", "_prompt": None}
 
@@ -1224,7 +1224,7 @@ class TestCLI:
         assert "/ctf-web skill" in session["_prompt"][1]
 
     def test_skill_slash_with_args_requires_target_by_default(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         monkeypatch.setattr(
             tui_mod,
@@ -1240,7 +1240,7 @@ class TestCLI:
         assert session.get("_action") != "launch"
 
     def test_self_discovering_skill_launches_without_target(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         # A skill declaring ``requires_target: false`` (e.g. hackerone) discovers
         # its target from args, so it launches with no preset target.
@@ -1259,14 +1259,14 @@ class TestCLI:
         assert session["_action"] == "launch"
         assert (
             session["_nl_text"]
-            == "Use VulnClaw skill hackerone. https://hackerone.com/example"
+            == "Use CyberClaw skill hackerone. https://hackerone.com/example"
         )
         # The scope link stands in as the target so the launched subprocess
         # records a real target rather than the "<target>" placeholder.
         assert session["state"].target == "https://hackerone.com/example"
 
     def test_self_discovering_skill_keeps_preset_target(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         monkeypatch.setattr(
             tui_mod,
@@ -1289,11 +1289,11 @@ class TestCLI:
         assert session["state"].target == "https://preset.example"
 
     def test_tui_runtime_diagnostic_panel_renders_environment_summary(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.i18n import init_i18n
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "test-key"
         config.llm.provider = "openai"
         config.llm.model = "gpt-test"
@@ -1311,7 +1311,7 @@ class TestCLI:
         def fake_get_mcp_diagnostics():
             return DummyMCPDiagnostics()
 
-        import vulnclaw.mcp.diagnostics as mcp_diag_mod
+        import cyberclaw.mcp.diagnostics as mcp_diag_mod
 
         monkeypatch.setattr(mcp_diag_mod, "get_mcp_diagnostics", fake_get_mcp_diagnostics)
         rendered = tui_mod.Console(
@@ -1328,19 +1328,19 @@ class TestCLI:
         finally:
             init_i18n(lang="zh")
 
-        assert "环境诊断" in output
+        assert "Environmental Diagnosis" in output
         assert "v20.0.0" in output
         assert "openai" in output
         assert "gpt-test" in output
-        assert "已配置" in output
+        assert "Already configured" in output
         assert "3 registered" in output
         assert "5" in output
 
     def test_tui_llm_config_prompt_saves_provider_and_api_key(self, monkeypatch):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         # _edit_llm_config flow:
         #   provider → base_url → auth_mode → api_keys → api_key
         #   → model → chatgpt_auto_proxy → max_tokens → max_context_tokens
@@ -1381,8 +1381,8 @@ class TestCLI:
     def test_config_tui_escape_exits_without_saving(self, monkeypatch):
         from rich.console import Console as RichConsole
 
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
         answers = iter(["llm", "\x1b"])
         saved = []
@@ -1394,7 +1394,7 @@ class TestCLI:
             color_system=None,
         )
 
-        monkeypatch.setattr(tui_mod, "load_config", VulnClawConfig)
+        monkeypatch.setattr(tui_mod, "load_config", CyberClawConfig)
         monkeypatch.setattr(tui_mod, "save_config", lambda cfg: saved.append(cfg))
         monkeypatch.setattr(
             tui_mod, "_read_config_prompt_raw", lambda *args, **kwargs: next(answers)
@@ -1409,10 +1409,10 @@ class TestCLI:
     def test_config_tui_llm_editor_shows_models_for_selected_provider(self, monkeypatch):
         from rich.console import Console as RichConsole
 
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "sk-test"
         answers = iter(
             [
@@ -1459,10 +1459,10 @@ class TestCLI:
 
 
 class TestClassicReplSlashPalette:
-    """Classic `vulnclaw` REPL: '/' skill palette and '/.' flag-skill wiring."""
+    """Classic `cyberclaw` REPL: '/' skill palette and '/.' flag-skill wiring."""
 
     def test_skill_entries_are_skills_only(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         entries = dict(tui_mod.list_skill_palette_entries())
 
@@ -1473,7 +1473,7 @@ class TestClassicReplSlashPalette:
         assert "mode" not in entries
 
     def test_skill_entries_filter_by_prefix(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         names = {name for name, _ in tui_mod.list_skill_palette_entries("re")}
 
@@ -1482,10 +1482,10 @@ class TestClassicReplSlashPalette:
         assert all(name.startswith("re") for name in names)
 
     def test_skill_description_localizes_by_language(self):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.i18n import init_i18n
 
-        skill = {"name": "recon", "description": "信息收集流程 — 被动+主动侦察"}
+        skill = {"name": "recon", "description": "Information Collection Process — Passive + Active Reconnaissance"}
         try:
             init_i18n(lang="en")
             english = tui_mod.skill_display_description(skill)
@@ -1496,11 +1496,11 @@ class TestClassicReplSlashPalette:
 
         # English catalog override applies; zh falls back to the frontmatter.
         assert english == "Reconnaissance workflow — passive and active recon"
-        assert chinese == "信息收集流程 — 被动+主动侦察"
+        assert chinese == "Information Collection Process — Passive + Active Reconnaissance"
 
     def test_skill_description_falls_back_when_untranslated(self):
-        import vulnclaw.cli.tui as tui_mod
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.tui as tui_mod
+        from cyberclaw.i18n import init_i18n
 
         skill = {"name": "no-such-skill", "description": "raw frontmatter"}
         try:
@@ -1510,7 +1510,7 @@ class TestClassicReplSlashPalette:
             init_i18n()
 
     def test_bare_slash_prompts_for_a_skill_name(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/")
 
@@ -1518,7 +1518,7 @@ class TestClassicReplSlashPalette:
         assert "skill name" in result.text
 
     def test_unknown_skill_reports_error(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/not-a-real-skill")
 
@@ -1526,7 +1526,7 @@ class TestClassicReplSlashPalette:
         assert "Unknown skill" in result.text
 
     def test_skill_without_task_shows_help(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/recon")
 
@@ -1534,15 +1534,15 @@ class TestClassicReplSlashPalette:
         assert "recon" in result.text
 
     def test_skill_with_task_rewrites_to_agent_prompt(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/recon scan the box")
 
         assert result.kind == "run"
-        assert result.text == "Use VulnClaw skill recon. scan the box"
+        assert result.text == "Use CyberClaw skill recon. scan the box"
 
     def test_flag_target_sets_target(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/.target example.com")
 
@@ -1550,7 +1550,7 @@ class TestClassicReplSlashPalette:
         assert result.value == "example.com"
 
     def test_flag_target_without_value_asks_for_host(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/.target")
 
@@ -1558,7 +1558,7 @@ class TestClassicReplSlashPalette:
         assert "host value" in result.text
 
     def test_non_target_flag_is_guidance_only(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         # B1 wiring: mode/scope flags render guidance, they do not mutate state.
         result = dispatch_repl_slash("/.mode")
@@ -1567,7 +1567,7 @@ class TestClassicReplSlashPalette:
         assert "/.mode" in result.text
 
     def test_unknown_flag_skill_reports_error(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/.zzz-not-a-flag")
 
@@ -1577,7 +1577,7 @@ class TestClassicReplSlashPalette:
     def test_completer_offers_commands_and_skills_on_bare_slash(self):
         from prompt_toolkit.document import Document
 
-        from vulnclaw.cli.tui import build_repl_slash_completer, list_repl_palette_entries
+        from cyberclaw.cli.tui import build_repl_slash_completer, list_repl_palette_entries
 
         completer = build_repl_slash_completer()
         completions = list(completer.get_completions(Document("/", 1), None))
@@ -1587,7 +1587,7 @@ class TestClassicReplSlashPalette:
         assert [c.text for c in completions[:3]] == ["config", "language", "wizard"]
 
     def test_completion_style_keeps_terminal_background(self):
-        from vulnclaw.cli.tui import build_repl_slash_style
+        from cyberclaw.cli.tui import build_repl_slash_style
 
         rules = dict(build_repl_slash_style().style_rules)
         completion_rules = {
@@ -1606,7 +1606,7 @@ class TestClassicReplSlashPalette:
     def test_completer_stops_after_skill_is_chosen(self):
         from prompt_toolkit.document import Document
 
-        from vulnclaw.cli.tui import build_repl_slash_completer
+        from cyberclaw.cli.tui import build_repl_slash_completer
 
         completer = build_repl_slash_completer()
         text = "/recon scan"
@@ -1615,7 +1615,7 @@ class TestClassicReplSlashPalette:
         assert completions == []
 
     def test_prompt_session_is_none_without_a_tty(self, monkeypatch):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         monkeypatch.setattr(main_mod.sys.stdin, "isatty", lambda: False)
 
@@ -1624,7 +1624,7 @@ class TestClassicReplSlashPalette:
     def test_prompt_session_uses_terminal_background_completion_style(self, monkeypatch):
         import prompt_toolkit
 
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         captured: dict[str, object] = {}
 
@@ -1651,7 +1651,7 @@ class TestClassicReplSlashPalette:
         assert rules["completion-menu.completion.current"].endswith("noreverse")
 
     def test_config_command_dispatches(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/config")
 
@@ -1660,7 +1660,7 @@ class TestClassicReplSlashPalette:
         assert result.text == ""
 
     def test_config_alias_dispatches(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/cfg")
 
@@ -1668,7 +1668,7 @@ class TestClassicReplSlashPalette:
         assert result.value == "config"
 
     def test_language_command_carries_argument(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/language en")
 
@@ -1677,7 +1677,7 @@ class TestClassicReplSlashPalette:
         assert result.text == "en"
 
     def test_language_alias_dispatches(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/lang")
 
@@ -1685,7 +1685,7 @@ class TestClassicReplSlashPalette:
         assert result.value == "language"
 
     def test_experience_command_dispatches_without_args(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/experience")
 
@@ -1694,7 +1694,7 @@ class TestClassicReplSlashPalette:
         assert result.text == ""
 
     def test_experience_alias_and_subcommand_carry_args(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/exp show L1")
 
@@ -1703,7 +1703,7 @@ class TestClassicReplSlashPalette:
         assert result.text == "show L1"
 
     def test_learn_command_carries_run_name(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/learn my-run")
 
@@ -1712,7 +1712,7 @@ class TestClassicReplSlashPalette:
         assert result.text == "my-run"
 
     def test_feedback_command_carries_full_argument(self):
-        from vulnclaw.cli.tui import dispatch_repl_slash
+        from cyberclaw.cli.tui import dispatch_repl_slash
 
         result = dispatch_repl_slash("/feedback my-run 4 solid recon coverage")
 
@@ -1721,7 +1721,7 @@ class TestClassicReplSlashPalette:
         assert result.text == "my-run 4 solid recon coverage"
 
     def test_experience_and_learn_and_feedback_in_palette(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         names = [name for name, _ in tui_mod.list_repl_palette_entries()]
 
@@ -1729,7 +1729,7 @@ class TestClassicReplSlashPalette:
             assert expected in names
 
     def test_repl_palette_lists_commands_before_skills(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         entries = tui_mod.list_repl_palette_entries()
         names = [name for name, _ in entries]
@@ -1738,7 +1738,7 @@ class TestClassicReplSlashPalette:
         assert "recon" in names  # skills still follow the commands
 
     def test_run_repl_command_routes_experience_to_handler(self, monkeypatch):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         seen = {}
         monkeypatch.setattr(main_mod, "_repl_experience", lambda args: seen.setdefault("args", args))
@@ -1749,7 +1749,7 @@ class TestClassicReplSlashPalette:
         assert out == "cfg"  # experience is read/side-effecting; config passes through
 
     def test_run_repl_command_routes_learn_and_feedback(self, monkeypatch):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         calls = {}
         monkeypatch.setattr(
@@ -1766,7 +1766,7 @@ class TestClassicReplSlashPalette:
         assert calls["feedback"] == ("my-run 5 great", "cfg")
 
     def test_parse_edit_flags_extracts_both_values(self):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         context_val, lesson_val, error = main_mod._parse_edit_flags(
             ["--context", "new ctx", "--lesson", "new lesson"]
@@ -1777,7 +1777,7 @@ class TestClassicReplSlashPalette:
         assert error is None
 
     def test_parse_edit_flags_rejects_flag_as_value(self):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         context_val, lesson_val, error = main_mod._parse_edit_flags(
             ["--lesson", "--context", "foo"]
@@ -1788,21 +1788,21 @@ class TestClassicReplSlashPalette:
         assert "--lesson needs a value" in error
 
     def test_parse_edit_flags_rejects_missing_trailing_value(self):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         _, _, error = main_mod._parse_edit_flags(["--context"])
 
         assert "--context needs a value" in error
 
     def test_parse_edit_flags_rejects_unquoted_extra_token(self):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         _, _, error = main_mod._parse_edit_flags(["--lesson", "prefer", "double"])
 
         assert "Unexpected argument: double" in error
 
     def test_experience_show_rejects_unsafe_lesson_id(self):
-        from vulnclaw.cli import experience_ops
+        from cyberclaw.cli import experience_ops
 
         result = experience_ops.render_lesson("../../foo")
 
@@ -1810,7 +1810,7 @@ class TestClassicReplSlashPalette:
         assert "Lesson not found" in str(result.renderable)
 
     def test_experience_status_survives_unwritable_store(self, monkeypatch):
-        from vulnclaw.cli import experience_ops
+        from cyberclaw.cli import experience_ops
 
         class _Boom:
             def approve(self, lesson_id):
@@ -1827,7 +1827,7 @@ class TestClassicReplSlashPalette:
         assert "Could not write the experience store" in str(result.renderable)
 
     def test_experience_edit_survives_unwritable_store(self, monkeypatch):
-        from vulnclaw.cli import experience_ops
+        from cyberclaw.cli import experience_ops
 
         class _Boom:
             def update(self, lesson_id, *, context=None, lesson=None):
@@ -1841,8 +1841,8 @@ class TestClassicReplSlashPalette:
         assert "Could not write the experience store" in str(result.renderable)
 
     def test_feedback_survives_unwritable_run_dir(self, monkeypatch, tmp_path):
-        from vulnclaw.cli import experience_ops
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.cli import experience_ops
+        from cyberclaw.config.schema import CyberClawConfig
 
         class _RunContext:
             manifest = {"status": "completed"}
@@ -1852,24 +1852,24 @@ class TestClassicReplSlashPalette:
                 raise AssertionError("should not be reached")
 
         monkeypatch.setattr(
-            "vulnclaw.run_context.load_run_context",
+            "cyberclaw.run_context.load_run_context",
             lambda *args, **kwargs: _RunContext(),
         )
 
         def _boom(run_dir, *, rating, notes):
             raise OSError("permission denied")
 
-        monkeypatch.setattr("vulnclaw.feedback.save_feedback", _boom)
+        monkeypatch.setattr("cyberclaw.feedback.save_feedback", _boom)
 
         result = experience_ops.save_run_feedback(
-            "run-1", rating=4, notes="solid", config=VulnClawConfig()
+            "run-1", rating=4, notes="solid", config=CyberClawConfig()
         )
 
         assert result.ok is False
         assert "Could not save feedback" in str(result.renderable)
 
     def test_tui_palette_excludes_repl_only_learning_commands(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         entries = dict(tui_mod.build_slash_palette_entries())
         repl_entries = dict(tui_mod.list_repl_palette_entries())
@@ -1879,7 +1879,7 @@ class TestClassicReplSlashPalette:
             assert cmd in repl_entries
 
     def test_repl_palette_filters_commands_by_prefix(self):
-        import vulnclaw.cli.tui as tui_mod
+        import cyberclaw.cli.tui as tui_mod
 
         names = [name for name, _ in tui_mod.list_repl_palette_entries("co")]
 
@@ -1887,9 +1887,9 @@ class TestClassicReplSlashPalette:
         assert "language" not in names
 
     def test_language_switch_updates_config(self, monkeypatch):
-        import vulnclaw.cli.main as main_mod
-        import vulnclaw.cli.tui as tui_mod
-        import vulnclaw.i18n as i18n_mod
+        import cyberclaw.cli.main as main_mod
+        import cyberclaw.cli.tui as tui_mod
+        import cyberclaw.i18n as i18n_mod
 
         saved = {}
         monkeypatch.setattr(main_mod, "save_config", lambda cfg: saved.setdefault("cfg", cfg))
@@ -1919,8 +1919,8 @@ class TestClassicReplSlashPalette:
         assert agent.applied is cfg
 
     def test_repl_prompt_localizes_chinese_phase_when_language_is_english(self, monkeypatch):
-        import vulnclaw.cli.main as main_mod
-        from vulnclaw.i18n import init_i18n
+        import cyberclaw.cli.main as main_mod
+        from cyberclaw.i18n import init_i18n
 
         prompts = []
 
@@ -1932,15 +1932,15 @@ class TestClassicReplSlashPalette:
         monkeypatch.setattr(main_mod, "console", _Console())
         init_i18n(lang="en")
         try:
-            assert main_mod._read_repl_line(None, "127.0.0.1:3000", "就绪", True) == "exit"
+            assert main_mod._read_repl_line(None, "127.0.0.1:3000", "ready", True) == "exit"
         finally:
             init_i18n(lang="zh")
 
         assert "Ready" in prompts[0]
-        assert "就绪" not in prompts[0]
+        assert "ready" not in prompts[0]
 
     def test_language_switch_rejects_unknown(self, monkeypatch):
-        import vulnclaw.cli.main as main_mod
+        import cyberclaw.cli.main as main_mod
 
         called = {"saved": False}
         monkeypatch.setattr(
@@ -1963,8 +1963,8 @@ class TestClassicReplSlashPalette:
         assert called["saved"] is False
 
     def test_agent_apply_config_resets_client(self):
-        from vulnclaw.agent.core import AgentCore
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.agent.core import AgentCore
+        from cyberclaw.config.settings import load_config
 
         config = load_config()
         agent = AgentCore.__new__(AgentCore)
@@ -1986,38 +1986,38 @@ class TestCLISubCommands:
         return CliRunner()
 
     def test_run_help(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["run", "--help"])
         assert result.exit_code == 0
 
     def test_recon_help(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["recon", "--help"])
         assert result.exit_code == 0
 
     def test_scan_help(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["scan", "--help"])
         assert result.exit_code == 0
 
     def test_report_help(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["report", "--help"])
         assert result.exit_code == 0
 
     def test_repl_help(self, runner):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         result = runner.invoke(app, ["repl", "--help"])
         assert result.exit_code == 0
 
     def test_run_with_prompt_option(self, runner):
-        # [修改] 2026-06-10 Nyaecho - 添加 --prompt 选项测试
-        from vulnclaw.cli.main import app
+        # [Modification] 2026-06-10 Nyaecho – Added the `--prompt` option for testing.
+        from cyberclaw.cli.main import app
 
         # Test that --prompt option is accepted and doesn't crash
         # We expect failure due to missing target, but the option should be parsed

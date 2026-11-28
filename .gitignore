@@ -1,4 +1,4 @@
-# Python
+#Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -20,7 +20,7 @@ pip-wheel-metadata/
 venv/
 env/
 
-# IDE
+#IDE
 .idea/
 .vscode/
 *.swp
@@ -32,34 +32,34 @@ env/
 Thumbs.db
 Desktop.ini
 
-# VulnClaw runtime
-.vulnclaw/
+# CyberClaw runtime
+.cyberclaw/
 .workbuddy/
 .trae/
 sessions/
 reports/
 pocs/
 
-# Test / coverage
+#Test/coverage
 .pytest_cache/
 htmlcov/
 .coverage
 .coverage.*
 coverage.xml
 
-# Environment / secrets
+#Environment/secrets
 .env
 .env.*
 !.env.example
 
-# Temp / local files
+# Temp/local files
 *.tmp
 *.bak
 *.log
 _test_output*.txt
 _test_report_raw.txt
 
-# Frontend build / deps
+# Frontend build/deps
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
@@ -84,9 +84,9 @@ AGENTS.md
 # Local docs / local-only artifacts
 docs/
 .test-tmp/
-版本号文件.png
+Version number file.png
 
-# 开发中途产生的临时文件
+# Temporary files generated during development
 .projectHelp/
 # Rust TUI build artifacts
 tui/target/

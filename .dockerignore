@@ -32,8 +32,8 @@ frontend/.vite/
 frontend/.npm-cache/
 frontend/*.tsbuildinfo
 
-# VulnClaw runtime state (lives in the /data volume)
-.vulnclaw/
+# CyberClaw runtime state (lives in the /data volume)
+.cyberclaw/
 sessions/
 reports/
 pocs/

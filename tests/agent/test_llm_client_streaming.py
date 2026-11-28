@@ -10,11 +10,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from vulnclaw.agent.subagent.models import SubagentContext
+from cyberclaw.agent.subagent.models import SubagentContext
 
 
 def test_subagent_usage_estimates_provider_omitted_fields():
-    from vulnclaw.agent.subagent.budget import record_usage
+    from cyberclaw.agent.subagent.budget import record_usage
 
     agent = SimpleNamespace(
         _subagent_ctx=SubagentContext(
@@ -37,8 +37,8 @@ def test_subagent_usage_estimates_provider_omitted_fields():
 
 
 def test_model_context_cap_compacts_one_oversized_recent_message():
-    from vulnclaw.agent.llm_client import _fit_context_window
-    from vulnclaw.agent.token_counter import estimate_tokens
+    from cyberclaw.agent.llm_client import _fit_context_window
+    from cyberclaw.agent.token_counter import estimate_tokens
 
     agent = SimpleNamespace(
         _subagent_ctx=SubagentContext(depth=1),
@@ -65,11 +65,11 @@ def test_model_context_cap_compacts_one_oversized_recent_message():
 
 
 def test_tool_loop_context_stays_within_hot_budget_and_keeps_tool_exchanges():
-    from vulnclaw.agent.llm_client import (
+    from cyberclaw.agent.llm_client import (
         _fit_tool_loop_context,
         _tool_loop_target_budget,
     )
-    from vulnclaw.agent.token_counter import estimate_tokens
+    from cyberclaw.agent.token_counter import estimate_tokens
 
     agent = SimpleNamespace(context=SimpleNamespace(max_tokens=1_200))
     round_message = {"role": "user", "content": "current task must remain visible"}
@@ -112,13 +112,13 @@ def test_tool_loop_context_stays_within_hot_budget_and_keeps_tool_exchanges():
 
 
 def test_tool_loop_uses_stable_prefix_until_high_water_then_falls_to_target():
-    from vulnclaw.agent.llm_client import (
+    from cyberclaw.agent.llm_client import (
         _build_tool_loop_messages,
         _fit_tool_loop_context,
         _tool_loop_hot_budget,
         _tool_loop_target_budget,
     )
-    from vulnclaw.agent.token_counter import estimate_tokens
+    from cyberclaw.agent.token_counter import estimate_tokens
 
     history = [
         {"role": "user", "content": "previous evidence " + "h" * 2_000},
@@ -200,7 +200,7 @@ class TestNullSink:
 
     def test_null_sink_on_status(self):
         """on_status should do nothing."""
-        from vulnclaw.agent.llm_client import _NullSink
+        from cyberclaw.agent.llm_client import _NullSink
 
         sink = _NullSink()
         # Should not raise
@@ -213,7 +213,7 @@ class TestNullSink:
 
     def test_null_sink_returns_none(self):
         """All methods should return None."""
-        from vulnclaw.agent.llm_client import _NullSink
+        from cyberclaw.agent.llm_client import _NullSink
 
         sink = _NullSink()
         assert sink.on_status("msg") is None
@@ -230,7 +230,7 @@ class TestCallLlmStream:
     @pytest.mark.asyncio
     async def test_stream_tokens_accumulated(self):
         """Test that stream tokens are accumulated correctly."""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         # Mock agent
         agent = MagicMock()
@@ -291,7 +291,7 @@ class TestCallLlmStream:
     @pytest.mark.asyncio
     async def test_stream_with_reasoning(self):
         """Test streaming with reasoning content."""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         agent = MagicMock()
         mock_client = MagicMock()
@@ -345,7 +345,7 @@ class TestCallLlmStream:
     @pytest.mark.asyncio
     async def test_sync_stream_creation_does_not_block_event_loop(self):
         """A slow synchronous provider handshake must not starve background tasks."""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         agent = MagicMock()
         mock_client = MagicMock()
@@ -380,7 +380,7 @@ class TestCallLlmStream:
     @pytest.mark.asyncio
     async def test_sync_stream_next_does_not_block_event_loop(self):
         """Waiting for the next sync stream chunk must yield to group runtimes."""
-        from vulnclaw.agent.llm_client import _ensure_async_iter
+        from cyberclaw.agent.llm_client import _ensure_async_iter
 
         release = threading.Event()
 
@@ -416,7 +416,7 @@ class TestTerminalStreamSink:
 
     def test_show_thinking_true(self):
         """Test thinking content is shown when show_thinking=True."""
-        from vulnclaw.agent.llm_client import _NullSink
+        from cyberclaw.agent.llm_client import _NullSink
 
         # This is tested implicitly - NullSink should do nothing
         sink = _NullSink()
@@ -425,7 +425,7 @@ class TestTerminalStreamSink:
 
     def test_show_thinking_false(self):
         """Test thinking content is hidden when show_thinking=False."""
-        from vulnclaw.agent.llm_client import _NullSink
+        from cyberclaw.agent.llm_client import _NullSink
 
         sink = _NullSink()
         # Should not raise even with content
@@ -433,7 +433,7 @@ class TestTerminalStreamSink:
 
 
 class SpySink:
-    """记录所有 sink 方法调用的测试用 Sink。"""
+    """A test sink that records all calls to sink methods."""
 
     def __init__(self):
         self.calls: list[tuple[str, str]] = []
@@ -458,14 +458,14 @@ class SpySink:
 
 
 class TestStreamOutputSequence:
-    """测试流式输出的调用顺序"""
+    """Testing the call order of the streaming output"""
 
     @pytest.mark.asyncio
     async def test_stream_calls_sink_in_order(self):
-        """验证 sink 方法按正确顺序被调用"""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        """Verify that the sink method is called in the correct order."""
+        from cyberclaw.agent.llm_client import call_llm_stream
 
-        # 创建 Spy Sink
+        # Create a Spy Sink
         spy = SpySink()
 
         # Mock agent
@@ -519,21 +519,21 @@ class TestStreamOutputSequence:
         # Test
         await call_llm_stream(agent, "system prompt", stream_sink=spy)
 
-        # 验证序列
+        # Verification sequence
         assert len(spy.calls) > 0
-        # 第一个应该是 status (Thinking...)
+        # The first one should be status (Thinking...).
         assert spy.calls[0][0] == 'status'
         assert 'Thinking' in spy.calls[0][1]
-        # 最后应该是 end
+        # Finally, it should be "end".
         assert spy.calls[-1][0] == 'end'
-        # 中间应该有 content tokens
+        # There should be content tokens in the middle.
         content_calls = [c for c in spy.calls if c[0] == 'content']
         assert len(content_calls) == 3  # "Hello", " ", "World"
 
     @pytest.mark.asyncio
     async def test_stream_with_reasoning_calls_thinking_then_content(self):
-        """验证 reasoning 和 content 的调用顺序"""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        """Verify the call order of reasoning and content."""
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         spy = SpySink()
 
@@ -583,22 +583,22 @@ class TestStreamOutputSequence:
 
         await call_llm_stream(agent, "system prompt", stream_sink=spy)
 
-        # 验证 reasoning 出现在 content 之前
+        # Verify that the reasoning appears before the content.
         thinking_calls = [c for c in spy.calls if c[0] == 'thinking']
         content_calls = [c for c in spy.calls if c[0] == 'content']
 
         assert len(thinking_calls) > 0
         assert len(content_calls) > 0
 
-        # 找到第一个 thinking 和 content 的索引
+        # Find the indices of the first occurrence of "thinking" and "content".
         first_thinking_idx = next(i for i, c in enumerate(spy.calls) if c[0] == 'thinking')
         first_content_idx = next(i for i, c in enumerate(spy.calls) if c[0] == 'content')
         assert first_thinking_idx < first_content_idx
 
     @pytest.mark.asyncio
     async def test_stream_accumulates_full_text(self):
-        """验证返回的完整文本包含所有 token"""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        """Verify that the returned full text contains all tokens."""
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         spy = SpySink()
 
@@ -650,23 +650,23 @@ class TestStreamOutputSequence:
 
         result = await call_llm_stream(agent, "system prompt", stream_sink=spy)
 
-        # 验证返回值包含所有 token
+        # Verify that the returned value contains all tokens.
         assert "The quick brown fox" in result or result == "The quick brown fox"
-        # 验证 token 数量
+        # Verify the number of tokens
         content_tokens = [c for c in spy.calls if c[0] == 'content']
         assert len(content_tokens) == 4
 
 
 class TestTerminalStreamSinkRealOutput:
-    """测试 TerminalStreamSink 的实际输出"""
+    """Test the actual output of TerminalStreamSink"""
 
     def test_sink_outputs_status(self):
-        """测试 on_status 正确输出"""
+        """Test the on_status field to ensure correct output."""
         import io
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -679,12 +679,12 @@ class TestTerminalStreamSinkRealOutput:
         assert "Thinking" in result
 
     def test_sink_outputs_content_tokens(self):
-        """测试 on_content_token 正确输出"""
+        """Testing that on_content_token produces the correct output."""
         import io
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -700,12 +700,12 @@ class TestTerminalStreamSinkRealOutput:
         assert "World" in result
 
     def test_sink_show_thinking_true_outputs_thinking(self):
-        """测试 show_thinking=True 时 thinking 内容被输出"""
+        """When testing with `show_thinking=True`, the thinking content is displayed."""
         import io
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -718,12 +718,12 @@ class TestTerminalStreamSinkRealOutput:
         assert "thinking" in result
 
     def test_sink_show_thinking_false_hides_thinking(self, capsys):
-        """测试 show_thinking=False 时 thinking 内容被隐藏"""
+        """When testing with `show_thinking=False`, the thinking content is hidden."""
         import io
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -734,17 +734,17 @@ class TestTerminalStreamSinkRealOutput:
         sink.on_stream_end()
 
         result = output.getvalue()
-        # thinking 不应该在输出中
-        # 但 content 应该输出
+        # The word "thinking" should not appear in the output.
+        # However, the content should be output.
         assert "answer" in result
 
     def test_sink_outputs_tool_call(self):
-        """测试 on_tool_call 正确输出"""
+        """Testing the correct output of on_tool_call"""
         import io
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -758,12 +758,12 @@ class TestTerminalStreamSinkRealOutput:
         assert "example.com" in result
 
     def test_sink_outputs_tool_result(self):
-        """测试 on_tool_result 正确输出"""
+        """The on_tool_result test produced the correct output."""
         import io
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -782,7 +782,7 @@ class TestTerminalStreamSinkRealOutput:
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -803,7 +803,7 @@ class TestTerminalStreamSinkRealOutput:
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import TerminalStreamSink
+        from cyberclaw.cli.main import TerminalStreamSink
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -823,7 +823,7 @@ class TestTerminalStreamSinkRealOutput:
 
         from rich.console import Console
 
-        from vulnclaw.cli.main import _make_solve_event_printer
+        from cyberclaw.cli.main import _make_solve_event_printer
 
         output = io.StringIO()
         console = Console(file=output, force_terminal=True)
@@ -844,12 +844,12 @@ class TestTerminalStreamSinkRealOutput:
 
 
 class TestStreamFallback:
-    """测试流式降级到非流式的场景"""
+    """Testing the scenario in which streaming is degraded to non-streaming mode"""
 
     @pytest.mark.asyncio
     async def test_stream_fallback_when_streaming_not_supported(self):
-        """测试当 Provider 不支持流式时自动降级"""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        """Test the automatic degradation when the Provider does not support streaming."""
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         spy = SpySink()
 
@@ -862,7 +862,7 @@ class TestStreamFallback:
         agent.config.llm.max_tokens = None
         agent.config.llm.temperature = None
 
-        # Mock 非流式响应（fallback 路径）
+        # Mock non-streaming response (fallback path)
         class MockMessage:
             def __init__(self):
                 self.content = "Fallback response text"
@@ -880,16 +880,16 @@ class TestStreamFallback:
         agent.context.get_messages.return_value = []
         agent._build_openai_tools.return_value = []
 
-        # Test - 应该返回 fallback 响应
+        # Test – The fallback response should be returned.
         result = await call_llm_stream(agent, "system prompt", stream_sink=spy)
 
-        # 验证返回值
+        # Validate the returned value
         assert "Fallback response text" in result
 
     @pytest.mark.asyncio
     async def test_stream_with_cancellation_returns_partial(self):
-        """测试流式中断时返回已收集的部分文本"""
-        from vulnclaw.agent.llm_client import call_llm_stream
+        """When testing flow interrupts, return the partially collected text."""
+        from cyberclaw.agent.llm_client import call_llm_stream
 
         spy = SpySink()
 
@@ -902,7 +902,7 @@ class TestStreamFallback:
         agent.config.llm.max_tokens = None
         agent.config.llm.temperature = None
 
-        # 创建一个会抛出 CancelledError 的流
+        # Create a stream that throws a CancelledError.
         class MockAsyncStream:
             def __init__(self):
                 self.yielded = False
@@ -930,21 +930,21 @@ class TestStreamFallback:
         # Test
         try:
             result = await call_llm_stream(agent, "system prompt", stream_sink=spy)
-            # 如果没有抛出异常，验证返回值
+            # If no exception is thrown, verify the returned value.
             assert result is not None
         except asyncio.CancelledError:
-            # 如果抛出异常，这是可接受的行为
-            # 但最好能优雅处理
+            # If an exception is thrown, this is acceptable behavior.
+            # However, it would be best to handle this gracefully.
             pass
 
 
 class TestCallLlmAutoStream:
-    """测试 call_llm_auto_stream 功能"""
+    """Testing the call_llm_auto_stream functionality"""
 
     @pytest.mark.asyncio
     async def test_auto_stream_handles_tool_calls(self):
-        """测试工具调用被正确处理"""
-        from vulnclaw.agent.llm_client import call_llm_auto_stream
+        """The invocation of the testing tool was handled correctly."""
+        from cyberclaw.agent.llm_client import call_llm_auto_stream
 
         spy = SpySink()
 
@@ -957,7 +957,7 @@ class TestCallLlmAutoStream:
         agent.config.llm.max_tokens = None
         agent.config.llm.temperature = None
 
-        # Mock 流式响应，包含工具调用（同步迭代器）
+        # Mock streaming response, including tool calls (synchronous iterators)
         class MockDelta:
             def __init__(self, content="", reasoning="", tool_calls=None):
                 self.content = content
@@ -994,7 +994,7 @@ class TestCallLlmAutoStream:
 
         mock_client.chat.completions.create.return_value = mock_stream
 
-        # Mock 工具执行
+        # Mock tool execution
         async def mock_handle_tool_calls_with_results(agent_obj, message):
             return [{"tool_call_id": "call_123", "content": "Tool executed"}], []
 
@@ -1003,7 +1003,7 @@ class TestCallLlmAutoStream:
         agent.context.add_assistant_message = MagicMock()
 
         # Patch handle_tool_calls_with_results
-        import vulnclaw.agent.llm_client as llm_client_module
+        import cyberclaw.agent.llm_client as llm_client_module
         original = llm_client_module.handle_tool_calls_with_results
         llm_client_module.handle_tool_calls_with_results = mock_handle_tool_calls_with_results
 
@@ -1011,15 +1011,15 @@ class TestCallLlmAutoStream:
             result = await call_llm_auto_stream(
                 agent, "system prompt", "round context", stream_sink=spy
             )
-            # 验证返回值
+            # Validate the returned value
             assert result is not None
         finally:
             llm_client_module.handle_tool_calls_with_results = original
 
     @pytest.mark.asyncio
     async def test_auto_stream_text_only_response(self):
-        """测试纯文本响应（无工具调用）"""
-        from vulnclaw.agent.llm_client import call_llm_auto_stream
+        """Test pure-text responses (without tool calls)"""
+        from cyberclaw.agent.llm_client import call_llm_auto_stream
 
         spy = SpySink()
 
@@ -1032,7 +1032,7 @@ class TestCallLlmAutoStream:
         agent.config.llm.max_tokens = None
         agent.config.llm.temperature = None
 
-        # Mock 流式响应（纯文本，同步迭代器）
+        # Mock streaming response (plain text, synchronous iterator)
         class MockDelta:
             def __init__(self, content="", reasoning=""):
                 self.content = content
@@ -1067,5 +1067,5 @@ class TestCallLlmAutoStream:
             agent, "system prompt", "round context", stream_sink=spy
         )
 
-        # 验证返回值包含响应文本
+        # Verify that the returned value contains the response text.
         assert "Analysis complete" in result

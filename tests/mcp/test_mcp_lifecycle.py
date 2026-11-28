@@ -1,4 +1,4 @@
-"""VulnClaw MCP lifecycle robustness tests — restart, health, graceful stop."""
+"""CyberClaw MCP lifecycle robustness tests — restart, health, graceful stop."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ import asyncio
 
 import pytest
 
-from vulnclaw.config.schema import BUILTIN_MCP_SERVERS, MCPServerConfig, VulnClawConfig
-from vulnclaw.mcp.lifecycle import MCPLifecycleManager
-from vulnclaw.mcp.registry import HealthStatus
+from cyberclaw.config.schema import BUILTIN_MCP_SERVERS, CyberClawConfig, MCPServerConfig
+from cyberclaw.mcp.lifecycle import MCPLifecycleManager
+from cyberclaw.mcp.registry import HealthStatus
 
 
 def _manager() -> MCPLifecycleManager:
-    return MCPLifecycleManager(VulnClawConfig())
+    return MCPLifecycleManager(CyberClawConfig())
 
 
 class TestSessionTimeouts:
@@ -20,13 +20,13 @@ class TestSessionTimeouts:
 
     The SDK has typed ``ClientSession.read_timeout_seconds`` as both float-seconds
     and ``datetime.timedelta`` across releases, so passing either one crashes on
-    the version that expects the other (issue #171). VulnClaw passes neither.
+    the version that expects the other (issue #171). CyberClaw passes neither.
     """
 
     def test_no_client_session_passes_read_timeout_seconds(self):
         from pathlib import Path
 
-        import vulnclaw.mcp as mcp_pkg
+        import cyberclaw.mcp as mcp_pkg
 
         offenders = []
         for path in Path(mcp_pkg.__file__).parent.glob("*.py"):
@@ -42,7 +42,7 @@ class TestSessionTimeouts:
         )
 
     def test_attached_server_call_times_out_without_sdk_timeout(self, monkeypatch):
-        cfg = VulnClawConfig()
+        cfg = CyberClawConfig()
         cfg.mcp.servers["slow"] = MCPServerConfig(
             name="slow",
             transport={"type": "stdio", "command": "noop", "tool_timeout": 10},
@@ -146,7 +146,7 @@ class TestStartStop:
 
     @pytest.mark.asyncio
     async def test_context_manager_starts_and_stops(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.mcp.servers["fetch"] = MCPServerConfig(**BUILTIN_MCP_SERVERS["fetch"])
         async with MCPLifecycleManager(config) as m:
             assert "fetch" in m.registry.get_all_servers()
@@ -428,8 +428,8 @@ def _sse_server_config(name: str = "burp") -> MCPServerConfig:
 
 class TestStreamableHttp:
     def test_attach_success_registers_known_tools(self, monkeypatch):
-        import vulnclaw.mcp._probe_mixin as _probe_mod
-        import vulnclaw.mcp.lifecycle as _mod
+        import cyberclaw.mcp._probe_mixin as _probe_mod
+        import cyberclaw.mcp.lifecycle as _mod
 
         m = _manager()
         cfg = _http_server_config("chrome-devtools")
@@ -451,7 +451,7 @@ class TestStreamableHttp:
         assert "chrome_navigate" in m.list_available_tools()
 
     def test_attach_failure_degrades_and_falls_back(self, monkeypatch):
-        import vulnclaw.mcp.lifecycle as _mod
+        import cyberclaw.mcp.lifecycle as _mod
 
         m = _manager()
         cfg = _http_server_config("chrome-devtools")
@@ -482,7 +482,7 @@ class TestStreamableHttp:
         assert got is sentinel
 
     async def test_call_tool_routes_streamable_http_server(self, monkeypatch):
-        import vulnclaw.mcp.lifecycle as _mod
+        import cyberclaw.mcp.lifecycle as _mod
 
         m = _manager()
         m.config.mcp.servers["streamable-mcp-server"] = _http_server_config()
@@ -512,7 +512,7 @@ class TestStreamableHttp:
         assert "do_thing" in str(result["content"])
 
     async def test_http_session_cleanup_suppresses_cancel_scope_noise(self, monkeypatch):
-        import vulnclaw.mcp.lifecycle as _mod
+        import cyberclaw.mcp.lifecycle as _mod
 
         m = _manager()
         m.config.mcp.servers["chrome-devtools"] = _http_server_config("chrome-devtools")
@@ -549,8 +549,8 @@ class TestStreamableHttp:
 
 class TestSseMcp:
     def test_burp_attach_success_registers_runtime_tools(self, monkeypatch):
-        import vulnclaw.mcp._probe_mixin as _probe_mod
-        import vulnclaw.mcp.lifecycle as _mod
+        import cyberclaw.mcp._probe_mixin as _probe_mod
+        import cyberclaw.mcp.lifecycle as _mod
 
         m = _manager()
         cfg = _sse_server_config()
@@ -599,7 +599,7 @@ class TestSseMcp:
         assert got is sentinel
 
     async def test_call_tool_routes_sse_server(self, monkeypatch):
-        import vulnclaw.mcp.lifecycle as _mod
+        import cyberclaw.mcp.lifecycle as _mod
 
         m = _manager()
         m.config.mcp.servers["burp"] = _sse_server_config()
@@ -709,7 +709,7 @@ def test_persistent_stdio_shutdown_has_no_cross_task_error():
     asyncio_logger = logging.getLogger("asyncio")
     asyncio_logger.addHandler(handler)
 
-    cfg = VulnClawConfig()
+    cfg = CyberClawConfig()
     cfg.mcp.servers["echo"] = MCPServerConfig.model_validate(
         {
             "name": "echo",

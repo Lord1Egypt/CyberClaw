@@ -5,11 +5,16 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from vulnclaw.agent.context import SessionState
-from vulnclaw.feedback import FeedbackError, feedback_for_distillation, load_feedback, save_feedback
-from vulnclaw.run_context import create_run_context, mark_run_status
-from vulnclaw.target_state.store import save_target_state
-from vulnclaw.targets import parse_target
+from cyberclaw.agent.context import SessionState
+from cyberclaw.feedback import (
+    FeedbackError,
+    feedback_for_distillation,
+    load_feedback,
+    save_feedback,
+)
+from cyberclaw.run_context import create_run_context, mark_run_status
+from cyberclaw.target_state.store import save_target_state
+from cyberclaw.targets import parse_target
 
 
 def test_feedback_is_replaced_in_place_and_keeps_its_original_creation_time(tmp_path):
@@ -49,7 +54,7 @@ def test_invalid_feedback_is_ignored_for_optional_distillation_signal(tmp_path):
 
 
 def test_feedback_command_persists_and_updates_completed_run(runner, monkeypatch, tmp_path):
-    from vulnclaw.cli.main import app
+    from cyberclaw.cli.main import app
 
     target = parse_target("https://example.com")
     context = create_run_context(

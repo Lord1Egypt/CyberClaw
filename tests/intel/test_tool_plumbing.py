@@ -1,7 +1,7 @@
 import pytest
 
-from vulnclaw.intel import tools as intel_tools
-from vulnclaw.intel.tools import INTEL_TOOL_NAMES, dispatch_intel_tool, intel_tool_schemas
+from cyberclaw.intel import tools as intel_tools
+from cyberclaw.intel.tools import INTEL_TOOL_NAMES, dispatch_intel_tool, intel_tool_schemas
 
 
 def test_schemas_expose_cve_lookup():

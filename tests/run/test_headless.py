@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 
-from vulnclaw.config.schema import VulnClawConfig
-from vulnclaw.headless import (
+from cyberclaw.config.schema import CyberClawConfig
+from cyberclaw.headless import (
     DEFAULT_FAIL_ON,
     EXIT_CANDIDATES,
     EXIT_CLEAN,
@@ -42,7 +42,7 @@ class _Session:
 
 class TestScanModePresets:
     def test_standard_mirrors_config_session_values(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         profile = scan_mode_profile(config, "standard")
         s = config.session
         assert profile.max_steps == s.solve_max_steps
@@ -53,7 +53,7 @@ class TestScanModePresets:
         assert profile.scan_mode == "standard"
 
     def test_quick_turns_fan_out_off_and_shrinks_effort(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         profile = scan_mode_profile(config, "quick")
         assert profile.max_parallel == 1  # fan-out off (single agent)
         assert profile.max_steps < config.session.solve_max_steps
@@ -61,18 +61,18 @@ class TestScanModePresets:
         assert profile.max_steps >= 1
 
     def test_deep_deepens_effort_and_opens_fan_out(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         profile = scan_mode_profile(config, "deep")
         assert profile.max_steps > config.session.solve_max_steps
         assert profile.max_rounds > config.session.max_rounds
         assert profile.max_parallel >= 12  # full fan-out (~12 concurrent)
 
     def test_unknown_scan_mode_falls_back_to_standard(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         assert scan_mode_profile(config, "bogus").scan_mode == "standard"
 
     def test_explicit_flags_override_preset(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         profile = resolve_scan_profile(config, "quick", max_steps=999, max_parallel=7)
         assert profile.max_steps == 999  # explicit override wins
         assert profile.max_parallel == 7
@@ -80,7 +80,7 @@ class TestScanModePresets:
         assert profile.max_tool_rounds == scan_mode_profile(config, "quick").max_tool_rounds
 
     def test_resolve_without_overrides_equals_preset(self):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         assert resolve_scan_profile(config, "deep") == scan_mode_profile(config, "deep")
 
 
@@ -153,7 +153,7 @@ class TestRunArtifacts:
         assert d.name == "https-example.com-app-20260709-abcd"
 
     def test_write_run_artifacts_writes_summary_json(self, tmp_path):
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         profile = resolve_scan_profile(config, "quick")
         classification = FindingClassification(verified=1, candidates=0)
         summary = build_run_summary(

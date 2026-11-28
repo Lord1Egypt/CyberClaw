@@ -2,7 +2,7 @@ use std::sync::mpsc;
 
 use ratatui::{backend::TestBackend, Terminal};
 
-use vulnclaw_tui::{app::App, skills::catalog::SkillNode, views::capabilities::build_lines};
+use cyberclaw_tui::{app::App, skills::catalog::SkillNode, views::capabilities::build_lines};
 
 fn lines_of(app: &App) -> Vec<String> {
     build_lines(app)
@@ -82,11 +82,11 @@ fn the_last_sibling_closes_its_branch_without_a_continuation_rail() {
 #[test]
 fn the_view_renders_its_own_tree_inside_its_container() {
     let mut app = app_with_skills(vec![node("Python skills", vec![node("Recon", vec![])])]);
-    app.layout.focus = vulnclaw_tui::workbench::ViewId::Capabilities;
+    app.layout.focus = cyberclaw_tui::workbench::ViewId::Capabilities;
     let mut terminal = Terminal::new(TestBackend::new(60, 24)).unwrap();
 
     terminal
-        .draw(|frame| vulnclaw_tui::ui::layout::render(frame, &app))
+        .draw(|frame| cyberclaw_tui::ui::layout::render(frame, &app))
         .unwrap();
 
     let rendered = terminal
@@ -104,7 +104,7 @@ fn the_view_renders_its_own_tree_inside_its_container() {
 fn the_status_view_no_longer_carries_the_capability_tree() {
     let (sender, _) = mpsc::channel();
     let app = App::new_disconnected(sender);
-    let status: String = vulnclaw_tui::views::status::build_lines(&app)
+    let status: String = cyberclaw_tui::views::status::build_lines(&app)
         .iter()
         .map(|line| {
             line.spans

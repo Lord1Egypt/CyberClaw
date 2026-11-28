@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.distiller import (
+from cyberclaw.agent.distiller import (
     _LESSON_SCHEMA,
     DEFAULT_MERGE_THRESHOLD,
     MERGE_THRESHOLD_ENV,
@@ -17,8 +17,8 @@ from vulnclaw.agent.distiller import (
     persist_distilled_lessons,
     schedule_run_distillation,
 )
-from vulnclaw.agent.reasoning_state import AttackPath, PathStatus, ReasoningState
-from vulnclaw.kb.experience import ExperienceStore, LessonStatus
+from cyberclaw.agent.reasoning_state import AttackPath, PathStatus, ReasoningState
+from cyberclaw.kb.experience import ExperienceStore, LessonStatus
 
 
 def _artifacts(run_id: str = "run-1") -> RunArtifacts:
@@ -242,17 +242,17 @@ def test_background_distillation_logs_and_swallows_errors(tmp_path: Path):
 
 
 def test_learn_command_distills_an_existing_run_into_pending_lessons(tmp_path: Path, monkeypatch):
-    """`vulnclaw learn <run>` reconstructs a finished run and writes pending lessons."""
+    """`cyberclaw learn <run>` reconstructs a finished run and writes pending lessons."""
 
     from typer.testing import CliRunner
 
-    import vulnclaw.agent.distiller as distiller_module
-    import vulnclaw.cli.main as cli_main
-    import vulnclaw.config.token_provider as token_provider_module
-    import vulnclaw.kb.experience as experience_module
-    from vulnclaw.agent.context import SessionState
-    from vulnclaw.run_context import create_run_context
-    from vulnclaw.targets import build_targets
+    import cyberclaw.agent.distiller as distiller_module
+    import cyberclaw.cli.main as cli_main
+    import cyberclaw.config.token_provider as token_provider_module
+    import cyberclaw.kb.experience as experience_module
+    from cyberclaw.agent.context import SessionState
+    from cyberclaw.run_context import create_run_context
+    from cyberclaw.targets import build_targets
 
     run_context = create_run_context(
         command="run",

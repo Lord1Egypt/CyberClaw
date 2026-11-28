@@ -3,13 +3,13 @@
 import httpx
 import pytest
 
-from vulnclaw.traffic.models import CapturedExchange, CapturedRequest, CapturedResponse
-from vulnclaw.traffic.replay import replay_request
-from vulnclaw.traffic.store import TrafficStore
+from cyberclaw.traffic.models import CapturedExchange, CapturedRequest, CapturedResponse
+from cyberclaw.traffic.replay import replay_request
+from cyberclaw.traffic.store import TrafficStore
 
 
 @pytest.mark.parametrize("length_header", ["Content-Length", "content-length", "CONTENT-LENGTH"])
-@pytest.mark.parametrize("body", ["x", "a much longer body", "", "中文", b"\x00\xff"])
+@pytest.mark.parametrize("body", ["x", "a much longer body", "", "the Chinese language", b"\x00\xff"])
 def test_replay_body_override_updates_content_length(tmp_path, length_header, body):
     store = TrafficStore(tmp_path / "traffic")
     original = store.record(

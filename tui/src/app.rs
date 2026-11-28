@@ -144,7 +144,7 @@ pub enum ExecutionMode {
 impl ExecutionMode {
     pub fn next(self) -> Self {
         match self {
-            // VulnClaw is a task-driven workbench: Tab cycles between the
+            // CyberClaw is a task-driven workbench: Tab cycles between the
             // read-only plan posture and the live agent posture. YOLO is
             // retired.
             Self::Plan => Self::Agent,
@@ -852,13 +852,13 @@ impl App {
     fn connect_backend(&mut self) {
         match crate::exec::spawn_backend(self.sender.clone()) {
             Ok(handle) => {
-                let bootstrap = std::env::var("VULNCLAW_TUI_BOOTSTRAP")
+                let bootstrap = std::env::var("CYBERCLAW_TUI_BOOTSTRAP")
                     .ok()
                     .and_then(|raw| serde_json::from_str(&raw).ok())
                     .unwrap_or_else(|| serde_json::json!({}));
                 self.initialize_backend(handle, bootstrap);
             }
-            Err(error) => self.error(format!("Could not start VulnClaw Python backend: {error}")),
+            Err(error) => self.error(format!("Could not start CyberClaw Python backend: {error}")),
         }
     }
 
@@ -872,7 +872,7 @@ impl App {
             self.pending_requests
                 .insert(request_id, PendingRequest::Initialize);
             self.backend = Some(handle);
-            self.status("Connecting to the VulnClaw Python backend...");
+            self.status("Connecting to the CyberClaw Python backend...");
         }
     }
 
@@ -904,7 +904,7 @@ impl App {
             self.status("Transcript cleared. Findings remain available in the inspector.");
         } else if command == "/report" {
             self.status(
-                "Use vulnclaw report <result.json> [--pdf] to write the report; the TUI shows findings live.",
+                "Use cyberclaw report <result.json> [--pdf] to write the report; the TUI shows findings live.",
             );
         } else if command == "/config" {
             self.open_llm_settings();
@@ -1377,12 +1377,12 @@ impl App {
                         }];
                     }
                     self.status(format!(
-                        "Python backend ready (pid {}, VulnClaw {}, {}/{}).",
+                        "Python backend ready (pid {}, CyberClaw {}, {}/{}).",
                         backend.pid, backend.version, runtime.provider, runtime.model
                     ));
                     if !runtime.config_ready {
                         self.error(
-                            "LLM credentials are not configured. Run `vulnclaw config set` before starting a task.",
+                            "LLM credentials are not configured. Run `cyberclaw config set` before starting a task.",
                         );
                     }
                 }
@@ -1559,7 +1559,7 @@ impl App {
                         lines.push(format!("  risk: {risk}"));
                     }
                     if structured {
-                        lines.push("  Y 批准 · N/Esc 拒绝(默认拒绝)".to_string());
+                        lines.push("Y: Approved · N/Esc:Rejected (default rejection)".to_string());
                     }
                     self.push(TranscriptKind::Status, lines.join("\n"));
                 }
@@ -1580,13 +1580,13 @@ impl App {
                         self.pending_execution = None;
                     }
                     let text = match status.as_str() {
-                        "expired" => "审批超时,已自动拒绝",
-                        "denied" => "操作者拒绝了该请求",
-                        "approved" => "已批准并执行",
-                        "cancelled" => "审批请求已取消",
+                        "expired" => "The approval deadline has been exceeded; the request has been automatically rejected.",
+                        "denied" => "The operator rejected the request.",
+                        "approved" => "Approved and implemented",
+                        "cancelled" => "The approval request has been canceled.",
                         other => other,
                     };
-                    self.push(TranscriptKind::Status, format!("审批关闭: {text}"));
+                    self.push(TranscriptKind::Status, format!("Approval closure: {text}"));
                 }
                 BackendEvent::TaskCompleted {
                     request_id,
@@ -1610,9 +1610,9 @@ impl App {
                         .and_then(serde_json::Value::as_str)
                         .unwrap_or("");
                     self.status(if run_name.is_empty() {
-                        "VulnClaw task completed.".to_owned()
+                        "CyberClaw task completed.".to_owned()
                     } else {
-                        format!("VulnClaw task completed. Run: {run_name}")
+                        format!("CyberClaw task completed. Run: {run_name}")
                     });
                 }
                 BackendEvent::TaskCancelled {
@@ -1629,7 +1629,7 @@ impl App {
                     self.apply_backend_state(state);
                     self.clear_task_requests(&task_id);
                     self.finish_task("Cancelled");
-                    self.status("VulnClaw task cancelled; backend session remains available.");
+                    self.status("CyberClaw task cancelled; backend session remains available.");
                 }
                 BackendEvent::TaskFailed {
                     request_id,
@@ -1650,7 +1650,7 @@ impl App {
                         .get("message")
                         .and_then(serde_json::Value::as_str)
                         .unwrap_or("task failed");
-                    self.error(format!("VulnClaw task failed: {message}"));
+                    self.error(format!("CyberClaw task failed: {message}"));
                 }
                 BackendEvent::ControlResult {
                     request_id,
@@ -2016,11 +2016,11 @@ impl App {
             return;
         };
         let decision = if approve { "approve" } else { "deny" };
-        let verb = if approve { "批准" } else { "拒绝" };
+        let verb = if approve { "ratify" } else { "refuse" };
         // Record the operator decision first, then attempt delivery: even
         // when the backend is unreachable the request expires server-side
         // (default deny), so the UI must never sit blocked on the modal.
-        self.push(TranscriptKind::Status, format!("已提交{}", verb));
+        self.push(TranscriptKind::Status, format!("{} has been submitted.", verb));
         self.pending_execution = None;
         let sent = self.send_control_during_task(
             "execution.approval.resolve",
@@ -2030,7 +2030,7 @@ impl App {
             }),
         );
         if sent {
-            self.status("等待后端确认。");
+            self.status("Waiting for confirmation from the backend.");
         }
     }
 
@@ -2424,7 +2424,7 @@ impl App {
 
     fn start_task(&mut self, command_line: String) {
         if self.worker_active {
-            self.error("A VulnClaw command is already running.");
+            self.error("A CyberClaw command is already running.");
             return;
         }
         if !self.backend_ready {
@@ -2609,7 +2609,7 @@ fn split_slash_command(command: &str) -> Option<(&str, &str)> {
 
 /// Check whether a slash verb maps to a known task command.
 ///
-/// This mirrors `TaskCommand` in `vulnclaw/task_service.py`. Keeping the set
+/// This mirrors `TaskCommand` in `cyberclaw/task_service.py`. Keeping the set
 /// explicit on the frontend lets the TUI offer meaningful completions even
 /// before the backend capability handshake finishes, while still routing the
 /// command through the same protocol path once executed.

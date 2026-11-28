@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator, ValidationError
 
-from vulnclaw.tui_protocol import (
+from cyberclaw.tui_protocol import (
     CLIENT_MESSAGE_TYPES,
     PROTOCOL_VERSION,
     SERVER_EVENT_TYPES,

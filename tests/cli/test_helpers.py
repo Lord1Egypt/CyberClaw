@@ -11,15 +11,15 @@ import pytest
 from rich.console import Console
 from typer.testing import CliRunner
 
-import vulnclaw.cli._helpers as helpers
+import cyberclaw.cli._helpers as helpers
 
 
 @pytest.mark.asyncio
 async def test_cli_approval_prompt_is_cancellable(monkeypatch):
     import prompt_toolkit
 
-    from vulnclaw.agent.exec_gate import ApprovalView
-    from vulnclaw.cli.approval_channel import CliTtyApprovalChannel
+    from cyberclaw.agent.exec_gate import ApprovalView
+    from cyberclaw.cli.approval_channel import CliTtyApprovalChannel
 
     started = asyncio.Event()
     cancelled = asyncio.Event()
@@ -33,7 +33,7 @@ async def test_cli_approval_prompt_is_cancellable(monkeypatch):
                 cancelled.set()
 
     monkeypatch.setattr(prompt_toolkit, "PromptSession", FakePromptSession)
-    monkeypatch.setattr("vulnclaw.cli.approval_channel.sys.stdout", io.StringIO())
+    monkeypatch.setattr("cyberclaw.cli.approval_channel.sys.stdout", io.StringIO())
     channel = CliTtyApprovalChannel()
     view = ApprovalView(
         request_hash="a" * 64,
@@ -61,11 +61,11 @@ def _json_lines(stream: io.StringIO) -> list[dict]:
 async def test_shared_orchestrator_installs_approval_before_agent(monkeypatch):
     import signal
 
-    import vulnclaw.agent.core as core_mod
-    import vulnclaw.cli.approval_channel as approval_mod
-    import vulnclaw.config.settings as settings_mod
-    import vulnclaw.mcp.lifecycle as lifecycle_mod
-    import vulnclaw.orchestrator as orchestrator_mod
+    import cyberclaw.agent.core as core_mod
+    import cyberclaw.cli.approval_channel as approval_mod
+    import cyberclaw.config.settings as settings_mod
+    import cyberclaw.mcp.lifecycle as lifecycle_mod
+    import cyberclaw.orchestrator as orchestrator_mod
 
     config = SimpleNamespace()
     events: list[str] = []
@@ -376,8 +376,8 @@ def test_print_agent_output_handles_visible_and_reasoning_only_text(monkeypatch)
 def test_generate_report_selects_session_target_state_then_empty_session(
     monkeypatch, tmp_path
 ):
-    import vulnclaw.report.generator as report_generator
-    import vulnclaw.target_state.store as target_store
+    import cyberclaw.report.generator as report_generator
+    import cyberclaw.target_state.store as target_store
 
     calls: list[tuple] = []
     saved_state = object()
@@ -445,29 +445,29 @@ def test_action_constraints_cover_allowed_blocked_and_empty_inputs():
 
 
 def test_manual_command_renders_roff_man_page():
-    from vulnclaw.cli.main import app
+    from cyberclaw.cli.main import app
 
     result = CliRunner().invoke(app, ["manual", "run", "--format", "man"])
 
     assert result.exit_code == 0
-    assert ".TH VULNCLAW 1" in result.output
+    assert ".TH CYBERCLAW 1" in result.output
     assert ".SS run" in result.output
     assert ".SH COMMON TASK FLAGS" in result.output
     assert "\\-" in result.output
 
 
 def test_manual_rejects_invalid_render_format():
-    from vulnclaw.cli.manual import render_manual
+    from cyberclaw.cli.manual import render_manual
 
     with pytest.raises(ValueError, match="text, markdown, man"):
         render_manual("html")
 
 
 def test_run_stream_emits_progress_and_verified_claims(monkeypatch):
-    import vulnclaw.cli.main as cli_main
-    from vulnclaw.config.schema import VulnClawConfig
+    import cyberclaw.cli.main as cli_main
+    from cyberclaw.config.schema import CyberClawConfig
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.api_key = "test-key"
     config.session.engine = "solve"
     config.session.show_thinking = True

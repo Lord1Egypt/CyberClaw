@@ -1,4 +1,4 @@
-{$VULNCLAW_DOMAIN} {
+{$CYBERCLAW_DOMAIN} {
 	encode zstd gzip
 
 	header {
@@ -6,5 +6,5 @@
 		-Server
 	}
 
-	reverse_proxy vulnclaw:7788
+	reverse_proxy cyberclaw:7788
 }

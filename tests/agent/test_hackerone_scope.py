@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from vulnclaw.agent.hackerone_scope import (
+from cyberclaw.agent.hackerone_scope import (
     MAX_PAGES,
     execute_hackerone_scope,
     extract_program_handle,
@@ -173,7 +173,7 @@ class TestFetchProgramScope:
         # Use direct execute with monkeypatched fetch via args only after
         # extract fails... better: stub open via broken domain handle using
         # monkeypatch on module.
-        from vulnclaw.agent import hackerone_scope as mod
+        from cyberclaw.agent import hackerone_scope as mod
 
         original = mod.fetch_program_scope
 
@@ -191,10 +191,10 @@ class TestFetchProgramScope:
 
 class TestExplicitSkillInjection:
     def test_explicit_hackerone_injects_skill_body(self):
-        from vulnclaw.agent.skill_context import get_active_skill_context
+        from cyberclaw.agent.skill_context import get_active_skill_context
 
         ctx = get_active_skill_context(
-            "Use VulnClaw skill hackerone. https://hackerone.com/crypto/policy_scopes"
+            "Use CyberClaw skill hackerone. https://hackerone.com/crypto/policy_scopes"
         )
         assert ctx is not None
         assert "Active skill (explicit invocation)" in ctx
@@ -204,9 +204,9 @@ class TestExplicitSkillInjection:
         assert "optional reference material only" not in ctx.lower()
 
     def test_keyword_match_still_optional_index_only(self):
-        from vulnclaw.agent.skill_context import get_active_skill_context
+        from cyberclaw.agent.skill_context import get_active_skill_context
 
-        ctx = get_active_skill_context("对这个APP做逆向分析")
+        ctx = get_active_skill_context("Perform reverse engineering analysis on this app.")
         assert ctx is not None
         assert "optional reference material only" in ctx.lower()
         assert "Active skill (explicit invocation)" not in ctx

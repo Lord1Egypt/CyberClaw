@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.context import ContextManager
-from vulnclaw.agent.solver import extract_json, solve
-from vulnclaw.agent.subagent.solve import sync_verified_findings
-from vulnclaw.config.domain_models import VulnerabilityFinding
+from cyberclaw.agent.context import ContextManager
+from cyberclaw.agent.solver import extract_json, solve
+from cyberclaw.agent.subagent.solve import sync_verified_findings
+from cyberclaw.config.domain_models import VulnerabilityFinding
 
 
 class _Parser:
@@ -48,7 +48,7 @@ async def test_solve_rejects_unverified_flag_then_completes(monkeypatch):
         )
         return "FINAL: flag{real} evidence e001"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(agent, origin="http://t", goal="capture flag", max_steps=3)
 
@@ -93,7 +93,7 @@ async def test_evidence_gated_final_promotes_only_matching_finding(monkeypatch):
         )
         return f"FINAL: SQL injection confirmed at /item evidence {record.id}"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent, origin="http://target.local", goal="verify vulnerabilities", max_steps=1
@@ -149,7 +149,7 @@ async def test_solve_stops_for_user_question(monkeypatch):
     async def fake_call_llm_auto(*args, **kwargs):
         return "Need scope clarification\nASK_USER: May I test the admin path?"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(agent, origin="http://t", goal="test target", max_steps=3)
 
@@ -177,7 +177,7 @@ async def test_solve_records_step_observation(monkeypatch):
         )
         return "I will inspect the login form next."
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(agent, origin="http://t", goal="find vuln", max_steps=1)
 
@@ -196,7 +196,7 @@ async def test_solve_context_does_not_expose_fixed_step_count(monkeypatch):
         seen_contexts.append(round_context)
         return "ASK_USER: need more authorization details"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     await solve(
         agent,
@@ -228,7 +228,7 @@ async def test_solve_stops_repeated_evidence_only_stall(monkeypatch):
         )
         return "Reviewing the same saved evidence again."
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(agent, origin="http://t", goal="capture flag", max_steps=20)
 
@@ -271,7 +271,7 @@ async def test_solve_rejects_premature_no_path_near_high_signal_evidence(monkeyp
             return "I tried one remote payload and saw no visible response.\nNO_PATH: remote same-body payload failed to trigger"
         return "FINAL: Source sink remains exploitable enough to report; evidence e001"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent,
@@ -316,7 +316,7 @@ async def test_solve_rejects_premature_ask_user_for_writeup_near_parser_filter(m
                 evidence_id=record.id,
             )
             state.pin_fact("Source sink: cookie-controlled input reaches eval", evidence_id=record.id)
-            return "ASK_USER: 是否允许我结合公开题解/外部资料继续？"
+            return "ASK_USER: Am I allowed to continue by incorporating publicly available solutions or external materials?"
 
         record = state.remember_tool_result(
             tool="http_probe_batch",
@@ -332,7 +332,7 @@ async def test_solve_rejects_premature_ask_user_for_writeup_near_parser_filter(m
         )
         return f"FINAL: ctfshow{{runtime-diff-ok}} evidence {record.id}"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent,
@@ -395,7 +395,7 @@ async def test_solve_keeps_rejecting_external_writeup_asks_near_parser_filter(mo
         )
         return f"FINAL: ctfshow{{repeated-ask-guard}} evidence {record.id}"
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent,
@@ -422,7 +422,7 @@ async def test_solve_stops_repeated_tool_less_turns(monkeypatch):
         calls["n"] += 1
         return "Let me think about the next step carefully."
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent,
@@ -454,7 +454,7 @@ async def test_solve_spin_guard_surfaces_last_reply_and_hints_model(monkeypatch)
         calls["n"] += 1
         return replies[calls["n"] - 1]
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent,
@@ -484,7 +484,7 @@ async def test_solve_spin_guard_handles_empty_model_reply(monkeypatch):
     async def fake_call_llm_auto(agent_arg, *args, **kwargs):
         return ""
 
-    monkeypatch.setattr("vulnclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
+    monkeypatch.setattr("cyberclaw.agent.solver.call_llm_auto", fake_call_llm_auto)
 
     result = await solve(
         agent,

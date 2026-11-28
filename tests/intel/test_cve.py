@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from vulnclaw.intel import cve
-from vulnclaw.intel.cve import (
+from cyberclaw.intel import cve
+from cyberclaw.intel.cve import (
     CVEEntry,
     cve_lookup_tool,
     format_cve_report,

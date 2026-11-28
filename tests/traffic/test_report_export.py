@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from vulnclaw.agent.context import EvidenceRef, SessionState, VulnerabilityFinding
-from vulnclaw.i18n import current_lang, init_i18n
-from vulnclaw.report.generator import generate_report
-from vulnclaw.traffic import (
+from cyberclaw.agent.context import EvidenceRef, SessionState, VulnerabilityFinding
+from cyberclaw.i18n import current_lang, init_i18n
+from cyberclaw.report.generator import generate_report
+from cyberclaw.traffic import (
     CapturedExchange,
     CapturedRequest,
     CapturedResponse,
@@ -19,7 +19,7 @@ from vulnclaw.traffic import (
 
 def test_verified_finding_inlines_http_capture(tmp_path):
     # Assertions below check for the Chinese heading text explicitly, so pin the
-    # active UI language regardless of the ambient LANG/VULNCLAW_LANG env vars
+    # active UI language regardless of the ambient LANG/CYBERCLAW_LANG env vars
     # (mirrors the explicit-language convention in tests/test_phase_i18n.py).
     previous_lang = current_lang()
     init_i18n(lang="zh")
@@ -66,7 +66,7 @@ def _run_http_capture_inlining_assertions(tmp_path):
     report_path = generate_report(session, output_path=str(run_dir / "report.md"))
     text = report_path.read_text(encoding="utf-8")
 
-    assert "抓包复现证据" in text
+    assert "Packet capture for reproducing the evidence" in text
     assert request_id in text
     assert "```http" in text
     assert "GET /user?id=1' HTTP/1.1" in text
@@ -131,13 +131,13 @@ def test_shared_resolver_finds_config_default_when_no_run_captures(tmp_path, mon
     When the agent wrote captures to the config-default store (no per-run dir),
     the report generator's resolver still finds them.
     """
-    from vulnclaw.traffic.paths import (
+    from cyberclaw.traffic.paths import (
         resolve_report_traffic_store,
         resolve_traffic_store,
     )
 
     evidence_root = tmp_path / "config-evidence"
-    monkeypatch.setenv("VULNCLAW_EVIDENCE_DIR", str(evidence_root))
+    monkeypatch.setenv("CYBERCLAW_EVIDENCE_DIR", str(evidence_root))
 
     # Agent-side write: no run dir -> lands in the config default.
     writer = resolve_traffic_store(None)
@@ -160,10 +160,10 @@ def test_shared_resolver_finds_config_default_when_no_run_captures(tmp_path, mon
 
 def test_write_resolver_never_falls_back_to_stale_store(tmp_path, monkeypatch):
     """A fresh run's writes go to its own dir, not a stale global store."""
-    from vulnclaw.traffic.paths import resolve_traffic_store
+    from cyberclaw.traffic.paths import resolve_traffic_store
 
     evidence_root = tmp_path / "config-evidence"
-    monkeypatch.setenv("VULNCLAW_EVIDENCE_DIR", str(evidence_root))
+    monkeypatch.setenv("CYBERCLAW_EVIDENCE_DIR", str(evidence_root))
 
     # Seed the config-default store with an unrelated earlier run's capture.
     default = resolve_traffic_store(None)

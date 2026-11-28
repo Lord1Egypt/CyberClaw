@@ -1,4 +1,4 @@
-//! Reusable native TUI library for VulnClaw.
+//! Reusable native TUI library for CyberClaw.
 //!
 //! The binary target is intentionally thin. State transitions, protocol
 //! handling, rendering, persistence, and backend transport live in this

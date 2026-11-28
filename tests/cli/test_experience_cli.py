@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from typer.testing import CliRunner
 
-from vulnclaw.cli.main import app
-from vulnclaw.kb.experience import (
+from cyberclaw.cli.main import app
+from cyberclaw.kb.experience import (
     EvidenceRefs,
     ExperienceStore,
     Lesson,
@@ -24,7 +24,7 @@ def runner() -> CliRunner:
 
 @pytest.fixture
 def experience_store(monkeypatch, tmp_path) -> ExperienceStore:
-    import vulnclaw.kb.experience as experience_module
+    import cyberclaw.kb.experience as experience_module
 
     monkeypatch.setattr(experience_module, "KB_DIR", tmp_path)
     return ExperienceStore()
@@ -128,7 +128,7 @@ def test_experience_unknown_id_fails_cleanly(runner, experience_store, command):
 
 def test_repl_experience_approve_marks_lesson_approved(experience_store, capsys):
     """The REPL /experience handler drives the same store as the CLI."""
-    import vulnclaw.cli.main as main_mod
+    import cyberclaw.cli.main as main_mod
 
     experience_store.add(_lesson("repl-approve"))
 
@@ -139,7 +139,7 @@ def test_repl_experience_approve_marks_lesson_approved(experience_store, capsys)
 
 
 def test_repl_experience_unknown_id_does_not_raise(experience_store, capsys):
-    import vulnclaw.cli.main as main_mod
+    import cyberclaw.cli.main as main_mod
 
     # Must not raise typer.Exit — the REPL loop has to keep running.
     main_mod._repl_experience("show missing-id")
@@ -148,7 +148,7 @@ def test_repl_experience_unknown_id_does_not_raise(experience_store, capsys):
 
 
 def test_repl_experience_edit_updates_context_and_lesson(experience_store):
-    import vulnclaw.cli.main as main_mod
+    import cyberclaw.cli.main as main_mod
 
     experience_store.add(_lesson("repl-edit"))
 

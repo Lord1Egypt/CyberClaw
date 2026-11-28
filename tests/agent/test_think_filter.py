@@ -2,8 +2,8 @@
 
 import pytest
 
-from vulnclaw.agent.core import AgentCore
-from vulnclaw.agent.think_filter import format_think_tags, strip_think_tags
+from cyberclaw.agent.core import AgentCore
+from cyberclaw.agent.think_filter import format_think_tags, strip_think_tags
 
 
 class _FakeMessage:

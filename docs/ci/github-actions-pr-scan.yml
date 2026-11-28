@@ -1,19 +1,19 @@
-# VulnClaw — PR gate scan
+# CyberClaw — PR gate scan
 #
-# Drop this into `.github/workflows/vulnclaw-pr-scan.yml` in the repo you want
+# Drop this into `.github/workflows/cyberclaw-pr-scan.yml` in the repo you want
 # to gate. It runs a fast, diff-scoped, non-interactive scan on every pull
-# request and blocks the merge only when VulnClaw *verifies* a finding
+# request and blocks the merge only when CyberClaw *verifies* a finding
 # (exit code 2). Unverified candidates do not block (default --fail-on verified).
 #
-# Requires the LLM credentials to be provided as an Actions secret. VulnClaw
-# reads them from the VULNCLAW_LLM_* environment variables.
-name: vulnclaw-pr-scan
+# Requires the LLM credentials to be provided as an Actions secret. CyberClaw
+# reads them from the CYBERCLAW_LLM_* environment variables.
+name: cyberclaw-pr-scan
 
 on:
   pull_request:
 
 jobs:
-  vulnclaw:
+  cyberclaw:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,16 +25,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install VulnClaw
-        run: pip install vulnclaw
+      - name: Install CyberClaw
+        run: pip install cyberclaw
 
-      - name: Run VulnClaw (PR gate)
+      - name: Run CyberClaw (PR gate)
         env:
-          VULNCLAW_LLM_API_KEY: ${{ secrets.VULNCLAW_LLM_API_KEY }}
-          VULNCLAW_LLM_BASE_URL: ${{ secrets.VULNCLAW_LLM_BASE_URL }}
-          VULNCLAW_LLM_MODEL: ${{ secrets.VULNCLAW_LLM_MODEL }}
+          CYBERCLAW_LLM_API_KEY: ${{ secrets.CYBERCLAW_LLM_API_KEY }}
+          CYBERCLAW_LLM_BASE_URL: ${{ secrets.CYBERCLAW_LLM_BASE_URL }}
+          CYBERCLAW_LLM_MODEL: ${{ secrets.CYBERCLAW_LLM_MODEL }}
         run: >
-          vulnclaw run "${{ github.event.pull_request.html_url }}"
+          cyberclaw run "${{ github.event.pull_request.html_url }}"
           --non-interactive
           --scan-mode quick
           --scope-mode auto
@@ -45,6 +45,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vulnclaw-run
-          path: ~/.vulnclaw/runs/
+          name: cyberclaw-run
+          path: ~/.cyberclaw/runs/
           if-no-files-found: ignore

@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from vulnclaw.task_service import TaskCreateRequest, TaskOptions, prepare_task
-from vulnclaw.tui_backend import BackendSession
-from vulnclaw.tui_protocol import JsonlWriter, ProtocolError, decode_client_message
+from cyberclaw.task_service import TaskCreateRequest, TaskOptions, prepare_task
+from cyberclaw.tui_backend import BackendSession
+from cyberclaw.tui_protocol import JsonlWriter, ProtocolError, decode_client_message
 
 
 class FakeRuntime:
@@ -82,9 +82,9 @@ async def test_subagent_streams_are_forwarded_live_with_the_main_vocabulary(
 ) -> None:
     from types import SimpleNamespace
 
-    from vulnclaw.agent.exec_gate import reset_execution_gate
-    from vulnclaw.agent.streaming import TranscriptStreamSink
-    from vulnclaw.tui_backend import BackendStreamSink, _run_task
+    from cyberclaw.agent.exec_gate import reset_execution_gate
+    from cyberclaw.agent.streaming import TranscriptStreamSink
+    from cyberclaw.tui_backend import BackendStreamSink, _run_task
 
     reset_execution_gate()
     stream = io.StringIO()
@@ -115,7 +115,7 @@ async def test_subagent_streams_are_forwarded_live_with_the_main_vocabulary(
             action_result={"findings": []},
         )
 
-    monkeypatch.setattr("vulnclaw.tui_backend.execute_task", execute)
+    monkeypatch.setattr("cyberclaw.tui_backend.execute_task", execute)
     task = prepare_task(TaskCreateRequest(command="run", target="example.test"))
     await _run_task(SimpleNamespace(agent=object()), task, sink)
     emitted = events(stream)
@@ -131,7 +131,7 @@ async def test_subagent_streams_are_forwarded_live_with_the_main_vocabulary(
 
 @pytest.mark.asyncio
 async def test_initialize_and_two_tasks_share_one_session_backend_pid() -> None:
-    from vulnclaw.agent.exec_gate import reset_execution_gate
+    from cyberclaw.agent.exec_gate import reset_execution_gate
 
     reset_execution_gate()
     stream = io.StringIO()
@@ -500,7 +500,7 @@ def test_python_rejects_command_outside_allowed_actions() -> None:
 
 @pytest.mark.asyncio
 async def test_permission_set_updates_gate_policy() -> None:
-    from vulnclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
+    from cyberclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
 
     reset_execution_gate()
     stream = io.StringIO()
@@ -534,7 +534,7 @@ async def test_permission_set_updates_gate_policy() -> None:
 
 @pytest.mark.asyncio
 async def test_permission_set_allows_all_transitions_while_task_active() -> None:
-    from vulnclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
+    from cyberclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
 
     reset_execution_gate()
     stream = io.StringIO()
@@ -594,9 +594,9 @@ async def test_permission_set_rejects_unknown_mode() -> None:
 
 def _fresh_config():
     """Stand-in for ``load_config`` that never touches the real config file."""
-    from vulnclaw.config.schema import VulnClawConfig
+    from cyberclaw.config.schema import CyberClawConfig
 
-    return VulnClawConfig()
+    return CyberClawConfig()
 
 
 class _AgentSessionState:
@@ -629,9 +629,9 @@ class FakeConfigRuntime:
     a mutable config and an agent to rebind."""
 
     def __init__(self, config: Any = None) -> None:
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.config.schema import CyberClawConfig
 
-        self.config = config if config is not None else VulnClawConfig()
+        self.config = config if config is not None else CyberClawConfig()
         self.agent = FakeConfigAgent()
 
     async def stop(self) -> None:
@@ -646,9 +646,9 @@ def _config_session(stream: io.StringIO, config: Any = None) -> BackendSession:
 
 @pytest.mark.asyncio
 async def test_config_read_reports_the_form_without_echoing_the_api_key() -> None:
-    from vulnclaw.config.schema import VulnClawConfig
+    from cyberclaw.config.schema import CyberClawConfig
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.provider = "deepseek"
     config.llm.base_url = "https://api.deepseek.com"
     config.llm.model = "deepseek-v4-pro"
@@ -738,8 +738,8 @@ async def test_config_preset_rejects_an_unknown_template() -> None:
 
 @pytest.mark.asyncio
 async def test_config_models_falls_back_to_the_saved_key(monkeypatch) -> None:
-    import vulnclaw.config.settings as settings_mod
-    from vulnclaw.config.schema import VulnClawConfig
+    import cyberclaw.config.settings as settings_mod
+    from cyberclaw.config.schema import CyberClawConfig
 
     seen: list[tuple[str, str]] = []
 
@@ -749,7 +749,7 @@ async def test_config_models_falls_back_to_the_saved_key(monkeypatch) -> None:
 
     monkeypatch.setattr(settings_mod, "fetch_provider_models", fake_fetch)
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.api_key = "sk-stored"
     stream = io.StringIO()
     session = _config_session(stream, config)
@@ -796,7 +796,7 @@ async def test_config_models_requires_a_base_url_and_a_key() -> None:
 
 @pytest.mark.asyncio
 async def test_config_write_persists_and_rebinds_the_agent(monkeypatch) -> None:
-    import vulnclaw.config.settings as settings_mod
+    import cyberclaw.config.settings as settings_mod
 
     saved: list[Any] = []
     monkeypatch.setattr(settings_mod, "load_config", _fresh_config)
@@ -837,11 +837,11 @@ async def test_config_write_persists_and_rebinds_the_agent(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_config_write_keeps_the_stored_key_when_none_is_supplied(monkeypatch) -> None:
-    import vulnclaw.config.settings as settings_mod
-    from vulnclaw.config.schema import VulnClawConfig
+    import cyberclaw.config.settings as settings_mod
+    from cyberclaw.config.schema import CyberClawConfig
 
     def _config_with_stored_key():
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "sk-stored"
         return config
 
@@ -876,7 +876,7 @@ async def test_config_write_keeps_the_stored_key_when_none_is_supplied(monkeypat
 
 @pytest.mark.asyncio
 async def test_config_write_is_refused_while_a_task_is_active(monkeypatch) -> None:
-    import vulnclaw.config.settings as settings_mod
+    import cyberclaw.config.settings as settings_mod
 
     monkeypatch.setattr(settings_mod, "load_config", _fresh_config)
 

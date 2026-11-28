@@ -1,6 +1,6 @@
-# Running VulnClaw headless in CI
+# Running CyberClaw headless in CI
 
-VulnClaw's `run` command works unattended. Add `--non-interactive` and it issues
+CyberClaw's `run` command works unattended. Add `--non-interactive` and it issues
 zero prompts, writes a machine-readable `summary.json` into the run directory,
 and returns a distinct exit code so a pipeline can tell scan outcomes apart.
 
@@ -50,7 +50,7 @@ CI on a broken scan.
 ## Structured output
 
 In `--non-interactive` mode a `summary.json` is written to
-`~/.vulnclaw/runs/<target>-<timestamp>/` alongside the generated report. It
+`~/.cyberclaw/runs/<target>-<timestamp>/` alongside the generated report. It
 records the target, resolved scan profile, finding counts, and the exit code —
 consume it in later pipeline steps.
 
@@ -68,5 +68,5 @@ Two ready-to-use workflows live next to this doc:
   Never breaks the pipeline; uploads the run directory and `findings.sarif` to
   code-scanning.
 
-Both read LLM credentials from `VULNCLAW_LLM_API_KEY` / `VULNCLAW_LLM_BASE_URL` /
-`VULNCLAW_LLM_MODEL` — provide them as Actions secrets.
+Both read LLM credentials from `CYBERCLAW_LLM_API_KEY` / `CYBERCLAW_LLM_BASE_URL` /
+`CYBERCLAW_LLM_MODEL` — provide them as Actions secrets.

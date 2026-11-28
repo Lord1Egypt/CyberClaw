@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from vulnclaw import __version__
+from cyberclaw import __version__
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -19,7 +19,7 @@ def _run_module(*args: str) -> subprocess.CompletedProcess[str]:
     env["PYTHONUTF8"] = "1"
     env["TERM"] = "dumb"
     return subprocess.run(
-        [sys.executable, "-m", "vulnclaw", *args],
+        [sys.executable, "-m", "cyberclaw", *args],
         cwd=PROJECT_ROOT,
         env=env,
         capture_output=True,
@@ -41,7 +41,7 @@ def test_module_entrypoint_exposes_root_help():
     result = _run_module("--help")
 
     assert result.returncode == 0, result.stderr
-    assert "VulnClaw" in result.stdout
+    assert "CyberClaw" in result.stdout
     assert "run" in result.stdout
     assert "doctor" in result.stdout
 
@@ -52,4 +52,4 @@ def test_console_script_targets_cli_app():
 
     metadata = toml.load(PROJECT_ROOT / "pyproject.toml")
 
-    assert metadata["project"]["scripts"]["vulnclaw"] == "vulnclaw.cli.main:app"
+    assert metadata["project"]["scripts"]["cyberclaw"] == "cyberclaw.cli.main:app"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from vulnclaw.traffic import (
+from cyberclaw.traffic import (
     CapturedExchange,
     CapturedRequest,
     CapturedResponse,
@@ -14,7 +14,7 @@ from vulnclaw.traffic import (
     TrafficCapture,
     TrafficStore,
 )
-from vulnclaw.traffic.store import compute_request_id
+from cyberclaw.traffic.store import compute_request_id
 
 
 def _exchange(url: str, method: str = "GET", body: bytes = b"") -> CapturedExchange:

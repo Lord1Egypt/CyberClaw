@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.context import SessionState
-from vulnclaw.agent.prompt_context import build_round_context, generate_attack_summary
-from vulnclaw.agent.reasoning_state import PathStep
-from vulnclaw.agent.reflexion import FailureCategory, ReflexionEngine
+from cyberclaw.agent.context import SessionState
+from cyberclaw.agent.prompt_context import build_round_context, generate_attack_summary
+from cyberclaw.agent.reasoning_state import PathStep
+from cyberclaw.agent.reflexion import FailureCategory, ReflexionEngine
 
 
 @pytest.fixture(autouse=True)
@@ -84,12 +84,12 @@ def test_build_round_context_injects_reasoning_and_reflexion(tmp_path):
 
     context = build_round_context(_fake_agent(tmp_path, state, reflexion), 2, 5)
 
-    assert "🧭 当前推理状态" in context
+    assert "🧭 Current reasoning status" in context
     assert "admin search looks injectable" in context
     assert "admin search sqli" in context
-    assert "🔁 反思状态：" in context
+    assert "🔁 Reflective state:" in context
     assert "/admin/search?q='" in context
-    assert "当前升级级别" in context
+    assert "Current upgrade level" in context
 
 
 def test_build_round_context_renders_english_runtime_labels(tmp_path, i18n_language):
@@ -106,8 +106,8 @@ def test_build_round_context_renders_english_runtime_labels(tmp_path, i18n_langu
     assert "Recent steps: 1 total" in context
     assert "Important notes: nginx detected" in context
     assert "Decide the next action based on the current state" in context
-    assert "自主循环" not in context
-    assert "当前目标" not in context
+    assert "autonomous circulation" not in context
+    assert "Current Objective" not in context
 
 
 def test_build_round_context_preserves_chinese_runtime_labels(tmp_path):
@@ -116,9 +116,9 @@ def test_build_round_context_preserves_chinese_runtime_labels(tmp_path):
 
     context = build_round_context(agent, 1, 5)
 
-    assert "[自主循环 Round 1/5]" in context
-    assert "当前目标: example.com" in context
-    assert "请基于当前状态和之前所有发现决定下一步操作" in context
+    assert "Round 1/5]" in context
+    assert "Current target: example.com" in context
+    assert "determine the next steps and continue to advance the penetration testing" in context
 
 
 @pytest.mark.asyncio
@@ -161,4 +161,4 @@ async def test_generate_attack_summary_requests_an_english_narrative(i18n_langua
     assert "=== Key Observations / Results ===" in prompt
     assert "=== Vulnerability Findings ===" in prompt
     assert "Write a detailed attack-path narrative in English" in prompt
-    assert "=== 漏洞发现 ===" not in prompt
+    assert "=== Vulnerability Discovery ===" not in prompt

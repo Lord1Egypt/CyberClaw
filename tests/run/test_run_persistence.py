@@ -5,16 +5,16 @@ from pathlib import Path
 
 import pytest
 
-from vulnclaw.agent.context import ContextManager, PentestPhase, SessionState
-from vulnclaw.config.schema import VulnClawConfig
-from vulnclaw.run_context import (
+from cyberclaw.agent.context import ContextManager, PentestPhase, SessionState
+from cyberclaw.config.schema import CyberClawConfig
+from cyberclaw.run_context import (
     RunCollisionError,
     RunCorruptError,
     atomic_write_text,
     create_run_context,
     load_run_context,
 )
-from vulnclaw.targets import legacy_target_state_key, parse_target
+from cyberclaw.targets import legacy_target_state_key, parse_target
 
 
 def test_target_model_infers_and_canonicalizes_equivalent_paths(tmp_path, monkeypatch):
@@ -24,7 +24,7 @@ def test_target_model_infers_and_canonicalizes_equivalent_paths(tmp_path, monkey
 
     relative = parse_target("./repo")
     absolute = parse_target(str(repo))
-    repo_url = parse_target("https://github.com/JMAN730/VulnClaw/")
+    repo_url = parse_target("https://github.com/JMAN730/CyberClaw/")
     web_url = parse_target("https://example.com/app/")
     domain = parse_target("Example.COM.")
     ip = parse_target("192.168.0.1")
@@ -80,7 +80,7 @@ def test_run_context_fails_loudly_for_partial_run(tmp_path):
 
 
 def test_atomic_write_text_skips_directory_fsync_when_unsupported(tmp_path, monkeypatch):
-    import vulnclaw.run_context as run_context
+    import cyberclaw.run_context as run_context
 
     monkeypatch.setattr(run_context.os, "O_DIRECTORY", None, raising=False)
     path = tmp_path / "state" / "current.json"
@@ -91,7 +91,7 @@ def test_atomic_write_text_skips_directory_fsync_when_unsupported(tmp_path, monk
 
 
 def test_run_aware_save_writes_current_snapshot_and_index(tmp_path, monkeypatch):
-    import vulnclaw.target_state.store as store
+    import cyberclaw.target_state.store as store
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     target = parse_target("https://example.com/")
@@ -126,7 +126,7 @@ def test_run_aware_save_writes_current_snapshot_and_index(tmp_path, monkeypatch)
 
 
 def test_indexed_snapshot_path_rejects_traversal_ids(tmp_path, monkeypatch):
-    import vulnclaw.target_state.store as store
+    import cyberclaw.target_state.store as store
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     target = parse_target("https://example.com/")
@@ -158,8 +158,8 @@ def test_indexed_snapshot_path_rejects_traversal_ids(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_multi_target_run_seeds_secondary_state_and_resumes(tmp_path, monkeypatch):
-    import vulnclaw.target_state.store as store
-    from vulnclaw.orchestrator import run_agent_task
+    import cyberclaw.target_state.store as store
+    from cyberclaw.orchestrator import run_agent_task
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     secondary = parse_target("https://secondary.example")
@@ -227,7 +227,7 @@ async def test_multi_target_run_seeds_secondary_state_and_resumes(tmp_path, monk
 
 
 def test_legacy_import_copies_once_and_leaves_legacy_read_only(tmp_path, monkeypatch):
-    import vulnclaw.target_state.store as store
+    import cyberclaw.target_state.store as store
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     monkeypatch.chdir(tmp_path)
@@ -267,7 +267,7 @@ def test_legacy_import_copies_once_and_leaves_legacy_read_only(tmp_path, monkeyp
 
 class DummyAgent:
     def __init__(self, runs_dir: Path) -> None:
-        self.config = VulnClawConfig()
+        self.config = CyberClawConfig()
         self.config.session.runs_dir = runs_dir
         self.context = ContextManager()
         self.runtime = None
@@ -279,8 +279,8 @@ class DummyAgent:
 
 @pytest.mark.asyncio
 async def test_orchestrator_checkpoints_and_resumes_exact_run(tmp_path, monkeypatch):
-    import vulnclaw.target_state.store as store
-    from vulnclaw.orchestrator import run_agent_task
+    import cyberclaw.target_state.store as store
+    from cyberclaw.orchestrator import run_agent_task
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     agent = DummyAgent(tmp_path / "runs")
@@ -305,7 +305,7 @@ async def test_orchestrator_checkpoints_and_resumes_exact_run(tmp_path, monkeypa
     run_name = result.summary["run_name"]
     run_dir = Path(result.summary["run_dir"])
     assert result.status == "completed"
-    assert result.summary["resume_command"] == f"vulnclaw --resume {run_name}"
+    assert result.summary["resume_command"] == f"cyberclaw --resume {run_name}"
     assert json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["status"] == (
         "completed"
     )
@@ -338,8 +338,8 @@ async def test_orchestrator_checkpoints_and_resumes_exact_run(tmp_path, monkeypa
 
 @pytest.mark.asyncio
 async def test_completed_run_starts_distillation_after_status_is_durable(tmp_path, monkeypatch):
-    import vulnclaw.orchestrator as orchestrator
-    import vulnclaw.target_state.store as store
+    import cyberclaw.orchestrator as orchestrator
+    import cyberclaw.target_state.store as store
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     agent = DummyAgent(tmp_path / "runs")
@@ -368,8 +368,8 @@ async def test_completed_run_starts_distillation_after_status_is_durable(tmp_pat
 
 
 def test_distillation_setup_failure_is_logged_without_affecting_completed_run(tmp_path, monkeypatch):
-    import vulnclaw.agent.distiller as distiller
-    import vulnclaw.orchestrator as orchestrator
+    import cyberclaw.agent.distiller as distiller
+    import cyberclaw.orchestrator as orchestrator
 
     target = parse_target("https://example.com")
     context = create_run_context(
@@ -391,8 +391,8 @@ def test_distillation_setup_failure_is_logged_without_affecting_completed_run(tm
 
 @pytest.mark.asyncio
 async def test_no_import_legacy_resume_does_not_create_run_copy(tmp_path, monkeypatch):
-    import vulnclaw.target_state.store as store
-    from vulnclaw.orchestrator import run_agent_task
+    import cyberclaw.target_state.store as store
+    from cyberclaw.orchestrator import run_agent_task
 
     monkeypatch.setattr(store, "TARGETS_DIR", tmp_path / "targets")
     monkeypatch.chdir(tmp_path)

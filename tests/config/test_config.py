@@ -1,4 +1,4 @@
-"""VulnClaw Config Module Tests — schema.py + settings.py"""
+"""CyberClaw Config Module Tests — schema.py + settings.py"""
 
 import pytest
 from pydantic import ValidationError
@@ -10,7 +10,7 @@ class TestLLMConfig:
     """Test LLMConfig schema."""
 
     def test_default_values(self):
-        from vulnclaw.config.schema import LLMConfig
+        from cyberclaw.config.schema import LLMConfig
 
         config = LLMConfig()
         assert config.model == "gpt-5.6-sol"
@@ -20,7 +20,7 @@ class TestLLMConfig:
         assert config.max_tokens == 4096
 
     def test_custom_values(self):
-        from vulnclaw.config.schema import LLMConfig
+        from cyberclaw.config.schema import LLMConfig
 
         config = LLMConfig(
             model="deepseek-chat",
@@ -34,13 +34,13 @@ class TestLLMConfig:
         assert config.temperature == 0.3
 
     def test_provider_field(self):
-        from vulnclaw.config.schema import LLMConfig
+        from cyberclaw.config.schema import LLMConfig
 
         config = LLMConfig(provider="deepseek")
         assert config.provider == "deepseek"
 
     def test_reasoning_effort_field(self):
-        from vulnclaw.config.schema import LLMConfig
+        from cyberclaw.config.schema import LLMConfig
 
         config = LLMConfig(reasoning_effort="high")
         assert config.reasoning_effort == "high"
@@ -50,7 +50,7 @@ class TestMCPServerConfig:
     """Test MCPServerConfig schema."""
 
     def test_default_values(self):
-        from vulnclaw.config.schema import MCPServerConfig, MCPTransportConfig
+        from cyberclaw.config.schema import MCPServerConfig, MCPTransportConfig
 
         config = MCPServerConfig(
             name="test-server",
@@ -62,7 +62,7 @@ class TestMCPServerConfig:
         assert config.description == ""
 
     def test_custom_values(self):
-        from vulnclaw.config.schema import MCPServerConfig, MCPTransportConfig
+        from cyberclaw.config.schema import MCPServerConfig, MCPTransportConfig
 
         config = MCPServerConfig(
             name="burp",
@@ -80,7 +80,7 @@ class TestSessionConfig:
     """Test SessionConfig schema."""
 
     def test_runtime_integration_default_values(self):
-        from vulnclaw.config.schema import SessionConfig
+        from cyberclaw.config.schema import SessionConfig
 
         config = SessionConfig()
         assert config.reasoning_state_enabled is True
@@ -101,7 +101,7 @@ class TestSessionConfig:
 
 class TestSubagentConfig:
     def test_compact_runtime_defaults(self):
-        from vulnclaw.config.schema import SubagentConfig
+        from cyberclaw.config.schema import SubagentConfig
 
         config = SubagentConfig()
 
@@ -147,7 +147,7 @@ class TestSubagentConfig:
     )
     @pytest.mark.parametrize("value", [0, -1])
     def test_budget_and_capacity_fields_must_be_positive(self, field, value):
-        from vulnclaw.config.schema import SubagentConfig
+        from cyberclaw.config.schema import SubagentConfig
 
         with pytest.raises(ValidationError):
             SubagentConfig(**{field: value})
@@ -170,7 +170,7 @@ class TestSubagentConfig:
         # Upper bounds are DoS guardrails: e.g. max_concurrent=100000 must be
         # rejected, otherwise it would build an effectively unbounded Semaphore
         # / fan-out and blow up token cost, memory and file descriptors.
-        from vulnclaw.config.schema import SubagentConfig
+        from cyberclaw.config.schema import SubagentConfig
 
         with pytest.raises(ValidationError):
             SubagentConfig(**{field: over_value})
@@ -180,7 +180,7 @@ class TestSubagentConfig:
         # ends so a config/env override cannot drive it to a runaway value.
         import annotated_types as at
 
-        from vulnclaw.config.schema import SubagentConfig
+        from cyberclaw.config.schema import SubagentConfig
 
         for name, info in SubagentConfig.model_fields.items():
             if info.annotation is not int:
@@ -192,32 +192,32 @@ class TestSubagentConfig:
             assert has_upper, f"{name} is missing an upper bound"
 
     def test_out_of_range_env_override_is_rejected_not_applied(self, monkeypatch):
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.config.settings import load_config
 
         monkeypatch.setenv(
-            "VULNCLAW_SUBAGENT_MAX_CONCURRENT_LEAF_TOTAL",
+            "CYBERCLAW_SUBAGENT_MAX_CONCURRENT_LEAF_TOTAL",
             "100000",
         )
         config = load_config()
         assert config.subagent.max_concurrent_leaf_total == 4
 
     def test_compact_runtime_env_overrides(self, monkeypatch):
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.config.settings import load_config
 
         monkeypatch.setenv(
-            "VULNCLAW_SUBAGENT_LEAF_TIMEOUT_SECONDS",
+            "CYBERCLAW_SUBAGENT_LEAF_TIMEOUT_SECONDS",
             "240",
         )
         monkeypatch.setenv(
-            "VULNCLAW_SUBAGENT_GROUP_TIMEOUT_SECONDS",
+            "CYBERCLAW_SUBAGENT_GROUP_TIMEOUT_SECONDS",
             "360",
         )
         monkeypatch.setenv(
-            "VULNCLAW_SUBAGENT_MAX_STEPS_PER_LEAF",
+            "CYBERCLAW_SUBAGENT_MAX_STEPS_PER_LEAF",
             "20",
         )
         monkeypatch.setenv(
-            "VULNCLAW_SUBAGENT_MAX_MODEL_TOKENS_PER_GROUP",
+            "CYBERCLAW_SUBAGENT_MAX_MODEL_TOKENS_PER_GROUP",
             "900000",
         )
         config = load_config()
@@ -228,43 +228,43 @@ class TestSubagentConfig:
         assert config.subagent.max_model_tokens_per_group == 900000
 
 
-class TestVulnClawConfig:
-    """Test VulnClawConfig schema."""
+class TestCyberClawConfig:
+    """Test CyberClawConfig schema."""
 
     def test_default_values(self):
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         assert config.llm.model == "gpt-5.6-sol"
         assert isinstance(config.mcp.servers, dict)
         assert config.session.reasoning_state_enabled is True
         assert config.session.reflexion_enabled is True
 
     def test_mcp_builtin_servers(self):
-        from vulnclaw.config.schema import BUILTIN_MCP_SERVERS, VulnClawConfig
+        from cyberclaw.config.schema import BUILTIN_MCP_SERVERS, CyberClawConfig
 
-        VulnClawConfig()
+        CyberClawConfig()
         # Builtin servers are defined in BUILTIN_MCP_SERVERS, not in default config
         # Default config has empty servers dict; servers are populated by settings
         assert "fetch" in BUILTIN_MCP_SERVERS
         assert "memory" in BUILTIN_MCP_SERVERS
 
     def test_builtin_mcp_server_count(self):
-        from vulnclaw.config.schema import BUILTIN_MCP_SERVERS
+        from cyberclaw.config.schema import BUILTIN_MCP_SERVERS
 
         # Should have 5 builtin servers (fetch, memory, chrome-devtools, burp,
         # scanmalware)
         assert len(BUILTIN_MCP_SERVERS) == 5
 
     def test_burp_uses_sse_transport(self):
-        from vulnclaw.config.schema import BUILTIN_MCP_SERVERS
+        from cyberclaw.config.schema import BUILTIN_MCP_SERVERS
 
         transport = BUILTIN_MCP_SERVERS["burp"]["transport"]
         assert transport["type"] == "sse"
         assert transport["url"] == "http://127.0.0.1:9876"
 
     def test_scanmalware_uses_streamable_http_transport(self):
-        from vulnclaw.config.schema import BUILTIN_MCP_SERVERS
+        from cyberclaw.config.schema import BUILTIN_MCP_SERVERS
 
         server = BUILTIN_MCP_SERVERS["scanmalware"]
         transport = server["transport"]
@@ -274,7 +274,7 @@ class TestVulnClawConfig:
         assert server["enabled"] is False
 
     def test_provider_presets(self):
-        from vulnclaw.config.schema import PROVIDER_PRESETS
+        from cyberclaw.config.schema import PROVIDER_PRESETS
 
         # Should have at least the documented providers
         expected_providers = [
@@ -295,7 +295,7 @@ class TestVulnClawConfig:
         """OpenRouter is an aggregator: one OpenAI-compatible endpoint fronting
         many vendors, so model IDs carry a ``vendor/model`` prefix. No provider
         specific code path is needed beyond the preset."""
-        from vulnclaw.config.schema import PROVIDER_PRESETS, LLMProvider
+        from cyberclaw.config.schema import PROVIDER_PRESETS, LLMProvider
 
         assert LLMProvider("openrouter") is LLMProvider.OPENROUTER
         preset = PROVIDER_PRESETS[LLMProvider.OPENROUTER]
@@ -304,10 +304,10 @@ class TestVulnClawConfig:
         assert preset["label"] == "OpenRouter"
 
     def test_ollama_preset_points_at_local_openai_endpoint(self):
-        """Ollama is a first-class preset so it appears in `vulnclaw config`
+        """Ollama is a first-class preset so it appears in `cyberclaw config`
         and the web UI dropdown; local models need no code path of their own
         since Ollama speaks the OpenAI Chat Completions API."""
-        from vulnclaw.config.schema import PROVIDER_PRESETS, LLMProvider
+        from cyberclaw.config.schema import PROVIDER_PRESETS, LLMProvider
 
         assert LLMProvider("ollama") is LLMProvider.OLLAMA
         preset = PROVIDER_PRESETS[LLMProvider.OLLAMA]
@@ -318,7 +318,7 @@ class TestVulnClawConfig:
         assert preset["label"]
 
     def test_llm_provider_enum(self):
-        from vulnclaw.config.schema import LLMProvider
+        from cyberclaw.config.schema import LLMProvider
 
         assert hasattr(LLMProvider, "OPENAI")
         assert hasattr(LLMProvider, "ANTHROPIC")
@@ -334,46 +334,46 @@ class TestSettingsLoad:
     """Test config loading."""
 
     def test_load_config_returns_config(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import load_config
 
         config = load_config()
-        assert isinstance(config, VulnClawConfig)
+        assert isinstance(config, CyberClawConfig)
 
     def test_load_config_has_llm(self):
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.config.settings import load_config
 
         config = load_config()
         assert config.llm is not None
 
     def test_load_config_has_mcp(self):
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.config.settings import load_config
 
         config = load_config()
         assert config.mcp is not None
 
     def test_save_config(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import save_config
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import save_config
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.model = "test-model"
         # save_config saves to the default path
         save_config(config)  # Should not crash
 
     def test_set_config_value(self):
-        from vulnclaw.config.settings import set_config_value
+        from cyberclaw.config.settings import set_config_value
 
         # set_config_value(key, value) — sets in the YAML config
         set_config_value("llm.model", "gpt-4o-mini")  # Should not crash
 
     def test_set_config_nested(self):
-        from vulnclaw.config.settings import set_config_value
+        from cyberclaw.config.settings import set_config_value
 
         set_config_value("llm.temperature", "0.1")  # Should not crash
 
     def test_set_config_mcp_server_field(self):
-        from vulnclaw.config.settings import load_config, set_config_value
+        from cyberclaw.config.settings import load_config, set_config_value
 
         set_config_value("mcp.servers.chrome-devtools.enabled", "true")
 
@@ -381,32 +381,32 @@ class TestSettingsLoad:
         assert config.mcp.servers["chrome-devtools"].enabled is True
 
     def test_apply_provider_preset(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_provider_preset
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_provider_preset
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         apply_provider_preset(config, "deepseek")
         assert config.llm.provider == "deepseek"
         assert "deepseek" in config.llm.base_url.lower()
 
     def test_apply_anthropic_provider_preset(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_provider_preset
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_provider_preset
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         apply_provider_preset(config, "anthropic")
         assert config.llm.provider == "anthropic"
         assert config.llm.base_url == "https://api.anthropic.com/v1"
         assert config.llm.model == "claude-opus-5"
 
     def test_switching_away_from_a_retired_provider_does_not_crash(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_provider_preset
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_provider_preset
 
         # A config saved while a since-removed preset was selectable must still
         # be switchable away from: the outgoing name has no preset to compare
         # against, which must not raise.
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.provider = "yi"
         config.llm.model = "yi-lightning"
 
@@ -417,7 +417,7 @@ class TestSettingsLoad:
         assert config.llm.model == "deepseek-v4-pro"
 
     def test_list_providers(self):
-        from vulnclaw.config.settings import list_providers
+        from cyberclaw.config.settings import list_providers
 
         providers = list_providers()
         assert isinstance(providers, list)
@@ -431,7 +431,7 @@ class TestSettingsLoad:
     def test_every_preset_carries_a_website_url(self):
         """The TUI settings screen shows each template's official site; only
         ``custom`` legitimately has none, since it fronts no vendor."""
-        from vulnclaw.config.schema import PROVIDER_PRESETS, LLMProvider
+        from cyberclaw.config.schema import PROVIDER_PRESETS, LLMProvider
 
         for provider, preset in PROVIDER_PRESETS.items():
             assert "website_url" in preset, f"Missing website_url: {provider.value}"
@@ -441,21 +441,21 @@ class TestSettingsLoad:
                 assert preset["website_url"].startswith("https://"), provider.value
 
     def test_apply_provider_preset_seeds_website_url(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_provider_preset
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_provider_preset
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         apply_provider_preset(config, "deepseek")
         assert config.llm.website_url == "https://www.deepseek.com/"
 
     def test_list_providers_exposes_website_url(self):
-        from vulnclaw.config.settings import list_providers
+        from cyberclaw.config.settings import list_providers
 
         for entry in list_providers():
             assert "website_url" in entry
 
     def test_provider_form_values_seeds_from_the_chosen_template(self):
-        from vulnclaw.config.settings import provider_form_values
+        from cyberclaw.config.settings import provider_form_values
 
         values = provider_form_values("DeepSeek")
         assert values == {
@@ -468,7 +468,7 @@ class TestSettingsLoad:
     def test_provider_form_values_blanks_preset_fields_for_custom(self):
         """Choosing ``custom`` must clear the preset-derived fields so the
         operator starts from an empty form rather than the previous vendor's."""
-        from vulnclaw.config.settings import provider_form_values
+        from cyberclaw.config.settings import provider_form_values
 
         values = provider_form_values("custom")
         assert values["provider"] == "custom"
@@ -479,28 +479,28 @@ class TestSettingsLoad:
     def test_provider_form_values_rejects_an_unknown_template(self):
         import pytest
 
-        from vulnclaw.config.settings import provider_form_values
+        from cyberclaw.config.settings import provider_form_values
 
         with pytest.raises(ValueError, match="unknown provider"):
             provider_form_values("not-a-vendor")
 
     def test_apply_llm_form_falls_back_to_the_preset_for_blank_fields(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_llm_form
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_llm_form
 
         config = apply_llm_form(
-            VulnClawConfig(), provider="deepseek", base_url="", model="", website_url=""
+            CyberClawConfig(), provider="deepseek", base_url="", model="", website_url=""
         )
         assert config.llm.provider == "deepseek"
         assert config.llm.base_url == "https://api.deepseek.com"
         assert config.llm.model == "deepseek-v4-pro"
 
     def test_apply_llm_form_normalizes_the_base_url(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_llm_form
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_llm_form
 
         config = apply_llm_form(
-            VulnClawConfig(),
+            CyberClawConfig(),
             provider="custom",
             base_url="  https://llm.example.test/v1/  ",
             model=" my-model ",
@@ -513,24 +513,24 @@ class TestSettingsLoad:
     def test_apply_llm_form_requires_a_base_url_for_custom(self):
         import pytest
 
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_llm_form
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_llm_form
 
         # custom has no preset to fall back on, so a blank base URL cannot save.
         with pytest.raises(ValueError, match="base URL is required"):
             apply_llm_form(
-                VulnClawConfig(), provider="custom", base_url="", model="m", website_url=""
+                CyberClawConfig(), provider="custom", base_url="", model="m", website_url=""
             )
 
     def test_apply_llm_form_rejects_a_malformed_base_url(self):
         import pytest
 
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import apply_llm_form
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import apply_llm_form
 
         with pytest.raises(ValueError, match="http or https"):
             apply_llm_form(
-                VulnClawConfig(),
+                CyberClawConfig(),
                 provider="custom",
                 base_url="ftp://example.test",
                 model="m",
@@ -538,10 +538,10 @@ class TestSettingsLoad:
 
     def test_env_var_override(self, monkeypatch):
         """Test that environment variables override config values."""
-        from vulnclaw.config.settings import load_config
+        from cyberclaw.config.settings import load_config
 
-        monkeypatch.setenv("VULNCLAW_LLM_API_KEY", "env-test-key")
-        monkeypatch.setenv("VULNCLAW_LLM_MODEL", "env-test-model")
+        monkeypatch.setenv("CYBERCLAW_LLM_API_KEY", "env-test-key")
+        monkeypatch.setenv("CYBERCLAW_LLM_MODEL", "env-test-model")
         # Config should pick up env vars
         config = load_config()
         # The env var may or may not be applied depending on load_config implementation
@@ -549,25 +549,25 @@ class TestSettingsLoad:
         assert config is not None
 
     def test_openai_default_headers_allow_user_agent_override(self, monkeypatch):
-        from vulnclaw.config.settings import openai_default_headers
+        from cyberclaw.config.settings import openai_default_headers
 
         assert openai_default_headers()["User-Agent"] == "Mozilla/5.0"
 
-        monkeypatch.setenv("VULNCLAW_LLM_USER_AGENT", "test-agent")
+        monkeypatch.setenv("CYBERCLAW_LLM_USER_AGENT", "test-agent")
 
         assert openai_default_headers()["User-Agent"] == "test-agent"
 
     def test_env_var_override_new_session_fields(self, monkeypatch):
-        """二开新增的 session 配置（反思/插件）可通过环境变量注入。"""
-        from vulnclaw.config.settings import load_config
+        """The newly added session configuration (reflection/plugin) in Erkai can be injected via environment variables."""
+        from cyberclaw.config.settings import load_config
 
-        monkeypatch.setenv("VULNCLAW_SESSION_REFLEXION_ENABLED", "false")
-        monkeypatch.setenv("VULNCLAW_SESSION_REASONING_STATE_ENABLED", "false")
-        monkeypatch.setenv("VULNCLAW_SESSION_REFLEXION_MAX_SAME_VULN_FAILS", "5")
-        monkeypatch.setenv("VULNCLAW_SESSION_ESCALATION_MAX_LEVEL", "2")
-        monkeypatch.setenv("VULNCLAW_SESSION_PLUGIN_RUNTIME_ENABLED", "false")
-        monkeypatch.setenv("VULNCLAW_SESSION_PLUGIN_MAX_REQUESTS_PER_TARGET", "7")
-        monkeypatch.setenv("VULNCLAW_SESSION_EVIDENCE_MIN_REPORT_LEVEL", "L2")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REFLEXION_ENABLED", "false")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REASONING_STATE_ENABLED", "false")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REFLEXION_MAX_SAME_VULN_FAILS", "5")
+        monkeypatch.setenv("CYBERCLAW_SESSION_ESCALATION_MAX_LEVEL", "2")
+        monkeypatch.setenv("CYBERCLAW_SESSION_PLUGIN_RUNTIME_ENABLED", "false")
+        monkeypatch.setenv("CYBERCLAW_SESSION_PLUGIN_MAX_REQUESTS_PER_TARGET", "7")
+        monkeypatch.setenv("CYBERCLAW_SESSION_EVIDENCE_MIN_REPORT_LEVEL", "L2")
 
         config = load_config()
 
@@ -580,22 +580,22 @@ class TestSettingsLoad:
         assert config.session.evidence_min_report_level == "L2"
 
     def test_env_var_api_keys_list(self, monkeypatch):
-        """VULNCLAW_LLM_API_KEYS (comma-separated) populates the key list."""
-        from vulnclaw.config.settings import load_config
+        """CYBERCLAW_LLM_API_KEYS (comma-separated) populates the key list."""
+        from cyberclaw.config.settings import load_config
 
-        monkeypatch.setenv("VULNCLAW_LLM_API_KEYS", "k1, k2 ,k3")
+        monkeypatch.setenv("CYBERCLAW_LLM_API_KEYS", "k1, k2 ,k3")
         config = load_config()
         assert config.llm.api_keys == ["k1", "k2", "k3"]
 
     def test_env_var_repl_parallel_overrides(self, monkeypatch):
-        """VULNCLAW_SESSION_REPL_PARALLEL_* overrides session fan-out defaults."""
-        from vulnclaw.config.settings import load_config
+        """CYBERCLAW_SESSION_REPL_PARALLEL_* overrides session fan-out defaults."""
+        from cyberclaw.config.settings import load_config
 
-        monkeypatch.setenv("VULNCLAW_SESSION_REPL_PARALLEL_ENABLED", "false")
-        monkeypatch.setenv("VULNCLAW_SESSION_REPL_PARALLEL_AGENTS", "2")
-        monkeypatch.setenv("VULNCLAW_SESSION_REPL_PARALLEL_DEPTH", "2")
-        monkeypatch.setenv("VULNCLAW_SESSION_REPL_PARALLEL_WORKER_ROUNDS", "4")
-        monkeypatch.setenv("VULNCLAW_SESSION_REPL_PARALLEL_SURFACE_LIMIT", "9")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REPL_PARALLEL_ENABLED", "false")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REPL_PARALLEL_AGENTS", "2")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REPL_PARALLEL_DEPTH", "2")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REPL_PARALLEL_WORKER_ROUNDS", "4")
+        monkeypatch.setenv("CYBERCLAW_SESSION_REPL_PARALLEL_SURFACE_LIMIT", "9")
 
         config = load_config()
 
@@ -607,7 +607,7 @@ class TestSettingsLoad:
 
     def test_set_config_value_api_keys_from_string(self, monkeypatch, tmp_path):
         """set_config_value('llm.api_keys', 'a,b') stores a parsed list."""
-        import vulnclaw.config.settings as settings_mod
+        import cyberclaw.config.settings as settings_mod
 
         monkeypatch.setattr(settings_mod, "CONFIG_FILE", tmp_path / "config.yaml")
         monkeypatch.setattr(settings_mod, "CONFIG_DIR", tmp_path)
@@ -617,7 +617,7 @@ class TestSettingsLoad:
 
     def test_set_config_value_repl_parallel_fields(self, monkeypatch, tmp_path):
         """set_config_value coerces REPL parallel session fields."""
-        import vulnclaw.config.settings as settings_mod
+        import cyberclaw.config.settings as settings_mod
 
         monkeypatch.setattr(settings_mod, "CONFIG_FILE", tmp_path / "config.yaml")
         monkeypatch.setattr(settings_mod, "CONFIG_DIR", tmp_path)
@@ -632,19 +632,19 @@ class TestSettingsLoad:
         assert config.session.repl_parallel_worker_rounds == 4
 
     def test_strip_defaults_drops_empty_api_keys(self):
-        from vulnclaw.config.settings import _strip_defaults
+        from cyberclaw.config.settings import _strip_defaults
 
         raw = {"llm": {"api_keys": [], "model": "gpt-4o", "provider": "openai"}}
         _strip_defaults(raw)
         assert "api_keys" not in raw["llm"]
 
     def test_save_load_roundtrips_api_keys(self, monkeypatch, tmp_path):
-        import vulnclaw.config.settings as settings_mod
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.config.settings as settings_mod
+        from cyberclaw.config.schema import CyberClawConfig
 
         monkeypatch.setattr(settings_mod, "CONFIG_FILE", tmp_path / "config.yaml")
         monkeypatch.setattr(settings_mod, "CONFIG_DIR", tmp_path)
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_keys = ["x1", "x2"]
         settings_mod.save_config(config)
         reloaded = settings_mod.load_config()

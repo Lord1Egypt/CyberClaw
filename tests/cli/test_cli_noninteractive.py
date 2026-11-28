@@ -10,9 +10,9 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-import vulnclaw.cli.main as cli_main
-from vulnclaw.cli.main import app
-from vulnclaw.config.schema import VulnClawConfig
+import cyberclaw.cli.main as cli_main
+from cyberclaw.cli.main import app
+from cyberclaw.config.schema import CyberClawConfig
 
 
 class _Finding:
@@ -44,7 +44,7 @@ def runner():
 
 
 def _config_with_creds():
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.api_key = "test-key"
     return config
 
@@ -65,7 +65,7 @@ def _install_fake_run(
     monkeypatch.setattr(cli_main, "load_config", _config_with_creds)
 
     async def fake_orchestrated(*, command, target, resume, snapshot, runner):
-        shared_config = VulnClawConfig()
+        shared_config = CyberClawConfig()
         agent = _FakeAgent(findings, shared_config)
         if captured is not None:
             captured["agent"] = agent
@@ -165,7 +165,7 @@ class TestScanModeWiring:
 
         runner.invoke(app, ["run", "t", "--non-interactive", "--scan-mode", "standard"])
         agent = captured["agent"]
-        defaults = VulnClawConfig().session
+        defaults = CyberClawConfig().session
         assert agent.solve_kwargs["max_steps"] == defaults.solve_max_steps
         assert agent.solve_kwargs["max_tool_rounds"] == defaults.solve_max_tool_rounds
 
@@ -175,7 +175,7 @@ class TestScanModeWiring:
         monkeypatch.setattr(cli_main, "RUNS_DIR", tmp_path)
 
         runner.invoke(app, ["run", "t", "--non-interactive", "--scan-mode", "deep"])
-        assert captured["agent"].solve_kwargs["max_steps"] > VulnClawConfig().session.solve_max_steps
+        assert captured["agent"].solve_kwargs["max_steps"] > CyberClawConfig().session.solve_max_steps
 
     def test_explicit_max_steps_overrides_preset(self, runner, monkeypatch, tmp_path):
         captured: dict = {}
@@ -191,7 +191,7 @@ class TestScanModeWiring:
     def test_team_engine_receives_scan_mode_fan_out_cap(self, runner, monkeypatch, tmp_path):
         # team fan-out reads its own cap (not config), so the CLI must pass it or
         # quick/--max-parallel is silently ignored.
-        import vulnclaw.agent.team as team_mod
+        import cyberclaw.agent.team as team_mod
 
         _install_fake_run(monkeypatch)
         monkeypatch.setattr(cli_main, "RUNS_DIR", tmp_path)
@@ -253,7 +253,7 @@ class TestExitCodes:
         assert result.exit_code == 1
 
     def test_missing_credentials_exits_one(self, runner, monkeypatch, tmp_path):
-        monkeypatch.setattr(cli_main, "load_config", lambda: VulnClawConfig())  # no api_key
+        monkeypatch.setattr(cli_main, "load_config", lambda: CyberClawConfig())  # no api_key
         monkeypatch.setattr(cli_main, "RUNS_DIR", tmp_path)
         result = runner.invoke(app, ["run", "t", "--non-interactive"])
         assert result.exit_code == 1
@@ -285,9 +285,9 @@ class TestWorkflowDocs:
 
     def _run_flags(self, yaml_path: Path) -> list[str]:
         data = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
-        steps = data["jobs"]["vulnclaw"]["steps"]
-        run_lines = [s["run"] for s in steps if "run" in s and "vulnclaw run" in s.get("run", "")]
-        assert run_lines, f"no `vulnclaw run` step in {yaml_path.name}"
+        steps = data["jobs"]["cyberclaw"]["steps"]
+        run_lines = [s["run"] for s in steps if "run" in s and "cyberclaw run" in s.get("run", "")]
+        assert run_lines, f"no `cyberclaw run` step in {yaml_path.name}"
         tokens = run_lines[0].split()
         return [t for t in tokens if t.startswith("--")]
 

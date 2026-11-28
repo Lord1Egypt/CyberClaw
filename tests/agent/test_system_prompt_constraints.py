@@ -1,5 +1,5 @@
-from vulnclaw.agent.context import TaskConstraints
-from vulnclaw.agent.system_prompt import build_dynamic_system_prompt
+from cyberclaw.agent.context import TaskConstraints
+from cyberclaw.agent.system_prompt import build_dynamic_system_prompt
 
 
 def _build(task_constraints=None):
@@ -27,10 +27,10 @@ def test_prompt_includes_constraints_block_when_constraints_set():
 def test_prompt_omits_constraints_block_when_constraints_empty():
     prompt = _build(task_constraints=TaskConstraints())
 
-    assert "当前任务硬约束" not in prompt
+    assert "Current task hard constraints" not in prompt
 
 
 def test_prompt_omits_constraints_block_when_constraints_none():
     prompt = _build(task_constraints=None)
 
-    assert "当前任务硬约束" not in prompt
+    assert "Current task hard constraints" not in prompt

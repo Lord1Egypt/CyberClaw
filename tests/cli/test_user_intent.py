@@ -1,7 +1,7 @@
 """Tests for conversational check-in routing helpers."""
 
-from vulnclaw.cli.main import _should_auto_pentest
-from vulnclaw.cli.user_intent import (
+from cyberclaw.cli.main import _should_auto_pentest
+from cyberclaw.cli.user_intent import (
     continue_task_prompt,
     is_affirmative_continue,
     is_conversational_checkin,
@@ -16,7 +16,7 @@ class TestIsConversationalCheckin:
         assert is_conversational_checkin("are we ready?") is True
 
     def test_zh_readiness(self):
-        assert is_conversational_checkin("准备好开始了吗？") is True
+        assert is_conversational_checkin("Are you ready to get started?") is True
 
     def test_short_meta_question(self):
         assert is_conversational_checkin("what's the plan?") is True
@@ -40,7 +40,7 @@ class TestIsConversationalCheckin:
         # even when politely phrased as a question.
         assert is_conversational_checkin("Can you test the login for SQL injection?") is False
         assert is_conversational_checkin("could you check the upload form for XSS?") is False
-        assert is_conversational_checkin("能帮我测一下登录框的 SQL 注入吗？") is False
+        assert is_conversational_checkin("Could you help me test for SQL injection in the login form?") is False
 
     def test_readiness_question_still_checkin_even_with_action_word(self):
         assert is_conversational_checkin("ready to begin bug hunting?") is True

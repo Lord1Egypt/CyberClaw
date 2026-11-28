@@ -374,7 +374,7 @@ fn render_approval_modal(frame: &mut Frame, pending: &crate::app::PendingExecuti
     if footer_rows == 3 {
         let remaining = pending.remaining_secs();
         let text = if remaining > 0 {
-            format!("将在 {remaining}s 后超时自动拒绝")
+            format!("Will be automatically rejected due to timeout after {remaining}s.")
         } else {
             String::new()
         };
@@ -405,13 +405,13 @@ fn render_approval_modal(frame: &mut Frame, pending: &crate::app::PendingExecuti
                     .fg(theme::SEAFOAM)
                     .add_modifier(Modifier::BOLD),
             ),
-            Span::styled("批准 ", Style::default().fg(theme::TEXT_SOFT)),
+            Span::styled("ratify", Style::default().fg(theme::TEXT_SOFT)),
             Span::styled(
                 "[N/Esc] ",
                 Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
             ),
-            Span::styled("拒绝 ", Style::default().fg(theme::TEXT_SOFT)),
-            Span::styled("↑/↓ 滚动", Style::default().fg(theme::TEXT_HINT)),
+            Span::styled("refuse", Style::default().fg(theme::TEXT_SOFT)),
+            Span::styled("↑/↓roll", Style::default().fg(theme::TEXT_HINT)),
         ])),
         Rect::new(inner.x, footer_y.saturating_add(footer_row), inner.width, 1),
     );
@@ -430,7 +430,7 @@ fn approval_modal_area(area: Rect) -> Rect {
 
 fn approval_body_lines(pending: &crate::app::PendingExecution) -> Vec<Line<'static>> {
     let mut lines = vec![Line::from(Span::styled(
-        format!(" {} 执行审批 ", pending.kind),
+        format!("{} Execute Approval", pending.kind),
         Style::default()
             .fg(Color::Rgb(10, 6, 2))
             .bg(theme::ACTION)
@@ -443,7 +443,7 @@ fn approval_body_lines(pending: &crate::app::PendingExecution) -> Vec<Line<'stat
         )));
     }
     lines.push(Line::from(Span::styled(
-        "命令/代码:",
+        "Command/Code:",
         Style::default().fg(theme::TEXT_MUTED),
     )));
     if pending.command.is_empty() {
@@ -461,7 +461,7 @@ fn approval_body_lines(pending: &crate::app::PendingExecution) -> Vec<Line<'stat
     }
     if !pending.detail.is_empty() {
         for (idx, raw) in pending.detail.split('\n').enumerate() {
-            let prefix = if idx == 0 { "原因  " } else { "      " };
+            let prefix = if idx == 0 { "cause" } else { "      " };
             lines.push(Line::from(Span::styled(
                 format!("{prefix}{raw}"),
                 Style::default().fg(theme::GOLD),
@@ -554,7 +554,7 @@ fn render_header(frame: &mut Frame, app: &App, area: Rect) {
     }
     let header_bg = Style::default().bg(theme::CHROME);
     let brand = Line::from(Span::styled(
-        " VulnClaw ",
+        " CyberClaw ",
         Style::default()
             .fg(theme::BG)
             .bg(theme::ACTION)

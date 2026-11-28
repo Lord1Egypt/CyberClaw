@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use ratatui::{backend::TestBackend, Terminal};
 
-use vulnclaw_tui::{
+use cyberclaw_tui::{
     app::{App, PendingExecution},
     ui::layout::render,
 };
@@ -64,7 +64,7 @@ fn collapsed_secondary_previews_docking_until_release_and_escape_cancels() {
         KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
     };
     use ratatui::layout::Rect;
-    use vulnclaw_tui::{
+    use cyberclaw_tui::{
         events::{handle_key, handle_mouse},
         workbench::{ContainerId, Gesture, ViewId},
     };
@@ -113,7 +113,7 @@ fn collapsed_secondary_previews_docking_until_release_and_escape_cancels() {
     terminal.draw(|frame| render(frame, &app)).unwrap();
     assert_eq!(
         terminal.backend().buffer()[(target.indicator.x + 1, target.indicator.y + 1)].bg,
-        vulnclaw_tui::theme::DOCK_PREVIEW
+        cyberclaw_tui::theme::DOCK_PREVIEW
     );
     // The visible preview remains a drop target when the pointer moves off the edge.
     send(
@@ -163,7 +163,7 @@ fn collapsed_secondary_previews_docking_until_release_and_escape_cancels() {
 fn module_drag_previews_match_cross_sidebar_and_reordered_placements() {
     use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use ratatui::layout::Rect;
-    use vulnclaw_tui::{
+    use cyberclaw_tui::{
         events::handle_mouse,
         theme,
         workbench::{ContainerId, Gesture, ViewId},
@@ -312,7 +312,7 @@ fn header_boxes_the_brand_and_provider_without_duplicating_the_status_view() {
     assert!(row_text(&terminal, 0).starts_with('┌'));
     assert!(row_text(&terminal, 2).starts_with('└'));
     let header = row_text(&terminal, 1);
-    assert!(header.contains("VulnClaw"));
+    assert!(header.contains("CyberClaw"));
     assert!(header.contains("provider: DeepSeek"));
     // Nothing here repeats the composer status line or the Status view.
     assert!(
@@ -388,7 +388,7 @@ fn header_badge_is_absent_before_the_backend_reports() {
 
     let rendered = rendered_text(&terminal);
     assert!(!rendered.contains("provider:"));
-    assert!(rendered.contains("VulnClaw"));
+    assert!(rendered.contains("CyberClaw"));
 }
 
 #[test]
@@ -401,7 +401,7 @@ fn header_drops_the_badge_before_truncating_the_left_cluster() {
 
     let rendered = rendered_text(&terminal);
     assert!(!rendered.contains("provider:"));
-    assert!(rendered.contains("VulnClaw"));
+    assert!(rendered.contains("CyberClaw"));
 }
 
 #[test]
@@ -480,7 +480,7 @@ fn composer_cursor_advances_by_display_cells_not_characters() {
 
     // A CJK glyph is one character but two terminal cells. Counting characters
     // would advance the caret by one and leave it trailing the text.
-    app.insert_text("中");
+    app.insert_text("Chinese");
     terminal.draw(|frame| render(frame, &app)).unwrap();
     let wide = terminal.get_cursor_position().unwrap();
     assert_eq!(
@@ -489,7 +489,7 @@ fn composer_cursor_advances_by_display_cells_not_characters() {
         "one CJK glyph must advance the caret by two cells"
     );
 
-    app.insert_text("文");
+    app.insert_text("Text");
     terminal.draw(|frame| render(frame, &app)).unwrap();
     let wider = terminal.get_cursor_position().unwrap();
     assert_eq!(wider.x - ascii.x, 4, "two CJK glyphs advance four cells");
@@ -544,7 +544,7 @@ fn task_confirmation_replaces_the_composer() {
 #[test]
 fn a_collapsed_view_renders_as_a_rule_with_its_title_set_in() {
     use ratatui::layout::Rect;
-    use vulnclaw_tui::workbench::ViewId;
+    use cyberclaw_tui::workbench::ViewId;
 
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
@@ -582,7 +582,7 @@ fn header_centres_the_live_cluster_between_brand_and_badge() {
     assert!(header.contains('⏱'), "the elapsed readout must be back");
 
     // Centred in the gap between the brand and the badge.
-    let brand_end = header.find("VulnClaw").expect("brand") + "VulnClaw".len();
+    let brand_end = header.find("CyberClaw").expect("brand") + "CyberClaw".len();
     let badge_start = header.find("provider:").expect("badge");
     let cluster_start = header.find("running").expect("cluster");
     let cluster_end = header.find("00:").expect("elapsed") + 5;
@@ -599,12 +599,12 @@ fn header_centres_the_live_cluster_between_brand_and_badge() {
     let idle = row_text(&terminal, 1);
     assert!(!idle.contains("running"), "got {idle:?}");
     assert!(!idle.contains("idle"), "got {idle:?}");
-    assert!(idle.contains("VulnClaw"));
+    assert!(idle.contains("CyberClaw"));
     assert!(idle.contains("provider: DeepSeek"));
 }
 
-fn settings_screen() -> vulnclaw_tui::app::LlmSettings {
-    use vulnclaw_tui::app::{LlmField, LlmSettings, ProviderEntry};
+fn settings_screen() -> cyberclaw_tui::app::LlmSettings {
+    use cyberclaw_tui::app::{LlmField, LlmSettings, ProviderEntry};
 
     LlmSettings {
         provider: "deepseek".into(),
@@ -623,7 +623,7 @@ fn settings_screen() -> vulnclaw_tui::app::LlmSettings {
             },
             ProviderEntry {
                 id: "custom".into(),
-                label: "自定义".into(),
+                label: "user-defined".into(),
                 website_url: String::new(),
                 base_url: String::new(),
                 default_model: String::new(),
@@ -677,13 +677,13 @@ fn settings_modal_shows_the_open_template_list_under_its_row() {
     assert!(rendered.contains("DeepSeek"));
     // The CJK label is measured in cells, so TestBackend pads its second
     // column; match the glyph rather than the contiguous string.
-    assert!(rendered.contains('自'));
+    assert!(rendered.contains('self'));
     assert!(rendered.contains("choose template"));
 }
 
 #[test]
 fn settings_modal_suggests_models_while_the_model_row_is_open() {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
@@ -726,7 +726,7 @@ fn settings_modal_suggests_models_while_the_model_row_is_open() {
     // Unselected rows inherit the modal's own background.
     assert_eq!(
         suggestion_style(&terminal).bg,
-        Some(vulnclaw_tui::theme::PANEL)
+        Some(cyberclaw_tui::theme::PANEL)
     );
 
     let mut settings = app.llm_settings.take().unwrap();
@@ -735,7 +735,7 @@ fn settings_modal_suggests_models_while_the_model_row_is_open() {
     terminal.draw(|frame| render(frame, &app)).unwrap();
     assert_eq!(
         suggestion_style(&terminal).bg,
-        Some(vulnclaw_tui::theme::GOLD)
+        Some(cyberclaw_tui::theme::GOLD)
     );
 }
 
@@ -744,7 +744,7 @@ fn settings_modal_hides_a_rows_text_until_enter_opens_it() {
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     let mut settings = settings_screen();
-    settings.focus_field(vulnclaw_tui::app::LlmField::BaseUrl);
+    settings.focus_field(cyberclaw_tui::app::LlmField::BaseUrl);
     app.llm_settings = Some(settings);
     let mut terminal = Terminal::new(TestBackend::new(100, 30)).unwrap();
     terminal.draw(|frame| render(frame, &app)).unwrap();
@@ -782,7 +782,7 @@ fn settings_modal_places_the_caret_on_the_focused_row() {
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     let mut settings = settings_screen();
-    settings.focus_field(vulnclaw_tui::app::LlmField::BaseUrl);
+    settings.focus_field(cyberclaw_tui::app::LlmField::BaseUrl);
     settings.begin_edit();
     app.llm_settings = Some(settings);
 
@@ -802,7 +802,7 @@ fn settings_modal_places_the_caret_on_the_focused_row() {
 
 /// Draws the settings screen with `count` models and `selected` highlighted.
 fn settings_terminal(count: usize, selected: usize) -> Terminal<TestBackend> {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
@@ -835,7 +835,7 @@ fn render_suggestions(count: usize, selected: usize) -> Vec<(String, bool)> {
             // are multi-byte, to the left of every row.
             let label = row[start..start + 8].to_owned();
             let highlighted = (0..buffer.area.width).any(|x| {
-                buffer.cell((x, y)).unwrap().style().bg == Some(vulnclaw_tui::theme::GOLD)
+                buffer.cell((x, y)).unwrap().style().bg == Some(cyberclaw_tui::theme::GOLD)
             });
             rows.push((label, highlighted));
         }
@@ -875,7 +875,7 @@ fn a_long_suggestion_list_scrolls_without_growing_the_window() {
 
 #[test]
 fn a_long_template_list_scrolls_too() {
-    use vulnclaw_tui::app::ProviderEntry;
+    use cyberclaw_tui::app::ProviderEntry;
 
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);

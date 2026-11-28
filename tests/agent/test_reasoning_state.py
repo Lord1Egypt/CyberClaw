@@ -1,4 +1,4 @@
-from vulnclaw.agent.reasoning_state import (
+from cyberclaw.agent.reasoning_state import (
     ConstraintCategory,
     ConstraintSeverity,
     PathStatus,
@@ -96,7 +96,7 @@ def test_to_prompt_block_empty_state_returns_empty_string():
 
 
 def test_prompt_block_and_summary_include_state():
-    from vulnclaw.i18n import init_i18n
+    from cyberclaw.i18n import init_i18n
 
     init_i18n(lang="zh")  # prompt-block headings are localized; pin Chinese
     state = ReasoningState()
@@ -108,7 +108,7 @@ def test_prompt_block_and_summary_include_state():
     prompt = state.to_prompt_block()
     summary = state.get_summary()
 
-    assert "🧭 当前推理状态" in prompt
+    assert "🧭 Current reasoning status" in prompt
     assert "server=nginx" in prompt
     assert "[auth/blocking] 403 on admin" in prompt
     assert "[active] auth bypass" in prompt

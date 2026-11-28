@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from vulnclaw.agent.agent_graph import (
+from cyberclaw.agent.agent_graph import (
     INTERRUPTED,
     AgentEvent,
     AgentGraph,

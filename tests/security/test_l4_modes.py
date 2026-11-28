@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from vulnclaw.agent.exec_gate import (
+from cyberclaw.agent.exec_gate import (
     ExecutionGate,
     reset_execution_gate,
 )
@@ -22,7 +22,7 @@ def fresh_gate():
 class TestReplModeCommand:
     def _run(self, args: str, monkeypatch, tmp_path: Path):
         """Invoke the REPL slash-command handler with a stubbed console."""
-        import vulnclaw.cli.main as cli_main
+        import cyberclaw.cli.main as cli_main
 
         gate = ExecutionGate(timeout_seconds=5)
 
@@ -32,7 +32,7 @@ class TestReplModeCommand:
 
         config = object()
         monkeypatch.setattr(
-            "vulnclaw.agent.exec_gate.get_execution_gate", lambda cfg=None: gate
+            "cyberclaw.agent.exec_gate.get_execution_gate", lambda cfg=None: gate
         )
         printed: list[str] = []
         monkeypatch.setattr(

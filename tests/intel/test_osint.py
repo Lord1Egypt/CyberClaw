@@ -3,8 +3,8 @@ import socket
 import httpx
 import pytest
 
-from vulnclaw.intel import osint
-from vulnclaw.intel.osint import (
+from cyberclaw.intel import osint
+from cyberclaw.intel.osint import (
     DNSRecord,
     OSINTReport,
     SubdomainResult,

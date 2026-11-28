@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from vulnclaw.agent import chatgpt_proxy as cp
+from cyberclaw.agent import chatgpt_proxy as cp
 
 # ── Pure translation functions ───────────────────────────────────────
 
@@ -183,7 +183,7 @@ def mock_backend(monkeypatch):
     srv = HTTPServer(("127.0.0.1", 0), Backend)
     port = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    monkeypatch.setenv("VULNCLAW_CHATGPT_BACKEND_URL", f"http://127.0.0.1:{port}/responses")
+    monkeypatch.setenv("CYBERCLAW_CHATGPT_BACKEND_URL", f"http://127.0.0.1:{port}/responses")
     monkeypatch.setattr(cp, "_resolve_credentials", lambda: ("tok-123", "acct-9"))
     monkeypatch.setattr(cp, "list_backend_models", lambda token, account_id: ["gpt-5.5"])
     yield received

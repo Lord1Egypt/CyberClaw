@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import httpx
 
-from vulnclaw.traffic import (
+from cyberclaw.traffic import (
     CapturedExchange,
     CapturedRequest,
     CapturedResponse,
@@ -14,8 +14,8 @@ from vulnclaw.traffic import (
     TrafficCapture,
     TrafficStore,
 )
-from vulnclaw.traffic.normalize import ingest_burp_history, ingest_chrome_devtools
-from vulnclaw.traffic.replay import replay_request
+from cyberclaw.traffic.normalize import ingest_burp_history, ingest_chrome_devtools
+from cyberclaw.traffic.replay import replay_request
 
 
 def _capture(tmp_path) -> TrafficCapture:

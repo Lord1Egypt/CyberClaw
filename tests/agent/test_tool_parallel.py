@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.subagent.models import SubagentContext
-from vulnclaw.agent.tool_call_manager import (
+from cyberclaw.agent.subagent.models import SubagentContext
+from cyberclaw.agent.tool_call_manager import (
     handle_tool_calls_with_results,
 )
 
@@ -46,7 +46,7 @@ class _Agent:
     """Minimal agent stub whose tool execution is configurable per test."""
 
     def __init__(self, executor, safety: _Safety | None = None) -> None:
-        from vulnclaw.agent.context import ContextManager
+        from cyberclaw.agent.context import ContextManager
 
         self.context = ContextManager()
         self.mcp_manager = None

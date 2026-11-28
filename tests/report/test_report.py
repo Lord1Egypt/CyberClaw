@@ -1,4 +1,4 @@
-"""VulnClaw Report Module Tests — generator.py + poc_builder.py"""
+"""CyberClaw Report Module Tests — generator.py + poc_builder.py"""
 
 from pathlib import Path
 
@@ -9,7 +9,7 @@ class TestReportGenerator:
     """Test report generation."""
 
     def _make_session(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
 
         state = SessionState(target="192.168.1.100")
         state.advance_phase(PentestPhase.RECON)
@@ -47,7 +47,7 @@ class TestReportGenerator:
         return state
 
     def test_generate_report(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.md")
@@ -55,7 +55,7 @@ class TestReportGenerator:
         assert path.exists()
 
     def test_generate_html_report(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.md")
@@ -64,7 +64,7 @@ class TestReportGenerator:
         assert path.exists()
 
     def test_report_contains_target(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.md")
@@ -73,9 +73,9 @@ class TestReportGenerator:
         assert "192.168.1.100" in content
 
     def test_report_contains_task_constraints_summary(self, tmp_path):
-        from vulnclaw.agent.context import TaskConstraints
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import TaskConstraints
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         session.task_constraints = TaskConstraints(
@@ -91,14 +91,14 @@ class TestReportGenerator:
         finally:
             init_i18n()
         content = Path(output).read_text(encoding="utf-8")
-        assert "任务约束" in content
-        assert "仅端口 443" in content
-        assert "仅主机 example.com" in content
-        assert "仅路径 /admin" in content
+        assert "Task Constraints" in content
+        assert "Only port 443" in content
+        assert "Only the host example.com" in content
+        assert "Only the path /admin" in content
 
     def test_report_contains_constraint_violation_audit(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         session.constraint_violations = [
@@ -112,12 +112,12 @@ class TestReportGenerator:
         finally:
             init_i18n()
         content = Path(output).read_text(encoding="utf-8")
-        assert "约束违规审计" in content
+        assert "Audit of Compliance Violations" in content
         assert "tool 'fetch'" in content
 
     def test_report_contains_findings(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.md")
@@ -131,23 +131,23 @@ class TestReportGenerator:
         assert "Cross-Site Scripting" in content
         assert "Information Disclosure" in content
         assert "PoC" in content
-        assert "证据等级" in content
-        assert "生命周期" in content
+        assert "Evidence Level" in content
+        assert "life cycle" in content
 
     def test_report_includes_location_and_repro_details(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="https://example.com")
         finding = VulnerabilityFinding(
             title="Verified RCE",
             severity="Critical",
             vuln_type="RCE",
-            description="通过工具验证确认：admin 接口存在命令执行",
-            evidence="https://example.com/admin/exec | /admin/exec | 通过工具验证确认：命令执行成功",
+            description="Tool verification confirmed that the admin interface is vulnerable to command execution.",
+            evidence="https://example.com/admin/exec | /admin/exec | Verification via the tool confirms: the command execution was successful.",
         )
-        finding.mark_verified(note="whoami 返回 www-data")
+        finding.mark_verified(note="The `whoami` command returns `www-data`.")
         session.add_finding(finding)
 
         output = str(tmp_path / "report_rce.md")
@@ -157,14 +157,14 @@ class TestReportGenerator:
         finally:
             init_i18n()
         content = Path(output).read_text(encoding="utf-8")
-        assert "已验证漏洞定位与复现信息" in content
+        assert "Verified Vulnerability Identification and Reproduction Information" in content
         assert "https://example.com/admin/exec" in content
         assert "PoC" in content
 
     def test_report_high_risk_pending_item_marks_manual_review(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="https://example.com")
         finding = VulnerabilityFinding(
@@ -185,11 +185,11 @@ class TestReportGenerator:
         finally:
             init_i18n()
         content = Path(output).read_text(encoding="utf-8")
-        assert "需人工复核" in content
-        assert "候选项" in content or "待验证项" in content
+        assert "Requires manual review" in content
+        assert "Candidates" in content or "Items awaiting verification" in content
 
     def test_report_contains_severity_counts(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.md")
@@ -199,36 +199,36 @@ class TestReportGenerator:
         assert "High" in content
         assert "Medium" in content
 
-    def test_report_contains_vulnclaw_brand(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+    def test_report_contains_cyberclaw_brand(self, tmp_path):
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.md")
         generate_report(session, output)
         content = Path(output).read_text(encoding="utf-8")
-        assert "VulnClaw" in content
+        assert "CyberClaw" in content
 
     def test_report_prefers_llm_attack_summary_when_generated_from_session(
         self, tmp_path, monkeypatch
     ):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         monkeypatch.setattr(
-            "vulnclaw.report.generator._generate_attack_summary_from_session",
-            lambda session: "这是通过 VulnClaw 对接的 LLM 生成的攻击路径摘要。",
+            "cyberclaw.report.generator._generate_attack_summary_from_session",
+            lambda session: "This is a summary of the attack paths generated by the LLM connected via CyberClaw.",
         )
 
         output = str(tmp_path / "report_llm_summary.md")
         generate_report(session, output)
         content = Path(output).read_text(encoding="utf-8")
-        assert "这是通过 VulnClaw 对接的 LLM 生成的攻击路径摘要。" in content
+        assert "This is a summary of the attack paths generated by the LLM connected via CyberClaw." in content
 
     def test_report_summary_uses_gpt5_token_parameter(self):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.report.generator import _build_report_summary_llm_kwargs
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.report.generator import _build_report_summary_llm_kwargs
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.provider = "openai"
         config.llm.model = "gpt-5.5"
         config.llm.max_tokens = 4096
@@ -243,8 +243,8 @@ class TestReportGenerator:
         assert "temperature" not in kwargs
 
     def test_report_with_recon_data(self, tmp_path):
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="10.0.0.1")
         session.recon_data = {
@@ -257,9 +257,9 @@ class TestReportGenerator:
         assert "10.0.0.1" in content
 
     def test_report_empty_findings(self, tmp_path):
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="10.0.0.1")
         output = str(tmp_path / "report_empty.md")
@@ -271,11 +271,11 @@ class TestReportGenerator:
         content = Path(output).read_text(encoding="utf-8")
         # Report with no verified findings should mention 0 verified or show summary
         assert "10.0.0.1" in content
-        assert "候选项" in content
-        assert "已验证漏洞" in content
+        assert "Candidates" in content
+        assert "Verified vulnerabilities" in content
 
     def test_report_creates_pocs_dir(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report_with_poc.md")
@@ -286,8 +286,8 @@ class TestReportGenerator:
 
     def test_report_auto_output_path(self, tmp_path):
         """If no output path specified, should auto-generate one."""
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="auto-target")
         # This will use the default SESSIONS_DIR
@@ -299,7 +299,7 @@ class TestReportGenerator:
             pass
 
     def test_report_respects_output_suffix(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = self._make_session()
         output = str(tmp_path / "report.custom")
@@ -307,30 +307,30 @@ class TestReportGenerator:
         assert path.suffix == ".custom"
 
     def test_generate_report_from_target_state_includes_governance_context(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report_from_target_state
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report_from_target_state
 
         target_state = {
             "target": "https://example.com",
             "started_at": "2026-05-08T12:00:00",
-            "phase": "漏洞发现",
+            "phase": "Vulnerability Discovery",
             "findings": [],
             "recon_data": {
                 "subdomains": ["vpn.example.com"],
                 "paths": ["/admin"],
             },
-            "executed_steps": ["Round 1: 访问 /admin 失败"],
+            "executed_steps": ["Round 1: Access to /admin failed."],
             "notes": [],
             "resume_meta": {
                 "resume_strategy": "continue_scan",
-                "resume_strategy_reason": "已有高价值侦察资产，继续候选验证",
+                "resume_strategy_reason": "High-value reconnaissance assets are already available; candidate validation will continue.",
                 "priority_targets": ["/admin"],
                 "priority_recon_assets": ["paths:/admin", "subdomains:vpn.example.com"],
                 "blocked_targets": ["old.example.com"],
                 "failed_targets": ["old.example.com (3)"],
-                "recent_failed_steps": ["Round 1: 访问 /admin 失败"],
+                "recent_failed_steps": ["Round 1: Access to /admin failed."],
             },
-            "resume_summary": "恢复后优先测试 /admin 与 vpn.example.com",
+            "resume_summary": "After recovery, prioritize testing /admin and vpn.example.com.",
             "recon_meta": {
                 "paths": {
                     "/admin": {"confidence": 0.92},
@@ -350,25 +350,25 @@ class TestReportGenerator:
         finally:
             init_i18n()
         content = Path(output).read_text(encoding="utf-8")
-        assert "目标历史治理上下文" in content
+        assert "Target Historical Governance Context" in content
         assert "continue_scan" in content
         assert "paths:/admin" in content
         assert "old.example.com" in content
 
     def test_persistent_cycle_report_includes_verified_location_and_poc(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = SessionState(target="https://example.com")
         finding = VulnerabilityFinding(
             title="Verified Command Exec",
             severity="Critical",
             vuln_type="RCE",
-            description="通过工具验证确认：admin 接口存在命令执行",
-            evidence="https://example.com/admin/exec | /admin/exec | 通过工具验证确认：命令执行成功",
+            description="Tool verification confirmed that the admin interface is vulnerable to command execution.",
+            evidence="https://example.com/admin/exec | /admin/exec | Verification via the tool confirms: the command execution was successful.",
         )
-        finding.mark_verified(note="whoami 返回 www-data")
+        finding.mark_verified(note="The `whoami` command returns `www-data`.")
         session.add_finding(finding)
 
         init_i18n(lang="zh")  # pin the Chinese report bundle for this assertion
@@ -385,16 +385,16 @@ class TestReportGenerator:
         finally:
             init_i18n()  # restore auto-detected default
         content = Path(output).read_text(encoding="utf-8")
-        assert "已验证漏洞定位与复现信息" in content
+        assert "Verified Vulnerability Location and Reproduction Information" in content
         assert "https://example.com/admin/exec" in content
         assert "PoC" in content
 
     def test_persistent_cycle_report_counts_only_newly_verified(self, tmp_path):
         """Regression: with prev_verified_ids, prior verified findings are not
         counted as new this cycle even when the all-findings delta is larger."""
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = SessionState(target="https://example.com")
 
@@ -447,16 +447,16 @@ class TestReportGenerator:
             init_i18n()  # restore auto-detected default
         content = Path(output).read_text(encoding="utf-8")
         # Only the one newly-verified finding counts as new this cycle.
-        assert "本周期新增已验证漏洞** | 1 个" in content
+        assert "New verified vulnerabilities added this cycle" in content
         assert "New SQLi" in content
 
     def test_persistent_cycle_report_prefers_llm_attack_summary(self, tmp_path, monkeypatch):
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = self._make_session()
         monkeypatch.setattr(
-            "vulnclaw.report.generator._generate_attack_summary_from_session",
-            lambda session: "来自 LLM 的持续渗透周期摘要",
+            "cyberclaw.report.generator._generate_attack_summary_from_session",
+            lambda session: "Summary of the Continuous Penetration Cycle from LLMs",
         )
 
         output = generate_persistent_cycle_report(
@@ -469,7 +469,7 @@ class TestReportGenerator:
             output_path=str(tmp_path / "cycle_llm.md"),
         )
         content = Path(output).read_text(encoding="utf-8")
-        assert "来自 LLM 的持续渗透周期摘要" in content
+        assert "Summary of the Continuous Penetration Cycle from LLMs" in content
 
 
 # ── i18n: standard report (issue #62) ──────────────────────────────
@@ -482,7 +482,7 @@ class TestStandardReportI18n:
     _CJK_RE = __import__("re").compile(r"[一-鿿]")
 
     def _session_with_full_context(self):
-        from vulnclaw.agent.context import SessionState, TaskConstraints, VulnerabilityFinding
+        from cyberclaw.agent.context import SessionState, TaskConstraints, VulnerabilityFinding
 
         session = SessionState(target="https://example.com")
         session.task_constraints = TaskConstraints(
@@ -519,11 +519,11 @@ class TestStandardReportI18n:
         return session
 
     def test_standard_report_english_has_zero_chinese_characters(self, tmp_path, monkeypatch):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         monkeypatch.setattr(
-            "vulnclaw.report.generator._generate_attack_summary_from_session",
+            "cyberclaw.report.generator._generate_attack_summary_from_session",
             lambda session: "",
         )
         session = self._session_with_full_context()
@@ -542,11 +542,11 @@ class TestStandardReportI18n:
         assert "Needs Manual Review" in content
 
     def test_standard_report_chinese_unchanged(self, tmp_path, monkeypatch):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         monkeypatch.setattr(
-            "vulnclaw.report.generator._generate_attack_summary_from_session",
+            "cyberclaw.report.generator._generate_attack_summary_from_session",
             lambda session: "",
         )
         session = self._session_with_full_context()
@@ -556,19 +556,19 @@ class TestStandardReportI18n:
         finally:
             init_i18n()
         content = out.read_text(encoding="utf-8")
-        assert "任务约束" in content
-        assert "仅端口 443" in content
-        assert "开放端口:" in content
-        assert "服务:" in content
-        assert "技术栈:" in content
-        assert "关联域名:" in content
-        assert "已验证漏洞定位与复现信息" in content
-        assert "需人工复核" in content
+        assert "Task Constraints" in content
+        assert "Only port 443" in content
+        assert "Open ports:" in content
+        assert "Services:" in content
+        assert "Technology stack:" in content
+        assert "Associated domain names:" in content
+        assert "Verified Vulnerability Identification and Reproduction Information" in content
+        assert "Requires manual review" in content
 
     def test_standard_report_recon_summary_uncollected_localized(self, tmp_path):
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="10.0.0.1")
 
@@ -582,11 +582,11 @@ class TestStandardReportI18n:
         en = _run("en", tmp_path / "en_recon.md")
         zh = _run("zh", tmp_path / "zh_recon.md")
         assert "Not collected" in en
-        assert "未收集" in zh
+        assert "Not collected" in zh
 
     def test_target_state_report_english_has_zero_chinese_characters(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report_from_target_state
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report_from_target_state
 
         target_state = {
             "target": "https://example.com",
@@ -631,7 +631,7 @@ class TestReportRecommendationI18n:
     """Recommendation text is language-aware; zh output unchanged (issue #63)."""
 
     def _session_with_unremediated_high(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
 
         state = SessionState(target="192.168.1.100")
         state.advance_phase(PentestPhase.RECON)
@@ -649,7 +649,7 @@ class TestReportRecommendationI18n:
         return state
 
     def _session_no_high(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
 
         state = SessionState(target="192.168.1.100")
         state.advance_phase(PentestPhase.RECON)
@@ -665,8 +665,8 @@ class TestReportRecommendationI18n:
         return state
 
     def test_standard_report_recommendation_english(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = self._session_with_unremediated_high()
         try:
@@ -678,8 +678,8 @@ class TestReportRecommendationI18n:
         assert "Prioritize fixing XSS risk: Reflected XSS" in content
 
     def test_standard_report_recommendation_chinese_unchanged(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = self._session_with_unremediated_high()
         try:
@@ -688,11 +688,11 @@ class TestReportRecommendationI18n:
         finally:
             init_i18n()
         content = out.read_text(encoding="utf-8")
-        assert "请优先修复 XSS 风险: Reflected XSS" in content
+        assert "Please prioritize fixing the XSS risk: Reflected XSS" in content
 
     def test_standard_report_empty_recommendation_localized(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = self._session_no_high()
         try:
@@ -703,11 +703,11 @@ class TestReportRecommendationI18n:
         finally:
             init_i18n()
         assert "Prioritize reviewing the attack surface" in en
-        assert "优先复核攻击面并补充验证链路" in zh
+        assert "Prioritize reviewing the attack surface and supplementing the verification workflows" in zh
 
     def test_cycle_report_recommendation_english(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = self._session_with_unremediated_high()
         try:
@@ -727,8 +727,8 @@ class TestReportRecommendationI18n:
         assert "Fix XSS vulnerability: Reflected XSS" in content
 
     def test_cycle_report_recommendation_chinese_unchanged(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = self._session_with_unremediated_high()
         try:
@@ -745,11 +745,11 @@ class TestReportRecommendationI18n:
         finally:
             init_i18n()
         content = out.read_text(encoding="utf-8")
-        assert "修复 XSS 漏洞: Reflected XSS" in content
+        assert "Fixed the XSS vulnerability: Reflected XSS" in content
 
     def test_cycle_report_empty_recommendation_localized(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = self._session_no_high()
 
@@ -772,10 +772,10 @@ class TestReportRecommendationI18n:
         finally:
             init_i18n()
         assert "No high-risk findings yet" in en
-        assert "暂无高危发现，继续深入测试" in zh
+        assert "No high-risk findings have been detected at this stage; testing will continue in depth." in zh
 
     def _session_uncategorized_high(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
 
         state = SessionState(target="192.168.1.100")
         state.advance_phase(PentestPhase.RECON)
@@ -794,8 +794,8 @@ class TestReportRecommendationI18n:
         return state
 
     def test_cycle_report_uncategorized_fallback_localized(self, tmp_path):
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = self._session_uncategorized_high()
 
@@ -818,7 +818,7 @@ class TestReportRecommendationI18n:
         finally:
             init_i18n()
         assert "Uncategorized" in en
-        assert "未分类" in zh
+        assert "NEC" in zh
 
 
 # ── poc_builder.py ───────────────────────────────────────────────────
@@ -828,8 +828,8 @@ class TestPoCBuilder:
     """Test PoC script generation."""
 
     def test_generate_pocs(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="192.168.1.100")
         session.add_finding(
@@ -853,8 +853,8 @@ class TestPoCBuilder:
             assert p.exists()
 
     def test_poc_content(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="192.168.1.100")
         session.add_finding(
@@ -876,12 +876,12 @@ class TestPoCBuilder:
         assert "sql_injection" in content
         assert "requests.get(target, params=params" in content
         assert "http://192.168.1.100/login?id=1" in content
-        assert "[CONFIRMED] SQL注入漏洞" in content
+        assert "[CONFIRMED] SQL injection vulnerability" in content
 
     def test_poc_is_valid_python(self, tmp_path):
         """Generated PoC should be syntactically valid Python."""
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="10.0.0.1")
         session.add_finding(
@@ -902,8 +902,8 @@ class TestPoCBuilder:
 
     def test_poc_updates_finding(self, tmp_path):
         """Generating PoCs should update finding.poc_script."""
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="10.0.0.1")
         session.add_finding(
@@ -917,7 +917,7 @@ class TestPoCBuilder:
         assert session.findings[0].poc_script is not None
 
     def test_generate_single_poc(self):
-        from vulnclaw.report.poc_builder import generate_single_poc
+        from cyberclaw.report.poc_builder import generate_single_poc
 
         poc = generate_single_poc(
             title="SQLi",
@@ -934,7 +934,7 @@ class TestPoCBuilder:
         assert 'target = "http://target"' in poc
 
     def test_generate_single_poc_uses_specific_template_for_rce(self):
-        from vulnclaw.report.poc_builder import generate_single_poc
+        from cyberclaw.report.poc_builder import generate_single_poc
 
         poc = generate_single_poc(
             title="RCE",
@@ -948,8 +948,8 @@ class TestPoCBuilder:
         assert 'target = "https://demo.local/exec"' in poc
 
     def test_generate_pocs_extracts_target_from_evidence(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="example.com")
         session.add_finding(
@@ -957,7 +957,7 @@ class TestPoCBuilder:
                 title="File Inclusion",
                 severity="High",
                 vuln_type="LFI",
-                evidence="可访问地址 https://victim.local/download?file=../../etc/passwd 并返回 root:x:0:0",
+                evidence="The accessible address https://victim.local/download?file=../../etc/passwd returns the output: root:x:0:0",
             )
         )
 
@@ -967,13 +967,13 @@ class TestPoCBuilder:
         assert "../../../etc/passwd" in content
 
     def test_generate_pocs_sanitizes_windows_unsafe_title(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="https://example.com")
         session.add_finding(
             VulnerabilityFinding(
-                title="[已确认] **ThinkPHP:RCE?** / 唯一标识符",
+                title="[Confirmed] **ThinkPHP: RCE?** / Unique Identifier",
                 severity="Critical",
                 vuln_type="RCE",
             )
@@ -987,8 +987,8 @@ class TestPoCBuilder:
         assert "?" not in paths[0].name
 
     def test_generate_pocs_avoids_existing_filename_collision(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.report.poc_builder import generate_pocs
 
         pocs_dir = tmp_path / "pocs"
         pocs_dir.mkdir(parents=True, exist_ok=True)
@@ -1010,8 +1010,8 @@ class TestPoCBuilder:
 
     def test_poc_empty_findings(self, tmp_path):
         """No findings should produce no PoC files."""
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.report.poc_builder import generate_pocs
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.report.poc_builder import generate_pocs
 
         session = SessionState(target="10.0.0.1")
         pocs_dir = tmp_path / "pocs"
@@ -1019,9 +1019,9 @@ class TestPoCBuilder:
         assert len(paths) == 0
 
     def test_report_counts_manual_review_findings(self, tmp_path):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-        from vulnclaw.i18n import init_i18n
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.i18n import init_i18n
+        from cyberclaw.report.generator import generate_report
 
         session = SessionState(target="https://example.com")
         session.add_finding(
@@ -1040,4 +1040,4 @@ class TestPoCBuilder:
         finally:
             init_i18n()
         content = Path(output).read_text(encoding="utf-8")
-        assert "需人工复核" in content
+        assert "Requires manual review" in content

@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use vulnclaw_tui::protocol::{
+use cyberclaw_tui::protocol::{
     parse_backend_line, validate_protocol_value, BackendEvent, ClientRequest, Finding,
     PROTOCOL_VERSION,
 };

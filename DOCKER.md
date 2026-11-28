@@ -1,4 +1,4 @@
-# Running VulnClaw in Docker
+# Running CyberClaw in Docker
 
 The image bundles the Python CLI, the built React Web UI, and the runtimes
 (`npx` + `uvx`) needed by the default MCP servers (`memory`, `fetch`). All
@@ -7,29 +7,29 @@ mutable state (config, sessions, targets, reports) is kept in a `/data` volume.
 ## Quick start (docker compose)
 
 ```bash
-cp .env.example .env          # add your VULNCLAW_LLM_API_KEY
+cp .env.example .env          # add your CYBERCLAW_LLM_API_KEY
 docker compose up --build      # builds the image and starts the Web UI
 ```
 
-Then open <http://127.0.0.1:7788>.
+Then open http://127.0.0.1:7788.
 
-State persists in the `vulnclaw-data` named volume across restarts.
+State persists in the `cyberclaw-data` named volume across restarts.
 
 ## VPS deployment (HTTPS + mobile browser)
 
 Use the VPS Compose file rather than publishing port 7788 directly. It keeps
-VulnClaw on an internal Docker network, puts Caddy in front of it for automatic
+CyberClaw on an internal Docker network, puts Caddy in front of it for automatic
 HTTPS, and marks the browser session cookie `Secure`.
 
 1. Create an A/AAAA DNS record for a domain pointing to the VPS, and allow TCP
    ports 80 and 443 through the VPS firewall/security group.
 2. Copy `.env.example` to `.env`, add the LLM credentials, and set
-   `VULNCLAW_DOMAIN` to that domain.
+   `CYBERCLAW_DOMAIN` to that domain.
 3. Start the stack:
 
    ```bash
    docker compose -f docker-compose.vps.yml up -d --build
-   docker compose -f docker-compose.vps.yml logs -f vulnclaw
+   docker compose -f docker-compose.vps.yml logs -f cyberclaw
    ```
 
    The logs print a one-time `https://<domain>/?token=...` sign-in URL. Open it
@@ -37,48 +37,48 @@ HTTPS, and marks the browser session cookie `Secure`.
    and stores an HttpOnly, SameSite=Strict, Secure session cookie.
 
 Only Caddy exposes ports 80/443; do not add a public `7788` mapping. Keep the
-printed token private, and rotate it by replacing `/data/.vulnclaw/web_token`
+printed token private, and rotate it by replacing `/data/.cyberclaw/web_token`
 inside the persistent volume if it is exposed.
 
 ## Quick start (plain docker)
 
 ```bash
 # Build
-docker build -t vulnclaw:latest .
+docker build -t cyberclaw:latest .
 
 # Run the Web UI (persisting state in a named volume)
 docker run --rm -it \
   -p 127.0.0.1:7788:7788 \
-  -e VULNCLAW_LLM_API_KEY=sk-your-key-here \
-  -v vulnclaw-data:/data \
-  vulnclaw:latest
+  -e CYBERCLAW_LLM_API_KEY=sk-your-key-here \
+  -v cyberclaw-data:/data \
+  cyberclaw:latest
 ```
 
 ## Running CLI commands instead of the Web UI
 
-The entrypoint is the `vulnclaw` binary, so you can override the command:
+The entrypoint is the `cyberclaw` binary, so you can override the command:
 
 ```bash
 # One-off scan (replace TARGET)
 docker run --rm -it \
-  -e VULNCLAW_LLM_API_KEY=sk-your-key-here \
-  -v vulnclaw-data:/data \
-  vulnclaw:latest scan TARGET
+  -e CYBERCLAW_LLM_API_KEY=sk-your-key-here \
+  -v cyberclaw-data:/data \
+  cyberclaw:latest scan TARGET
 
 # Interactive REPL / TUI
 docker run --rm -it \
-  -e VULNCLAW_LLM_API_KEY=sk-your-key-here \
-  -v vulnclaw-data:/data \
-  vulnclaw:latest repl
+  -e CYBERCLAW_LLM_API_KEY=sk-your-key-here \
+  -v cyberclaw-data:/data \
+  cyberclaw:latest repl
 
 # Show help / available subcommands
-docker run --rm vulnclaw:latest --help
+docker run --rm cyberclaw:latest --help
 ```
 
 With compose:
 
 ```bash
-docker compose run --rm vulnclaw scan TARGET
+docker compose run --rm cyberclaw scan TARGET
 ```
 
 ## Configuration
@@ -89,7 +89,7 @@ variables override the config file at startup.
 
 ## Running with a local model (Ollama)
 
-VulnClaw talks to the model through the OpenAI Chat Completions API, and Ollama
+CyberClaw talks to the model through the OpenAI Chat Completions API, and Ollama
 exposes exactly that, so a local model needs configuration only — no code
 changes. `ollama` is a built-in provider preset.
 
@@ -99,7 +99,7 @@ Run Ollama on your **host** (not in this container) and make it reachable:
 # Bind to all interfaces so the container can reach it (default is loopback).
 OLLAMA_HOST=0.0.0.0 ollama serve
 
-# Pull a TOOL-CAPABLE model — VulnClaw drives everything through function
+# Pull a TOOL-CAPABLE model — CyberClaw drives everything through function
 # calls, so a model without tool support will not work. Good choices:
 # llama3.1, qwen2.5, mistral-nemo. Prefer 14B+ for the multi-step reasoning.
 ollama pull llama3.1
@@ -108,10 +108,10 @@ ollama pull llama3.1
 Point the container at it via `.env` (see the Ollama block in `.env.example`):
 
 ```bash
-VULNCLAW_LLM_PROVIDER=ollama
-VULNCLAW_LLM_BASE_URL=http://host.docker.internal:11434/v1
-VULNCLAW_LLM_API_KEY=ollama          # any placeholder; Ollama ignores it
-VULNCLAW_LLM_MODEL=llama3.1
+CYBERCLAW_LLM_PROVIDER=ollama
+CYBERCLAW_LLM_BASE_URL=http://host.docker.internal:11434/v1
+CYBERCLAW_LLM_API_KEY=ollama          # any placeholder; Ollama ignores it
+CYBERCLAW_LLM_MODEL=llama3.1
 ```
 
 and give the container the host-gateway alias so `host.docker.internal`
@@ -119,7 +119,7 @@ resolves:
 
 ```yaml
 services:
-  vulnclaw:
+  cyberclaw:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 ```
@@ -137,7 +137,7 @@ Three things that will otherwise bite you:
 Verify the endpoint is reachable from the container before running:
 
 ```bash
-docker compose exec vulnclaw \
+docker compose exec cyberclaw \
   python -c "import socket; socket.create_connection(('host.docker.internal', 11434), 3); print('reachable')"
 ```
 
@@ -155,7 +155,7 @@ will never reach a service running elsewhere. Use a routable address instead:
 
   ```yaml
   services:
-    vulnclaw:
+    cyberclaw:
       extra_hosts:
         - "host.docker.internal:host-gateway"
   ```
@@ -169,7 +169,7 @@ will never reach a service running elsewhere. Use a routable address instead:
 
   ```yaml
   services:
-    vulnclaw:
+    cyberclaw:
       networks: [default, targetnet]
   networks:
     targetnet:
@@ -180,7 +180,7 @@ will never reach a service running elsewhere. Use a routable address instead:
 Verify reachability before scanning:
 
 ```bash
-docker compose exec vulnclaw \
+docker compose exec cyberclaw \
   python -c "import socket; socket.create_connection(('TARGET', PORT), 3); print('reachable')"
 ```
 

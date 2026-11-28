@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from vulnclaw.kb.experience import (
+from cyberclaw.kb.experience import (
     CONFIDENCE_HALF_LIFE_ENV,
     DEFAULT_CONFIDENCE_HALF_LIFE_DAYS,
     EvidenceRefs,
@@ -228,7 +228,7 @@ def test_orphan_experience_files_are_indexed_on_reconcile(tmp_path):
     stats = store.reconcile_index()
     assert stats.get("experience", 0) >= 1
 
-    from vulnclaw.kb.store import KnowledgeStore
+    from cyberclaw.kb.store import KnowledgeStore
 
     kb = KnowledgeStore(store_dir=tmp_path)
     listed = {row["id"] for row in kb.list_entries("experience")}
@@ -266,7 +266,7 @@ def test_reconcile_migrates_legacy_experience_index_metadata(tmp_path):
     )
 
     ExperienceStore(tmp_path)
-    from vulnclaw.kb.store import KnowledgeStore
+    from cyberclaw.kb.store import KnowledgeStore
 
     kb = KnowledgeStore(store_dir=tmp_path)
     row = next(item for item in kb.list_entries("experience") if item["id"] == lesson.id)
@@ -278,7 +278,7 @@ def test_reconcile_migrates_legacy_experience_index_metadata(tmp_path):
 
 
 def test_injected_knowledge_store_defines_experience_root(tmp_path):
-    from vulnclaw.kb.store import KnowledgeStore
+    from cyberclaw.kb.store import KnowledgeStore
 
     kb_root = tmp_path / "injected-kb"
     kb = KnowledgeStore(store_dir=kb_root)
@@ -291,7 +291,7 @@ def test_injected_knowledge_store_defines_experience_root(tmp_path):
 
 
 def test_rejects_mismatched_explicit_and_injected_store_roots(tmp_path):
-    from vulnclaw.kb.store import KnowledgeStore
+    from cyberclaw.kb.store import KnowledgeStore
 
     kb = KnowledgeStore(store_dir=tmp_path / "injected-kb")
 
@@ -301,7 +301,7 @@ def test_rejects_mismatched_explicit_and_injected_store_roots(tmp_path):
 
 def test_approved_lesson_discoverable_via_kb_search(tmp_path):
     """Integration: approve a lesson → KnowledgeStore search/index consumers see it."""
-    from vulnclaw.kb.store import KnowledgeStore
+    from cyberclaw.kb.store import KnowledgeStore
 
     exp = ExperienceStore(tmp_path)
     lesson = exp.add(
@@ -329,7 +329,7 @@ def test_approved_lesson_discoverable_via_kb_search(tmp_path):
 
 def test_generic_kb_retrieval_only_exposes_approved_experience(tmp_path):
     """Pending and rejected lessons never enter generic retrieval corpora."""
-    from vulnclaw.kb.store import KnowledgeStore
+    from cyberclaw.kb.store import KnowledgeStore
 
     experience = ExperienceStore(tmp_path)
     pending = experience.add(make_lesson("generic-pending"))

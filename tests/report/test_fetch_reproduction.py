@@ -11,10 +11,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from vulnclaw.agent.agent_state import AgentState
-from vulnclaw.config.schema import VulnClawConfig
-from vulnclaw.mcp.lifecycle import MCPLifecycleManager
-from vulnclaw.report.solve_report import (
+from cyberclaw.agent.agent_state import AgentState
+from cyberclaw.config.schema import CyberClawConfig
+from cyberclaw.mcp.lifecycle import MCPLifecycleManager
+from cyberclaw.report.solve_report import (
     extract_reproduction_requests,
     generate_solve_report,
     render_solve_report,
@@ -69,13 +69,13 @@ def receiver():
 @pytest.mark.parametrize("arguments", [
     {},
     {"headers": {"X-Repro": "O'Reilly"}},
-    {"params": {"term": "你好 world", "tag": ["one", "two"]}},
-    {"method": "POST", "json": {"message": "你好 'quoted'", "count": 2}},
-    {"method": "POST", "form": {"name": "你好", "tag": ["one", "two"]}},
+    {"params": {"term": "helloworld", "tag": ["one", "two"]}},
+    {"method": "POST", "json": {"message": "Hello, 'quoted'", "count": 2}},
+    {"method": "POST", "form": {"name": "hello", "tag": ["one", "two"]}},
     {"method": "POST", "data": {"name": "a b", "enabled": True}},
     {"method": "POST", "body": "name=demo&count=2",
      "headers": {"Content-Type": "application/x-www-form-urlencoded"}},
-    {"method": "POST", "data": "@literal\\path\r\n你好\t' $(not-a-command)",
+    {"method": "POST", "data": "@literal\\\\path\\r\\nHello\\t' $(not-a-command)",
      "headers": {"Content-Type": "text/plain", "X-Repro": "synthetic"}},
     {"method": "POST", "body": ""},
     {"method": "GET", "body": "get-with-body"},
@@ -88,7 +88,7 @@ async def test_fetch_report_replays_recorded_request(receiver, arguments, tmp_pa
     address, received = receiver
     url = f"http://{address[0]}:{address[1]}/echo?original=kept"
     args = {"url": url, "timeout": 5, **arguments}
-    manager = MCPLifecycleManager(VulnClawConfig())
+    manager = MCPLifecycleManager(CyberClawConfig())
     output = await manager._call_fetch(args)
     assert "Status: 200" in output
     original = received[-1]
@@ -181,7 +181,7 @@ def test_report_marks_explicit_authentication_values_for_local_replacement():
     assert "Authentication headers" in report
 
 
-@pytest.mark.parametrize("replacement", ["a longer body", "x", "", "你好", "O'Reilly\r\nnext"])
+@pytest.mark.parametrize("replacement", ["a longer body", "x", "", "hello", "O'Reilly\r\nnext"])
 def test_edited_curl_body_uses_its_actual_length(receiver, replacement):
     curl = shutil.which("curl.exe") or shutil.which("curl")
     if curl is None:

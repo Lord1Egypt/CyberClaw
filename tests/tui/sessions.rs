@@ -1,6 +1,6 @@
 use std::sync::mpsc;
 
-use vulnclaw_tui::{
+use cyberclaw_tui::{
     app::{App, ExecutionMode, PermissionMode},
     sessions::SessionState,
 };
@@ -36,11 +36,11 @@ fn serialized_session_excludes_authoritative_business_state() {
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     app.command_history = vec!["/run target.test".into()];
-    app.transcript.push(vulnclaw_tui::app::TranscriptItem {
-        kind: vulnclaw_tui::app::TranscriptKind::Finding,
+    app.transcript.push(cyberclaw_tui::app::TranscriptItem {
+        kind: cyberclaw_tui::app::TranscriptKind::Finding,
         text: "sensitive transcript entry".into(),
     });
-    app.findings.push(vulnclaw_tui::protocol::Finding {
+    app.findings.push(cyberclaw_tui::protocol::Finding {
         id: "f1".into(),
         title: "authoritative finding".into(),
         ..Default::default()

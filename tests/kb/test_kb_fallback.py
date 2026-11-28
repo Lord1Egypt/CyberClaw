@@ -1,13 +1,13 @@
 """Tests for KB retrieval graceful degradation (keyword fallback)."""
 
-import vulnclaw.kb.retriever as retriever_mod
-from vulnclaw.i18n import current_lang, init_i18n
-from vulnclaw.kb.retriever import (
+import cyberclaw.kb.retriever as retriever_mod
+from cyberclaw.i18n import current_lang, init_i18n
+from cyberclaw.kb.retriever import (
     KeywordRetriever,
     KnowledgeRetriever,
     RetrieverStatus,
 )
-from vulnclaw.kb.store import KnowledgeStore
+from cyberclaw.kb.store import KnowledgeStore
 
 
 def _seed_store(tmp_path):
@@ -16,18 +16,18 @@ def _seed_store(tmp_path):
         "techniques",
         "sqli-bypass",
         {
-            "title": "SQL 注入绕过技巧",
-            "description": "绕过 WAF 的 SQL injection payload 构造方法",
+            "title": "SQL Injection Bypass Techniques",
+            "description": "Methods for constructing SQL injection payloads that bypass WAFs",
             "tags": ["sqli", "waf-bypass", "web"],
-            "bypass_methods": ["大小写混合 SeLeCt", "内联注释"],
+            "bypass_methods": ["Mixed-case SeLeCt", "Inline comment"],
         },
     )
     store.add_entry(
         "techniques",
         "xss-bypass",
         {
-            "title": "XSS 绕过技巧",
-            "description": "绕过 WAF 的 cross site scripting payload",
+            "title": "XSS Bypass Techniques",
+            "description": "A cross-site scripting payload designed to bypass the WAF",
             "tags": ["xss", "waf-bypass", "web"],
         },
     )
@@ -86,7 +86,7 @@ class TestKeywordRetriever:
         kw = KeywordRetriever(store)
 
         # The old [a-z0-9]+ tokenizer dropped CJK entirely, so this returned [].
-        results = kw.retrieve("注入绕过", top_k=3)
+        results = kw.retrieve("Injection bypass", top_k=3)
         assert results, "expected Chinese query to match Chinese KB entries"
         assert results[0]["id"] == "sqli-bypass"
 
@@ -156,7 +156,7 @@ class _FakeAgent:
 class TestContextCaching:
     def test_same_query_uses_cache(self, tmp_path, monkeypatch):
         monkeypatch.setattr(retriever_mod, "CHROMADB_AVAILABLE", False)
-        from vulnclaw.agent import kb_context as kbc
+        from cyberclaw.agent import kb_context as kbc
 
         store = _seed_store(tmp_path)
         agent = _FakeAgent()
@@ -173,7 +173,7 @@ class TestContextCaching:
 
         # KB injection is gated by language (ticket #65); pin zh explicitly
         # so this test is deterministic regardless of the host's ambient
-        # LANG/VULNCLAW_LANG env vars.
+        # LANG/CYBERCLAW_LANG env vars.
         previous_lang = current_lang()
         init_i18n(lang="zh")
         try:
@@ -187,7 +187,7 @@ class TestContextCaching:
 
     def test_disabled_retriever_returns_empty_context(self, tmp_path, monkeypatch):
         monkeypatch.setattr(retriever_mod, "CHROMADB_AVAILABLE", False)
-        from vulnclaw.agent import kb_context as kbc
+        from cyberclaw.agent import kb_context as kbc
 
         store = KnowledgeStore(store_dir=tmp_path)  # empty → disabled
         agent = _FakeAgent()
@@ -202,14 +202,14 @@ class TestContextCaching:
 class TestKbContextLanguageGate:
     """English runs must never see the (predominantly Chinese) KB corpus.
 
-    See the scoping-decision docstring in ``vulnclaw.agent.kb_context`` —
+    See the scoping-decision docstring in ``cyberclaw.agent.kb_context`` —
     the chosen approach is to gate injection by language rather than
     translate or maintain a dual corpus.
     """
 
     def test_en_gate_suppresses_kb_context(self, tmp_path, monkeypatch):
         monkeypatch.setattr(retriever_mod, "CHROMADB_AVAILABLE", False)
-        from vulnclaw.agent import kb_context as kbc
+        from cyberclaw.agent import kb_context as kbc
 
         store = _seed_store(tmp_path)
         agent = _FakeAgent()
@@ -225,7 +225,7 @@ class TestKbContextLanguageGate:
 
     def test_zh_keeps_full_kb_behavior(self, tmp_path, monkeypatch):
         monkeypatch.setattr(retriever_mod, "CHROMADB_AVAILABLE", False)
-        from vulnclaw.agent import kb_context as kbc
+        from cyberclaw.agent import kb_context as kbc
 
         store = _seed_store(tmp_path)
         agent = _FakeAgent()
@@ -236,7 +236,7 @@ class TestKbContextLanguageGate:
         try:
             result = kbc.build_kb_context(agent, "sql injection waf bypass")
             assert result != ""
-            assert "SQL 注入绕过技巧" in result
+            assert "SQL Injection Bypass Techniques" in result
         finally:
             init_i18n(lang=previous_lang)
 
@@ -246,8 +246,8 @@ class TestKbContextLanguageGate:
         """End-to-end: build_dynamic_system_prompt must not leak Chinese KB
         text into an English-language assembled prompt."""
         monkeypatch.setattr(retriever_mod, "CHROMADB_AVAILABLE", False)
-        from vulnclaw.agent import kb_context as kbc
-        from vulnclaw.agent.system_prompt import build_dynamic_system_prompt
+        from cyberclaw.agent import kb_context as kbc
+        from cyberclaw.agent.system_prompt import build_dynamic_system_prompt
 
         store = _seed_store(tmp_path)
         agent = _FakeAgent()
@@ -267,15 +267,15 @@ class TestKbContextLanguageGate:
                 user_input="sql injection waf bypass",
                 kb_context=kb_ctx,
             )
-            assert "SQL 注入绕过技巧" not in prompt
-            assert "知识库参考" not in prompt
+            assert "SQL Injection Bypass Techniques" not in prompt
+            assert "Knowledge base reference" not in prompt
         finally:
             init_i18n(lang=previous_lang)
 
     def test_assembled_system_prompt_keeps_full_kb_under_zh(self, tmp_path, monkeypatch):
         monkeypatch.setattr(retriever_mod, "CHROMADB_AVAILABLE", False)
-        from vulnclaw.agent import kb_context as kbc
-        from vulnclaw.agent.system_prompt import build_dynamic_system_prompt
+        from cyberclaw.agent import kb_context as kbc
+        from cyberclaw.agent.system_prompt import build_dynamic_system_prompt
 
         store = _seed_store(tmp_path)
         agent = _FakeAgent()
@@ -295,8 +295,8 @@ class TestKbContextLanguageGate:
                 user_input="sql injection waf bypass",
                 kb_context=kb_ctx,
             )
-            assert "SQL 注入绕过技巧" in prompt
-            assert "知识库参考" in prompt
+            assert "SQL Injection Bypass Techniques" in prompt
+            assert "Knowledge base reference" in prompt
         finally:
             init_i18n(lang=previous_lang)
 

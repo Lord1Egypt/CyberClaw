@@ -1,6 +1,6 @@
 import pytest
 
-from vulnclaw.intel.findings import (
+from cyberclaw.intel.findings import (
     SEVERITY_WEIGHTS,
     annotate_compliance,
     diff_assessments,

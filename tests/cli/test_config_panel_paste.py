@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 from types import SimpleNamespace
 
-from vulnclaw.cli import tui as tui_mod
+from cyberclaw.cli import tui as tui_mod
 
 
 def test_read_system_clipboard_windows_decodes_base64_stdout(monkeypatch, tmp_path):
@@ -21,19 +21,19 @@ def test_read_system_clipboard_windows_decodes_base64_stdout(monkeypatch, tmp_pa
 
     assert tui_mod._read_system_clipboard() == "sk-pasted-key"
     # The base64 route never writes a paste artifact anywhere.
-    assert not list(tmp_path.glob("vulnclaw-paste-*"))
+    assert not list(tmp_path.glob("cyberclaw-paste-*"))
 
 
 def test_read_system_clipboard_windows_handles_non_ascii(monkeypatch):
     monkeypatch.setattr(tui_mod.sys, "platform", "win32")
 
     def fake_run(cmd, **kwargs):
-        payload = base64.b64encode("密钥-ключ-🔑".encode("utf-8"))
+        payload = base64.b64encode("Key-key- 🔑".encode("utf-8"))
         return SimpleNamespace(returncode=0, stdout=payload, stderr=b"")
 
     monkeypatch.setattr(tui_mod.subprocess, "run", fake_run)
 
-    assert tui_mod._read_system_clipboard() == "密钥-ключ-🔑"
+    assert tui_mod._read_system_clipboard() == "Key-key- 🔑"
 
 
 def test_read_system_clipboard_windows_returns_none_on_failure(monkeypatch):

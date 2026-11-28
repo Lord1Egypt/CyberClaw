@@ -1,8 +1,8 @@
 use std::sync::mpsc;
-use vulnclaw_tui::workbench::ViewId;
+use cyberclaw_tui::workbench::ViewId;
 
 use crate::support::AppHarness;
-use vulnclaw_tui::app::{
+use cyberclaw_tui::app::{
     parse_scope_payload, parse_task_payload, strip_prompt_prefix, App, ExecutionMode,
     PermissionMode, TranscriptItem, TranscriptKind,
 };
@@ -42,7 +42,7 @@ fn start_task(harness: &mut AppHarness, target: &str) -> (String, String) {
     harness.app.submit();
     harness.app.confirm_task();
     match harness.apply_next() {
-        vulnclaw_tui::protocol::BackendEvent::TaskStarted {
+        cyberclaw_tui::protocol::BackendEvent::TaskStarted {
             request_id,
             task_id,
             ..
@@ -209,15 +209,15 @@ fn authoritative_state_replaces_and_clears_every_business_field() {
     app.evidence = vec![serde_json::json!({"path": "stale"})];
     app.constraint_violations = vec!["stale violation".into()];
 
-    app.apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-        vulnclaw_tui::protocol::BackendEvent::State {
+    app.apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+        cyberclaw_tui::protocol::BackendEvent::State {
             request_id: None,
-            state: vulnclaw_tui::protocol::StateSnapshot {
+            state: cyberclaw_tui::protocol::StateSnapshot {
                 target: String::new(),
                 phase: String::new(),
                 task_constraints: serde_json::json!({"allowed_ports": [443]}),
                 findings: Vec::new(),
-                task: vulnclaw_tui::protocol::BackendTaskState {
+                task: cyberclaw_tui::protocol::BackendTaskState {
                     active: false,
                     task_id: None,
                 },
@@ -245,8 +245,8 @@ fn response_ids_are_correlated_with_request_kind_and_task() {
 
     harness
         .app
-        .apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-            vulnclaw_tui::protocol::BackendEvent::Error {
+        .apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+            cyberclaw_tui::protocol::BackendEvent::Error {
                 request_id: Some(request_id),
                 task_id: Some("different-task".into()),
                 code: "task_busy".into(),
@@ -272,21 +272,21 @@ fn task_event_summaries_never_override_authoritative_state() {
 
     harness
         .app
-        .apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-            vulnclaw_tui::protocol::BackendEvent::TaskStarted {
+        .apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+            cyberclaw_tui::protocol::BackendEvent::TaskStarted {
                 request_id: request_id.clone(),
                 task_id: task_id.clone(),
                 task: serde_json::json!({
                     "command": "run",
                     "target": "summary.test"
                 }),
-                state: vulnclaw_tui::protocol::StateSnapshot {
+                state: cyberclaw_tui::protocol::StateSnapshot {
                     target: "authoritative.test".into(),
                     phase: "recon".into(),
                     task_constraints: serde_json::json!({
                         "allowed_hosts": ["authoritative.test"]
                     }),
-                    task: vulnclaw_tui::protocol::BackendTaskState {
+                    task: cyberclaw_tui::protocol::BackendTaskState {
                         active: true,
                         task_id: Some(task_id.clone()),
                     },
@@ -301,31 +301,31 @@ fn task_event_summaries_never_override_authoritative_state() {
         "authoritative.test"
     );
 
-    let authoritative_finding = vulnclaw_tui::protocol::Finding {
+    let authoritative_finding = cyberclaw_tui::protocol::Finding {
         id: "state-finding".into(),
         severity: "high".into(),
         title: "Authoritative".into(),
         target: "authoritative.test".into(),
         ..Default::default()
     };
-    let summary_finding = vulnclaw_tui::protocol::Finding {
+    let summary_finding = cyberclaw_tui::protocol::Finding {
         id: "summary-finding".into(),
         ..Default::default()
     };
     harness
         .app
-        .apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-            vulnclaw_tui::protocol::BackendEvent::TaskCompleted {
+        .apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+            cyberclaw_tui::protocol::BackendEvent::TaskCompleted {
                 request_id,
                 task_id,
                 result: serde_json::json!({}),
                 findings: vec![summary_finding],
-                state: vulnclaw_tui::protocol::StateSnapshot {
+                state: cyberclaw_tui::protocol::StateSnapshot {
                     target: "authoritative.test".into(),
                     phase: "reporting".into(),
                     task_constraints: harness.app.task_constraints.clone(),
                     findings: vec![authoritative_finding],
-                    task: vulnclaw_tui::protocol::BackendTaskState {
+                    task: cyberclaw_tui::protocol::BackendTaskState {
                         active: false,
                         task_id: None,
                     },
@@ -367,7 +367,7 @@ fn active_task_permission_change_waits_for_backend_confirmation() {
     );
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
     assert_eq!(harness.app.permission, PermissionMode::AutoReview);
     assert!(harness.app.worker_active);
@@ -472,7 +472,7 @@ fn scope_adapter_rejects_non_scope_fields() {
 fn streamed_events_update_and_finalize_the_work_receipt() {
     let mut harness = AppHarness::connected();
     let (_, task_id) = start_task(&mut harness, "complete.test");
-    let finding = vulnclaw_tui::protocol::Finding {
+    let finding = cyberclaw_tui::protocol::Finding {
         severity: "high".into(),
         title: "Test finding".into(),
         ..Default::default()
@@ -480,12 +480,12 @@ fn streamed_events_update_and_finalize_the_work_receipt() {
 
     harness
         .app
-        .apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-            vulnclaw_tui::protocol::BackendEvent::Finding { task_id, finding },
+        .apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+            cyberclaw_tui::protocol::BackendEvent::Finding { task_id, finding },
         ));
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::TaskCompleted { .. }
+        cyberclaw_tui::protocol::BackendEvent::TaskCompleted { .. }
     ));
 
     assert!(harness.app.active_receipt.is_none());
@@ -560,7 +560,7 @@ fn focus_cycling_visits_every_rendered_view_and_nothing_else() {
 
 #[test]
 fn copy_active_view_renders_only_the_focused_region() {
-    use vulnclaw_tui::workbench::{resize, ContainerId, SashId};
+    use cyberclaw_tui::workbench::{resize, ContainerId, SashId};
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     app.terminal_size = ratatui::layout::Rect::new(0, 0, 120, 28);
@@ -575,7 +575,7 @@ fn copy_active_view_renders_only_the_focused_region() {
 
     let backend = ratatui::backend::TestBackend::new(120, 28);
     let mut term = ratatui::Terminal::new(backend).unwrap();
-    term.draw(|f| vulnclaw_tui::ui::draw(f, &app)).unwrap();
+    term.draw(|f| cyberclaw_tui::ui::draw(f, &app)).unwrap();
     for (id, included, excluded) in [
         (ViewId::Output, "Session transcript", "Findings inspector"),
         (ViewId::Findings, "Findings inspector", "Workspace"),
@@ -665,7 +665,7 @@ fn rejected_cancellation_keeps_the_active_task_running() {
     harness.app.stop_worker();
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::Error { .. }
+        cyberclaw_tui::protocol::BackendEvent::Error { .. }
     ));
 
     assert!(harness.app.worker_active);
@@ -688,7 +688,7 @@ fn control_result_is_correlated_and_applies_authoritative_state() {
 
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
     assert_eq!(harness.app.target, "scope.test");
     assert_eq!(
@@ -708,7 +708,7 @@ fn terminal_task_events_finalize_receipts_from_authoritative_state() {
     cancelled.app.stop_worker();
     assert!(matches!(
         cancelled.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::TaskCancelled { .. }
+        cyberclaw_tui::protocol::BackendEvent::TaskCancelled { .. }
     ));
     assert!(!cancelled.app.worker_active);
     assert!(cancelled.app.active_task_id.is_none());
@@ -722,7 +722,7 @@ fn terminal_task_events_finalize_receipts_from_authoritative_state() {
     start_task(&mut failed, "fail.test");
     assert!(matches!(
         failed.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::TaskFailed { .. }
+        cyberclaw_tui::protocol::BackendEvent::TaskFailed { .. }
     ));
     assert!(!failed.app.worker_active);
     assert!(failed.app.active_task_id.is_none());
@@ -741,7 +741,7 @@ fn backend_exit_clears_transport_state_and_closes_the_active_receipt() {
 
     harness
         .app
-        .apply_event(vulnclaw_tui::protocol::AppEvent::BackendExited(false));
+        .apply_event(cyberclaw_tui::protocol::AppEvent::BackendExited(false));
 
     assert!(!harness.app.backend_ready);
     assert!(harness.app.backend_pid.is_none());
@@ -811,7 +811,7 @@ fn open_settings(harness: &mut AppHarness) {
     harness.app.submit();
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
 }
 
@@ -827,7 +827,7 @@ fn config_command_opens_the_settings_screen_seeded_from_the_backend() {
 
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
     let settings = harness.app.llm_settings.as_ref().unwrap();
     assert!(!settings.loading);
@@ -840,7 +840,7 @@ fn config_command_opens_the_settings_screen_seeded_from_the_backend() {
     assert!(settings.api_key.is_empty());
     assert_eq!(settings.providers.len(), 2);
     assert_eq!(
-        settings.display_value(vulnclaw_tui::app::LlmField::ApiKey),
+        settings.display_value(cyberclaw_tui::app::LlmField::ApiKey),
         "•••••••• (saved)"
     );
 }
@@ -853,7 +853,7 @@ fn choosing_the_custom_template_blanks_the_preset_fields() {
     harness.app.select_llm_template("custom");
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
 
     let settings = harness.app.llm_settings.as_ref().unwrap();
@@ -872,7 +872,7 @@ fn saving_the_settings_refreshes_the_header_and_closes_the_screen() {
     harness.app.save_llm_settings();
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
 
     // The badge is otherwise only seeded from `ready`, so a save must refresh it.
@@ -896,7 +896,7 @@ fn a_rejected_save_keeps_the_screen_open_with_the_reason() {
     harness.app.save_llm_settings();
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::Error { .. }
+        cyberclaw_tui::protocol::BackendEvent::Error { .. }
     ));
 
     let settings = harness.app.llm_settings.as_ref().unwrap();
@@ -906,7 +906,7 @@ fn a_rejected_save_keeps_the_screen_open_with_the_reason() {
 
 #[test]
 fn opening_the_model_row_fetches_the_suggestions() {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let mut harness = AppHarness::connected();
     open_settings(&mut harness);
@@ -918,7 +918,7 @@ fn opening_the_model_row_fetches_the_suggestions() {
     assert!(harness.app.llm_settings.as_ref().unwrap().editing);
     assert!(matches!(
         harness.apply_next(),
-        vulnclaw_tui::protocol::BackendEvent::ControlResult { .. }
+        cyberclaw_tui::protocol::BackendEvent::ControlResult { .. }
     ));
 
     let settings = harness.app.llm_settings.as_ref().unwrap();
@@ -931,7 +931,7 @@ fn opening_the_model_row_fetches_the_suggestions() {
 
 #[test]
 fn an_open_row_still_offers_suggestions_matching_what_was_typed() {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let mut harness = AppHarness::connected();
     open_settings(&mut harness);
@@ -959,7 +959,7 @@ fn an_open_row_still_offers_suggestions_matching_what_was_typed() {
 
 #[test]
 fn an_open_row_cannot_be_left_without_a_second_enter() {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let mut harness = AppHarness::connected();
     open_settings(&mut harness);
@@ -1006,7 +1006,7 @@ fn the_settings_screen_refuses_to_open_while_a_task_runs() {
 
 #[test]
 fn a_long_model_list_stays_fully_navigable() {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let mut harness = AppHarness::connected();
     open_settings(&mut harness);
@@ -1076,7 +1076,7 @@ fn a_long_model_list_stays_fully_navigable() {
 
 #[test]
 fn typing_narrows_a_long_model_list_without_capping_it() {
-    use vulnclaw_tui::app::LlmField;
+    use cyberclaw_tui::app::LlmField;
 
     let mut harness = AppHarness::connected();
     open_settings(&mut harness);

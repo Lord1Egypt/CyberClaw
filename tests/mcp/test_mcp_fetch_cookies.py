@@ -12,12 +12,12 @@ import json
 import httpx
 import pytest
 
-from vulnclaw.config.schema import VulnClawConfig
-from vulnclaw.mcp.lifecycle import MCPLifecycleManager
+from cyberclaw.config.schema import CyberClawConfig
+from cyberclaw.mcp.lifecycle import MCPLifecycleManager
 
 
 def _manager() -> MCPLifecycleManager:
-    return MCPLifecycleManager(VulnClawConfig())
+    return MCPLifecycleManager(CyberClawConfig())
 
 
 def _patch_fetch_transport(monkeypatch, handler, seen_client_kwargs=None):

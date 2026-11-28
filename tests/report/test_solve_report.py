@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from vulnclaw.agent.agent_state import AgentState
-from vulnclaw.i18n import current_lang, init_i18n
-from vulnclaw.report.solve_report import (
+from cyberclaw.agent.agent_state import AgentState
+from cyberclaw.i18n import current_lang, init_i18n
+from cyberclaw.report.solve_report import (
     extract_reproduction_requests,
     generate_solve_report,
     render_solve_report,
@@ -81,13 +81,13 @@ def test_render_solve_report_contains_replay_and_reasoning():
     try:
         report = render_solve_report(_completed_state())
 
-        assert "# VulnClaw Solve Report" in report
+        assert "# CyberClaw Solve Report" in report
         assert "ctfshow{report-ok}" in report
         assert "select-waf.php" in report
         assert "api/?id=" in report
         assert "Raw HTTP request" in report
         assert "curl -k -i" in report
-        assert "解题思路" in report
+        assert "Problem-Solving Approach" in report
         assert "Source SQL" in report
     finally:
         init_i18n(lang=previous_lang)
@@ -95,7 +95,7 @@ def test_render_solve_report_contains_replay_and_reasoning():
 
 def test_generate_solve_report_writes_markdown(tmp_path):
     previous_lang = current_lang()
-    init_i18n(lang="zh")  # pin Chinese: "复现请求包" is the localized heading
+    init_i18n(lang="zh")  # pin Chinese: "Reproduction request packet" is the localized heading
     try:
         output = generate_solve_report(_completed_state(), tmp_path / "solve.md")
     finally:
@@ -103,4 +103,4 @@ def test_generate_solve_report_writes_markdown(tmp_path):
 
     assert output == Path(tmp_path / "solve.md")
     assert output.exists()
-    assert "复现请求包" in output.read_text(encoding="utf-8")
+    assert "Reproduction Request Packet" in output.read_text(encoding="utf-8")

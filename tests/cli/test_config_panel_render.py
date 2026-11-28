@@ -4,10 +4,10 @@ import io
 
 from rich.console import Console
 
-from vulnclaw.cli.config_panel import ConfigPanelModel
-from vulnclaw.cli.config_panel_render import render_panel
-from vulnclaw.config.schema import VulnClawConfig
-from vulnclaw.i18n import init_i18n
+from cyberclaw.cli.config_panel import ConfigPanelModel
+from cyberclaw.cli.config_panel_render import render_panel
+from cyberclaw.config.schema import CyberClawConfig
+from cyberclaw.i18n import init_i18n
 
 
 def _render(model):
@@ -25,7 +25,7 @@ def _render(model):
 
 
 def test_collapsed_view_shows_one_line_per_section():
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.provider = "openai"
     config.llm.model = "gpt-4o"
     model = ConfigPanelModel(config)
@@ -39,7 +39,7 @@ def test_collapsed_view_shows_one_line_per_section():
 
 
 def test_expanded_view_shows_fields_and_masks_the_key():
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.api_key = "sk-abcdef123456"
     model = ConfigPanelModel(config)
     model.toggle_expand()
@@ -51,7 +51,7 @@ def test_expanded_view_shows_fields_and_masks_the_key():
 
 
 def test_open_dropdown_lists_its_options():
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model._expanded.add("session")
     model._focus_key = "session.report_format"
     model.activate()
@@ -63,9 +63,9 @@ def test_open_dropdown_lists_its_options():
 
 
 def test_selected_dropdown_option_cursor_uses_orange_warning_color():
-    from vulnclaw.cli.tui import C_WARNING
+    from cyberclaw.cli.tui import C_WARNING
 
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model._expanded.add("session")
     model._focus_key = "session.report_format"
     model.activate()
@@ -79,7 +79,7 @@ def test_selected_dropdown_option_cursor_uses_orange_warning_color():
         force_terminal=True,
         color_system="truecolor",
     )
-    from vulnclaw.i18n import init_i18n
+    from cyberclaw.i18n import init_i18n
 
     init_i18n("en")
     console.print(render_panel(model))
@@ -89,7 +89,7 @@ def test_selected_dropdown_option_cursor_uses_orange_warning_color():
 
 
 def test_expanded_llm_section_shows_the_idle_fetch_hint():
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model.toggle_expand()  # focus starts on the llm group
 
     output = _render(model)
@@ -98,7 +98,7 @@ def test_expanded_llm_section_shows_the_idle_fetch_hint():
 
 
 def test_the_idle_hint_gives_way_to_the_fetch_outcome():
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model.toggle_expand()
     generation = model.begin_fetch()
     model.apply_fetch_result(generation, ["a", "b"], None)
@@ -110,7 +110,7 @@ def test_the_idle_hint_gives_way_to_the_fetch_outcome():
 
 
 def test_errors_render_inside_the_panel():
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model.draft.llm.auth_mode = "static"
     model.draft.llm.api_key = ""
     model.draft.llm.api_keys = []
@@ -122,9 +122,9 @@ def test_errors_render_inside_the_panel():
 
 
 def test_collapsed_mcp_server_shows_transport_and_enabled_summary():
-    from vulnclaw.config.schema import MCPServerConfig, MCPTransportConfig
+    from cyberclaw.config.schema import MCPServerConfig, MCPTransportConfig
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.mcp.servers["demo"] = MCPServerConfig(
         name="demo",
         enabled=True,
@@ -144,7 +144,7 @@ def test_collapsed_mcp_server_shows_transport_and_enabled_summary():
 
 
 def test_viewport_render_omits_rows_outside_the_window():
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model.toggle_expand()  # expand llm
     model.set_viewport_height(4)
     # Leave focus near the top so only the first four logical rows are painted.
@@ -160,7 +160,7 @@ def test_viewport_render_omits_rows_outside_the_window():
 
 
 def test_editing_a_secret_does_not_render_the_typed_key():
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model._expanded.add("llm")
     model._focus_key = "llm.api_key"
     model.activate()

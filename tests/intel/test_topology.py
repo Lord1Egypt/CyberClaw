@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from vulnclaw.intel import topology
-from vulnclaw.intel.topology import (
+from cyberclaw.intel import topology
+from cyberclaw.intel.topology import (
     auto_parse,
     format_markdown,
     parse_masscan_output,

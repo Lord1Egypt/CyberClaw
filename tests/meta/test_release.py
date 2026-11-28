@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def test_package_version_matches_pyproject() -> None:
-    import vulnclaw
+    import cyberclaw
 
     pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
     version_line = next(
@@ -13,4 +13,4 @@ def test_package_version_matches_pyproject() -> None:
         if line.startswith("version = ")
     )
     pyproject_version = version_line.split('"')[1]
-    assert vulnclaw.__version__ == pyproject_version
+    assert cyberclaw.__version__ == pyproject_version

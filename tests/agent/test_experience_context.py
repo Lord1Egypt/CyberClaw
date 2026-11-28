@@ -3,11 +3,11 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from vulnclaw.agent.experience_context import build_experience_context
-from vulnclaw.agent.system_prompt import build_dynamic_system_prompt
-from vulnclaw.i18n import current_lang, init_i18n
-from vulnclaw.kb.experience import ExperienceStore, Lesson
-from vulnclaw.targets import parse_target
+from cyberclaw.agent.experience_context import build_experience_context
+from cyberclaw.agent.system_prompt import build_dynamic_system_prompt
+from cyberclaw.i18n import current_lang, init_i18n
+from cyberclaw.kb.experience import ExperienceStore, Lesson
+from cyberclaw.targets import parse_target
 
 
 def _lesson(lesson_id: str, *, service: str = "nginx", vuln_type: str = "sqli", **overrides):
@@ -226,8 +226,8 @@ def test_target_scoped_lesson_matches_the_persisted_target_identifier(tmp_path):
 
 def test_create_approve_injects_via_agent_core_production_path(tmp_path):
     """Regression: store write → approve → AgentCore prompt builder injection."""
-    from vulnclaw.agent.core import AgentCore
-    from vulnclaw.config.schema import VulnClawConfig
+    from cyberclaw.agent.core import AgentCore
+    from cyberclaw.config.schema import CyberClawConfig
 
     store = ExperienceStore(store_dir=tmp_path)
     pending = store.add(
@@ -238,7 +238,7 @@ def test_create_approve_injects_via_agent_core_production_path(tmp_path):
     )
     store.approve(pending.id)
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.session.output_dir = tmp_path / "session-out"
     agent = AgentCore(config)
     agent._experience_store = store

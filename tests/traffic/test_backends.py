@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from vulnclaw.traffic import ScopeChecker, ScopeMode, Target, TrafficCapture, TrafficStore
-from vulnclaw.traffic.browser import (
+from cyberclaw.traffic import ScopeChecker, ScopeMode, Target, TrafficCapture, TrafficStore
+from cyberclaw.traffic.browser import (
     BrowserCaptureBridge,
     exchange_from_playwright,
     playwright_available,
 )
-from vulnclaw.traffic.mitm_addon import (
+from cyberclaw.traffic.mitm_addon import (
     TrafficCaptureAddon,
     exchange_from_flow,
     mitmproxy_available,

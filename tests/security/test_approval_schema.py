@@ -9,7 +9,7 @@ from __future__ import annotations
 import io
 import json
 
-from vulnclaw.tui_protocol import JsonlWriter
+from cyberclaw.tui_protocol import JsonlWriter
 
 
 def _emit(fields: dict) -> dict:
@@ -43,7 +43,7 @@ class TestApprovalRequiredSchema:
 
     def test_full_tui_channel_payload_roundtrip(self):
         """The exact payload TuiApprovalChannel emits must serialize cleanly."""
-        from vulnclaw.agent.exec_gate import ApprovalView
+        from cyberclaw.agent.exec_gate import ApprovalView
 
         view = ApprovalView(
             request_hash="b" * 64,

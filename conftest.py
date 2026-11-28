@@ -7,11 +7,11 @@ from uuid import uuid4
 
 import pytest
 
-from vulnclaw.i18n import current_lang, init_i18n
+from cyberclaw.i18n import current_lang, init_i18n
 
 TEST_ROOT = Path(__file__).resolve().parent / ".test-tmp"
 TEST_ROOT.mkdir(parents=True, exist_ok=True)
-os.environ["VULNCLAW_CONFIG_DIR"] = str(TEST_ROOT / "config")
+os.environ["CYBERCLAW_CONFIG_DIR"] = str(TEST_ROOT / "config")
 os.environ["TMPDIR"] = str(TEST_ROOT)
 os.environ["TEMP"] = str(TEST_ROOT)
 os.environ["TMP"] = str(TEST_ROOT)

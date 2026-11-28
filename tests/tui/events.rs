@@ -1,9 +1,9 @@
 use std::sync::mpsc;
-use vulnclaw_tui::workbench::ViewId;
+use cyberclaw_tui::workbench::ViewId;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 
-use vulnclaw_tui::{
+use cyberclaw_tui::{
     app::{App, ExecutionMode, PermissionMode},
     events::{handle_key, handle_mouse},
 };
@@ -176,7 +176,7 @@ fn wheel_routes_to_hovered_content_and_preserves_other_view_scrolls_and_focus() 
     let mut app = App::new_disconnected(sender);
     app.terminal_size = ratatui::layout::Rect::new(0, 0, 120, 30);
     app.findings = (0..30)
-        .map(|_| vulnclaw_tui::protocol::Finding::default())
+        .map(|_| cyberclaw_tui::protocol::Finding::default())
         .collect();
     app.layout.primary.push(app.layout.secondary.remove(0));
     app.layout.focus = ViewId::Output;
@@ -257,7 +257,7 @@ fn escape_restores_every_view_the_resize_moved() {
 
 #[test]
 fn dragging_commits_on_release_and_escape_restores_sash_sizes() {
-    use vulnclaw_tui::workbench::{ContainerId, Gesture, SashId};
+    use cyberclaw_tui::workbench::{ContainerId, Gesture, SashId};
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     app.terminal_size = ratatui::layout::Rect::new(0, 0, 120, 30);
@@ -476,7 +476,7 @@ fn modal_and_attack_chain_capture_workbench_mouse_and_paste_events() {
     let mut app = App::new_disconnected(sender);
     app.terminal_size = ratatui::layout::Rect::new(0, 0, 120, 30);
     app.findings = (0..30)
-        .map(|_| vulnclaw_tui::protocol::Finding::default())
+        .map(|_| cyberclaw_tui::protocol::Finding::default())
         .collect();
     let content = app
         .geometry(app.terminal_size)
@@ -503,10 +503,10 @@ fn modal_and_attack_chain_capture_workbench_mouse_and_paste_events() {
     assert_eq!(app.layout.view(ViewId::Findings).scroll, 0);
     assert_eq!(app.layout.focus, ViewId::Output);
     assert!(app.pending_execution.is_some());
-    vulnclaw_tui::events::handle_paste(&mut app, "/run pasted.example");
+    cyberclaw_tui::events::handle_paste(&mut app, "/run pasted.example");
     assert!(app.input.is_empty());
     app.pending_execution = None;
-    vulnclaw_tui::events::handle_paste(&mut app, "/help");
+    cyberclaw_tui::events::handle_paste(&mut app, "/help");
     assert_eq!(app.input, "/help");
 }
 
@@ -516,7 +516,7 @@ fn arrows_move_the_findings_selection_and_leave_other_views_alone() {
     let mut app = App::new_disconnected(sender);
     app.terminal_size = ratatui::layout::Rect::new(0, 0, 120, 28);
     app.findings = (0..30)
-        .map(|_| vulnclaw_tui::protocol::Finding::default())
+        .map(|_| cyberclaw_tui::protocol::Finding::default())
         .collect();
     app.layout.focus = ViewId::Findings;
 
@@ -618,11 +618,11 @@ fn ctrl_c_quits_when_no_worker_is_running() {
 
 // ── Execution approval modal (C-1/C-2) ─────────────────────────────────
 
-use vulnclaw_tui::app::PendingExecution;
+use cyberclaw_tui::app::PendingExecution;
 
-fn approval_event(task_id: &str, command: &str) -> vulnclaw_tui::protocol::AppEvent {
-    vulnclaw_tui::protocol::AppEvent::backend(
-        vulnclaw_tui::protocol::BackendEvent::ApprovalRequired {
+fn approval_event(task_id: &str, command: &str) -> cyberclaw_tui::protocol::AppEvent {
+    cyberclaw_tui::protocol::AppEvent::backend(
+        cyberclaw_tui::protocol::BackendEvent::ApprovalRequired {
             task_id: task_id.to_string(),
             question: command.to_string(),
             request_hash: "a".repeat(64),
@@ -692,7 +692,7 @@ fn y_approves_and_clears_modal() {
 
     assert!(app.pending_execution.is_none());
     assert!(
-        app.transcript.iter().any(|i| i.text.contains("已提交批准")),
+        app.transcript.iter().any(|i| i.text.contains("Submitted for approval")),
         "approval submission must be visible"
     );
 }
@@ -707,7 +707,7 @@ fn esc_denies_by_default() {
     handle_key(&mut app, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     assert!(app.pending_execution.is_none());
     assert!(
-        app.transcript.iter().any(|i| i.text.contains("已提交拒绝")),
+        app.transcript.iter().any(|i| i.text.contains("The rejection has been submitted.")),
         "deny must be the default decision"
     );
 }
@@ -717,8 +717,8 @@ fn legacy_question_only_event_does_not_open_modal() {
     let (sender, _) = mpsc::channel();
     let mut app = App::new_disconnected(sender);
     app.active_task_id = Some("task-1".into());
-    app.apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-        vulnclaw_tui::protocol::BackendEvent::ApprovalRequired {
+    app.apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+        cyberclaw_tui::protocol::BackendEvent::ApprovalRequired {
             task_id: "task-1".into(),
             question: "old style ask_user".into(),
             request_hash: String::new(),
@@ -778,19 +778,19 @@ fn approval_closed_event_clears_modal() {
     app.apply_event(approval_event("task-1", "whoami"));
 
     assert!(app.pending_execution.is_some());
-    app.apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-        vulnclaw_tui::protocol::BackendEvent::ApprovalClosed {
+    app.apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+        cyberclaw_tui::protocol::BackendEvent::ApprovalClosed {
             task_id: "task-1".into(),
             request_hash: "a".repeat(64),
             status: "expired".into(),
         },
     ));
-    // 超时关闭:弹窗消失,并留下原因
+    // Timeout closure: The pop-up window disappears and the reason is displayed.
     assert!(app.pending_execution.is_none());
     assert!(app
         .transcript
         .iter()
-        .any(|i| i.text.contains("审批超时,已自动拒绝")));
+        .any(|i| i.text.contains("The approval deadline has been exceeded; the request has been automatically rejected.")));
 }
 
 #[test]
@@ -800,14 +800,14 @@ fn approval_closed_ignores_non_matching_hash() {
     app.active_task_id = Some("task-1".into());
     app.apply_event(approval_event("task-1", "whoami"));
 
-    app.apply_event(vulnclaw_tui::protocol::AppEvent::backend(
-        vulnclaw_tui::protocol::BackendEvent::ApprovalClosed {
+    app.apply_event(cyberclaw_tui::protocol::AppEvent::backend(
+        cyberclaw_tui::protocol::BackendEvent::ApprovalClosed {
             task_id: "task-1".into(),
             request_hash: "b".repeat(64),
             status: "approved".into(),
         },
     ));
-    assert!(app.pending_execution.is_some(), "hash 不匹配不得误关");
+    assert!(app.pending_execution.is_some(), "The hash mismatch must not result in accidental closure.");
 }
 
 fn open_settings_screen(app: &mut App) {
@@ -844,10 +844,10 @@ fn typing_into_a_settings_row_requires_a_confirming_enter_each_way() {
     let focus = |app: &App| app.llm_settings.as_ref().unwrap().focus;
     let editing = |app: &App| app.llm_settings.as_ref().unwrap().editing;
     let website = |app: &App| app.llm_settings.as_ref().unwrap().website_url.clone();
-    assert_eq!(focus(&harness.app), vulnclaw_tui::app::LlmField::Provider);
+    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::Provider);
 
     press(&mut harness.app, KeyCode::Down);
-    assert_eq!(focus(&harness.app), vulnclaw_tui::app::LlmField::WebsiteUrl);
+    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::WebsiteUrl);
 
     // Selecting a row is not editing it: keys do nothing until Enter.
     assert!(!editing(&harness.app));
@@ -863,7 +863,7 @@ fn typing_into_a_settings_row_requires_a_confirming_enter_each_way() {
     // …and while open, ↑/↓ cannot move the selection elsewhere.
     press(&mut harness.app, KeyCode::Down);
     press(&mut harness.app, KeyCode::Up);
-    assert_eq!(focus(&harness.app), vulnclaw_tui::app::LlmField::WebsiteUrl);
+    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::WebsiteUrl);
 
     // Editing now takes effect: backspace eats the template's trailing slash,
     // and Home then types at the front, proving the caret is tracked per row.
@@ -880,12 +880,12 @@ fn typing_into_a_settings_row_requires_a_confirming_enter_each_way() {
     press(&mut harness.app, KeyCode::Enter);
     assert!(!editing(&harness.app));
     press(&mut harness.app, KeyCode::Down);
-    assert_eq!(focus(&harness.app), vulnclaw_tui::app::LlmField::BaseUrl);
+    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::BaseUrl);
     // Up walks back, wrapping past the first row to the last.
     for _ in 0..3 {
         press(&mut harness.app, KeyCode::Up);
     }
-    assert_eq!(focus(&harness.app), vulnclaw_tui::app::LlmField::Model);
+    assert_eq!(focus(&harness.app), cyberclaw_tui::app::LlmField::Model);
 }
 
 #[test]
@@ -949,11 +949,11 @@ fn a_paste_lands_in_the_settings_row_not_the_composer() {
     }
     assert_eq!(
         harness.app.llm_settings.as_ref().unwrap().focus,
-        vulnclaw_tui::app::LlmField::ApiKey
+        cyberclaw_tui::app::LlmField::ApiKey
     );
 
     // A paste only lands once the row has been opened with Enter.
-    vulnclaw_tui::events::handle_paste(&mut harness.app, "sk-ignored");
+    cyberclaw_tui::events::handle_paste(&mut harness.app, "sk-ignored");
     assert!(harness
         .app
         .llm_settings
@@ -963,7 +963,7 @@ fn a_paste_lands_in_the_settings_row_not_the_composer() {
         .is_empty());
 
     press(&mut harness.app, KeyCode::Enter);
-    vulnclaw_tui::events::handle_paste(&mut harness.app, "sk-pasted");
+    cyberclaw_tui::events::handle_paste(&mut harness.app, "sk-pasted");
 
     assert!(harness.app.input.is_empty());
     assert_eq!(

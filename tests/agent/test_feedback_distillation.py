@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from vulnclaw.agent.distiller import RunArtifacts, distill_run
+from cyberclaw.agent.distiller import RunArtifacts, distill_run
 
 
 def _candidate() -> dict:

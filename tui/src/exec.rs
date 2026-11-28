@@ -58,7 +58,7 @@ impl BackendHandle {
 
 #[cfg_attr(test, allow(dead_code))]
 pub fn spawn_backend(sender: Sender<AppEvent>) -> std::io::Result<BackendHandle> {
-    let python = std::env::var("VULNCLAW_PYTHON").unwrap_or_else(|_| "python".to_owned());
+    let python = std::env::var("CYBERCLAW_PYTHON").unwrap_or_else(|_| "python".to_owned());
     let mut command = if cfg!(windows) && python == "python" {
         let mut command = Command::new("py");
         command.arg("-3");
@@ -66,7 +66,7 @@ pub fn spawn_backend(sender: Sender<AppEvent>) -> std::io::Result<BackendHandle>
     } else {
         Command::new(python)
     };
-    command.arg("-m").arg("vulnclaw.tui_backend");
+    command.arg("-m").arg("cyberclaw.tui_backend");
     spawn_backend_command(command, sender)
 }
 
@@ -134,7 +134,7 @@ pub fn spawn_backend_command(
             Ok(None) => thread::sleep(Duration::from_millis(100)),
             Err(error) => {
                 let _ = sender.send(AppEvent::BackendDiagnostic(format!(
-                    "could not wait for VulnClaw backend: {error}"
+                    "could not wait for CyberClaw backend: {error}"
                 )));
                 break;
             }

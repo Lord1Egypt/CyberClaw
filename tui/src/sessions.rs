@@ -19,7 +19,7 @@ pub struct SessionState {
     transcript: Vec<TranscriptItem>,
     #[serde(default)]
     history: Vec<String>,
-    // Retained to open sessions written by the first VulnClaw TUI release.
+    // Retained to open sessions written by the first CyberClaw TUI release.
     #[serde(default, skip_serializing)]
     messages: Vec<String>,
     #[serde(default, skip_serializing)]
@@ -63,9 +63,9 @@ impl SessionState {
 
 pub fn client_dir() -> PathBuf {
     expand_home(
-        std::env::var_os("VULNCLAW_HOME")
+        std::env::var_os("CYBERCLAW_HOME")
             .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from("~").join(".vulnclaw"))
+            .unwrap_or_else(|| PathBuf::from("~").join(".cyberclaw"))
             .join("tui"),
     )
 }

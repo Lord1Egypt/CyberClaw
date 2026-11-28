@@ -1,38 +1,38 @@
-# VulnClaw MCP 工具部署方案
+# CyberClaw MCP Tool Deployment Solution
 
-## 概览
+##general view
 
-VulnClaw 保留 5 个 MCP 服务，其中 2 个本地实现开箱即用，2 个需部署外部服务，1 个为远程托管服务。
+CyberClaw retains five MCP services: two are locally implemented and ready to use out of the box, two require the deployment of external services, and one is a remotely hosted service.
 
-| 服务 | 模式 | 状态 | 用途 |
+| Service | Model | Status | Purpose |
 |---|---|---|---|
-| fetch | 本地 (httpx) | 开箱即用 | HTTP/HTTPS 请求、GET/POST/PUT 等方法、headers/params/cookies/body/json/form、API 测试 |
-| memory | 本地 (JSON) | 开箱即用 | 跨会话记忆持久化 |
-| chrome-devtools | stdio MCP | 需部署 | 浏览器自动化/JS 执行/截图 |
-| burp | stdio MCP | 需部署 | 抓包/重放/HTTP 拦截（替代 Yakit） |
-| scanmalware | 远程 streamable-http | 开箱即用（默认关闭） | URL/域名威胁情报、沙箱扫描结论、CT/DNS 与基础设施关联 |
+| fetch | Local (httpx) | Out-of-the-box | HTTP/HTTPS requests, GET/POST/PUT methods, headers/params/cookies/body/json/form, API testing |
+| Memory | Local (JSON) | Out-of-the-box | Cross-session memory persistence |
+| chrome-devtools | stdio MCP | Requires deployment | Browser automation/JS execution/screenshot capture |
+| burp | stdio MCP | Requires deployment | Packet capture/replay/HTTP interception (as an alternative to Yakit) |
+| scanmalware | Remote streamable-http | Ready-to-use (disabled by default) | URL/domain threat intelligence, sandbox scanning results, CT/DNS and infrastructure correlations |
 
-`fetch` 是内置本地工具，无需启动外部 MCP 服务。默认行为是直接发送 `GET` 请求并返回完整响应 body；模型可按需指定 `method`、`headers`、`params`、`cookies`、`body`、`data`、`form`、`json`、`timeout`、`follow_redirects`、`verify_tls` 和 `max_body_chars`。`max_body_chars` 省略或设为 `0` 表示不裁剪，只有正整数才限制响应 body 长度。为适配 CTF/靶场中的自签 HTTPS，`verify_tls` 默认关闭；需要严格证书校验时显式设为 `true`。
+`fetch` is a built-in local tool; there is no need to start an external MCP service. The default behavior is to send the `GET` request directly and return the full response body. The model can specify `method`, `headers`, `params`, `cookies`, `body`, `data`, `form`, `json`, `timeout`, `follow_redirects`, `verify_tls`, and `max_body_chars` as needed. Omitting `max_body_chars` or setting it to `0` indicates that truncation should not occur; only positive integers limit the length of the response body. To accommodate self-signed HTTPS in CTF/challenge environments, `verify_tls` is disabled by default; when strict certificate validation is required, explicitly set it to `true`.
 
 ---
 
 ## 1. Chrome DevTools MCP
 
-### 仓库
+###storehouse
 
-https://github.com/ChromeDevTools/chrome-devtools-mcp
+`github.com`
 
-### 前置条件
+###precondition
 
 - Node.js LTS (v20+)
-- Chrome 浏览器（Stable 或 Chrome for Testing）
-- ffmpeg（screencast 功能需要，可选）
+- Chrome browser (Stable or Chrome for Testing)
+- ffmpeg (required for screencast functionality; optional)
 
-### 安装
+###install
 
-无需手动安装，VulnClaw 配置中已使用 `npx -y chrome-devtools-mcp@latest` 自动拉取。
+Manual installation is not required: `npx -y chrome-devtools-mcp@latest` automatic retrieval has already been configured in the CyberClaw setup.
 
-### 启动 Chrome 远程调试
+### Starting Chrome Remote Debugging
 
 PowerShell:
 
@@ -52,9 +52,9 @@ Linux/Mac:
 google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-debug
 ```
 
-### VulnClaw 配置
+### CyberClaw Configuration
 
-编辑 `~/.vulnclaw/config.yaml`，Windows 默认路径为 `C:\Users\<用户名>\.vulnclaw\config.yaml`：
+Edit `~/.cyberclaw/config.yaml`; the default path in Windows is `C:\Users\<user name>\.cyberclaw\config.yaml`:
 
 ```yaml
 mcp:
@@ -70,74 +70,74 @@ mcp:
           - "--browser-url=http://127.0.0.1:9222"
 ```
 
-可以通过 CLI 启用 Chrome DevTools MCP：
+Chrome DevTools MCP can be enabled via the CLI:
 
 ```bash
-vulnclaw config set mcp.servers.chrome-devtools.enabled true
+cyberclaw config set mcp.servers.chrome-devtools.enabled true
 ```
 
-如需指定 `--browser-url`，仍需编辑上面的 `config.yaml`。
+If you need to specify `--browser-url`, you must still edit the `config.yaml` above.
 
-### 提供的能力（31+ 工具）
+### Capabilities Provided (31+ Tools)
 
-- **输入自动化**: 点击、拖拽、表单填充、对话框处理
-- **导航**: 页面管理、URL 跳转、元素等待
-- **性能分析**: Trace 录制、Google CrUX 集成
-- **网络**: 请求监控、网络拦截
-- **调试**: 截图、Console 日志、Lighthouse 审计
-- **内存**: 堆快照分析
-- **模拟**: 设备/视口模拟
+-**Automated Input**: clicking, dragging, form filling, and dialog box processing
+-**Navigation**: Page management, URL redirects, element waiting
+-**Performance Analysis**: Trace recording, Google CrUX integration
+-**Network**: Request monitoring and network interception
+-**Debugging**: screenshots, Console logs, Lighthouse audits
+-**Memory**: Heap snapshot analysis
+-**Simulation**: Device/viewport simulation
 
-### 渗透测试场景
+### Penetration Testing Scenarios
 
-- 访问目标页面截图取证
-- 执行 JS 检测 DOM XSS
-- 监控网络请求发现 API 端点
-- 自动化表单交互测试 CSRF/认证绕过
+- Screenshots for forensic analysis of the target page visited
+- Execute JS-based DOM XSS detection
+- Monitor network requests to detect API endpoints
+- Automated form interaction testing: CSRF/authentication bypass
 
 ---
 
-## 2. Burp Suite MCP（替代 Yakit）
+## 2. Burp Suite MCP (an alternative to Yakit)
 
-### 仓库
+###storehouse
 
-https://github.com/PortSwigger/mcp-server
+`github.com`
 
-### 前置条件
+###precondition
 
-- Java（PATH 中可用，`java --version` 验证）
-- Burp Suite Professional（Community 版功能有限）
-- `jar` 命令可用
+- Java (available in the PATH;`java --version` verification)
+- Burp Suite Professional (the Community Edition offers limited functionality)
+- `jar` The command is available.
 
-### 安装步骤
+### Installation Steps
 
-#### Step 1: 克隆并构建
+#### Step 1: Clone and build
 
 ```bash
 git clone https://github.com/PortSwigger/mcp-server.git burp-mcp
 cd burp-mcp
 ./gradlew embedProxyJar
-# Windows 用: gradlew.bat embedProxyJar
-# 产物: build/libs/burp-mcp-all.jar
+# For Windows: gradlew.bat embedProxyJar
+# Output: build/libs/burp-mcp-all.jar
 ```
 
-#### Step 2: 加载到 Burp Suite
+#### Step 2: Load into Burp Suite
 
-1. 打开 Burp Suite -> Extensions 标签页
-2. 点击 Add -> Type 选择 Java
-3. 选择 `build/libs/burp-mcp-all.jar`
-4. 点击 Next 完成加载
+1. Open Burp Suite → select the Extensions tab.
+2. Click Add-> Type and select Java.
+3. Select `build/libs/burp-mcp-all.jar`
+4. Click Next to complete the loading process.
 
-#### Step 3: 启用 MCP Server
+#### Step 3: Enable the MCP Server
 
-1. 在 Burp 中找到 MCP 标签页
-2. 勾选 "Enabled"
-3. 默认监听 `http://127.0.0.1:9876`
-4. 可选：修改 Host/Port
+1. Find the MCP tab in Burp.
+2. Check the "Enabled" box.
+3. Default listening `http://127.0.0.1:9876`
+4. Optional: Modify the Host/Port.
 
-### VulnClaw 配置
+### CyberClaw Configuration
 
-编辑 `~/.vulnclaw/config.yaml`，Windows 默认路径为 `C:\Users\<用户名>\.vulnclaw\config.yaml`：
+Edit `~/.cyberclaw/config.yaml`; the default path in Windows is `C:\Users\<user name>\.cyberclaw\config.yaml`:
 
 ```yaml
 mcp:
@@ -149,53 +149,53 @@ mcp:
         url: "http://127.0.0.1:9876"
 ```
 
-VulnClaw 直接连接 Burp 扩展暴露的 SSE 服务，不再通过 `java -jar` 代理启动 Burp MCP。
+CyberClaw connects directly to the SSE service exposed by the Burp extension and no longer starts the Burp MCP via the `java -jar` proxy.
 
-### 提供的能力
+### Capabilities Provided
 
-- **抓包**: 查看 Proxy History 中的请求/响应
-- **重放**: 构造并发送自定义 HTTP 请求
-- **拦截**: 实时修改请求/响应
-- **扫描**: 调用 Burp Scanner（Pro 版）
-- **Intruder**: 参数化攻击
+-**Packet capture**: View the requests/responses in Proxy History
+-**Replay**: Construct and send a custom HTTP request
+-**Intercept**: Real-time modification of requests/responses
+-**Scan**: Invoke Burp Scanner (Pro edition)
+-**Intruder**: Parametric attack
 
-### 替代 Yakit 的对照
+### The Control Group Alternative to Yakit
 
-| 功能 | Yakit | Burp MCP |
+| Feature | Yakit | Burp MCP |
 |---|---|---|
-| MITM 抓包 | MITM 劫持 | Proxy History |
-| 请求重放 | Web Fuzzer | send_http1_request |
-| 流量分析 | 流量分析 | get_proxy_history |
-| 漏洞扫描 | 插件扫描 | Burp Scanner |
-| MCP 集成 | 未实现 (Issue #2703) | 官方支持 v1.3.0 |
+| MITM packet capture | MITM hijacking | Proxy History |
+| Request Replay | Web Fuzzer | send_http1_request |
+| Traffic Analysis | Traffic Analysis | get_proxy_history |
+| Vulnerability Scanning | Plugin Scanning | Burp Scanner |
+| MCP Integration | Not Implemented (Issue #2703) | Officially supported in v1.3.0 |
 
 ---
 
-## 3. ScanMalware MCP（远程托管，URL/域名威胁情报）
+## 3. ScanMalware MCP (Remote Hosted, URL/Domain Name Threat Intelligence)
 
-### 仓库
+###storehouse
 
-- MCP 服务端点: <https://mcp.scanmalware.com/mcp>
-- 开源实现: <https://github.com/scanmalware/mcp-server>（Apache-2.0）
-- API 文档: <https://scanmalware.com/api-docs>
+- MCP server endpoint: `mcp.scanmalware.com`
+- Open-source implementation: `github.com`
+- API Documentation: `scanmalware.com`
 
-### 前置条件
+###precondition
 
-无需安装、无需启动本地进程、无需 API Key。这是一个由第三方（Triop AB）托管的远程服务，
-VulnClaw 通过 streamable-http 直接连接。
+No installation required, no local processes need to be started, and no API key is needed. This is a remote service hosted by a third party (Triop AB).
+CyberClaw connects directly via streamable-http.
 
-> ⚠️ **隐私提示**：启用后，你查询的域名与 URL 会发送到 scanmalware.com。
-> 因此该服务在 `BUILTIN_MCP_SERVERS` 中默认 `enabled: false`，需要显式开启。
+> ⚠️**Privacy Notice**: Once enabled, the domain names and URLs you query will be sent to scanmalware.com.
+Therefore, this service is disabled by default in `BUILTIN_MCP_SERVERS` and must be explicitly enabled.
 
-### VulnClaw 配置
+### CyberClaw Configuration
 
-默认已内置，只需启用：
+It is pre-installed by default; simply enable it:
 
 ```bash
-vulnclaw config set mcp.servers.scanmalware.enabled true
+cyberclaw config set mcp.servers.scanmalware.enabled true
 ```
 
-或编辑 `~/.vulnclaw/config.yaml`：
+or edit `~/.cyberclaw/config.yaml`:
 
 ```yaml
 mcp:
@@ -207,78 +207,78 @@ mcp:
         url: https://mcp.scanmalware.com/mcp
 ```
 
-匿名调用限速为 600 次/分钟。如需更高配额，可在 `transport.env` 中加入 HTTP 头
-（streamable-http 下 `env` 即为请求头）。
+The rate limit for anonymous calls is 600 calls per minute. If you require a higher quota, you can add an HTTP header in `transport.env`.
+(In `streamable-http`, `env` refers to the request header).
 
-### 提供的能力（128 个工具）
+### Available capabilities (128 tools)
 
-- **扫描**: 提交 URL 在沙箱浏览器中渲染，获取结论、截图、网络请求
-- **威胁判定**: `security_verdict`（risk_level / confidence / risk_factors）、YARA 匹配、IDS 告警
-- **基础设施关联**: 域名 ↔ IP ↔ ASN、JARM、TLS/RDAP、证书透明度（CT）记录与相似域名
-- **指纹关联**: favicon mmh3、截图哈希、TLSH/ssdeep 模糊哈希、JavaScript 指纹
-- **内容检索**: OCR 文本、页面技术栈、剪贴板劫持（pastejacking）事件
-- **SMQL**: 120+ 过滤条件的扫描归档检索
+-**Scan**: The submitted URL is rendered in the sandbox browser to obtain the conclusion, screenshots, and network requests.
+-**Threat Assessment**: `security_verdict` (risk_level / confidence / risk_factors), YARA match, IDS alert
+-**Infrastructure Associations**: Domain names ↔ IP addresses ↔ ASN, JARM, TLS/RDAP, and Certificate Transparency (CT) records, as well as similar domain names
+-**Fingerprint correlation**: favicon mmh3, screenshot hash, TLSH/ssdeep fuzzy hashes, and JavaScript fingerprints
+-**Content Retrieval**: OCR text, page technology stack, and clipboard hijacking (pastejacking) events
+-**SMQL**: Scan-based archival retrieval with 120+ filtering conditions
 
-### 渗透测试场景
+### Penetration Testing Scenarios
 
-- 判断目标域名是否已被他人扫描过，以及历史结论
-- 通过 favicon / JARM / 截图哈希发现同一攻击者的其他基础设施
-- 用 CT 记录枚举子域名与相似的钓鱼域名
-- 在钓鱼研判中查看页面被渲染后的真实跳转链与 JS 行为
-
----
-
-## 快速验证
-
-### 验证 Chrome DevTools MCP
-
-```bash
-# 1. 启动 Chrome 调试模式
-# 2. 启动 VulnClaw
-vulnclaw chat
-
-# 3. 输入测试命令
-> 打开 http://example.com 并截图
-```
-
-### 验证 Burp MCP
-
-```bash
-# 1. 启动 Burp Suite 并启用 MCP 扩展
-# 2. 启动 VulnClaw
-vulnclaw chat
-
-# 3. 输入测试命令
-> 查看 Burp 抓包历史
-```
-
-### 验证 ScanMalware MCP
-
-```bash
-# 1. 启用（无需部署任何服务）
-vulnclaw config set mcp.servers.scanmalware.enabled true
-
-# 2. 启动 VulnClaw
-vulnclaw chat
-
-# 3. 输入测试命令
-> 查一下 example.com 在 ScanMalware 上的扫描结论
-```
+- Determine whether the target domain name has already been scanned by others and review the historical findings.
+- Discover other infrastructure belonging to the same attacker through favicon/JARM/screenshot hashes.
+- Use CT to record enumerated subdomains and similar phishing domains.
+- View the actual redirect chain and JS behavior after the page has been rendered during phishing analysis.
 
 ---
 
-## 故障排查
+## Quick Verification
 
-### Chrome DevTools 连不上
+### Verify the Chrome DevTools MCP
 
-1. 确认 Chrome 已启动远程调试：`curl http://127.0.0.1:9222/json`
-2. 确认 Node.js 已安装：`node --version`
-3. 尝试手动运行：`npx -y chrome-devtools-mcp@latest --browser-url=http://127.0.0.1:9222`
-4. 如需连接固定调试端口，确认 `config.yaml` 中包含 `--browser-url=http://127.0.0.1:9222`
+```bash
+# 1. Enable Chrome Developer Mode
+# 2. Launch CyberClaw
+cyberclaw chat
 
-### Burp MCP 连不上
+# 3. Enter the test command
+> Open http://example.com and take a screenshot.
+```
 
-1. 确认 Burp 中 MCP 标签页显示 "Enabled"
-2. 确认端口可达：`curl http://127.0.0.1:9876`
-3. 确认 Java 版本：`java --version`（需要 Java 11+）
-4. 检查 JAR 路径是否正确
+### Verify Burp MCP
+
+```bash
+# 1. Launch Burp Suite and enable the MCP extension.
+# 2. Launch CyberClaw
+cyberclaw chat
+
+# 3. Enter the test command
+> View the Burp packet capture history
+```
+
+### Verify ScanMalware MCP
+
+```bash
+# 1. Enable (no service deployment is required)
+cyberclaw config set mcp.servers.scanmalware.enabled true
+
+# 2. Launch CyberClaw
+cyberclaw chat
+
+# 3. Enter the test command
+> Check the scanning results for example.com on ScanMalware.
+```
+
+---
+
+##troubleshooting
+
+### Unable to connect to Chrome DevTools
+
+1. Confirm that Chrome has started remote debugging: `curl http://127.0.0.1:9222/json`
+2. Confirm that Node.js is installed: `node --version`
+3. Try running it manually: `npx -y chrome-devtools-mcp@latest --browser-url=http://127.0.0.1:9222`
+4. If it is necessary to connect to the fixed debugging port, ensure that `config.yaml` contains `--browser-url=http://127.0.0.1:9222`.
+
+### Unable to connect to Burp MCP
+
+1. Confirm that the MCP tab in Burp displays "Enabled".
+2. Confirm that the port is accessible: `curl http://127.0.0.1:9876`
+3. Confirm the Java version: `java --version` (Java 11+ is required).
+4. Verify that the JAR path is correct.

@@ -15,7 +15,7 @@ use crossterm::{
 #[cfg(unix)]
 use crossterm::event::{DisableBracketedPaste, EnableBracketedPaste};
 use ratatui::{backend::CrosstermBackend, layout::Rect, Terminal};
-use vulnclaw_tui::{events, ui, App, AppEvent};
+use cyberclaw_tui::{events, ui, App, AppEvent};
 
 fn main() -> io::Result<()> {
     install_panic_hook();
@@ -61,7 +61,7 @@ fn main() -> io::Result<()> {
 fn run(terminal: &mut Terminal<CrosstermBackend<std::io::Stdout>>) -> io::Result<()> {
     let (sender, receiver) = mpsc::channel::<AppEvent>();
     let mut app = App::new(sender);
-    app.load_layout(vulnclaw_tui::sessions::client_dir().join("layout.json"));
+    app.load_layout(cyberclaw_tui::sessions::client_dir().join("layout.json"));
     // Windows recreates the console buffer when the window toggles between
     // maximized/restored or enters/leaves fullscreen. During that moment a
     // size query, console write, or event read can fail exactly once; with a
@@ -102,7 +102,7 @@ fn run(terminal: &mut Terminal<CrosstermBackend<std::io::Stdout>>) -> io::Result
         // A panic inside one frame's draw (a rare layout geometry edge case
         // under resize) must not take the process down: skip the frame and
         // keep running. The alternate screen hides stderr, so the payload is
-        // persisted to %TEMP%\vulnclaw-tui-panic.log by the hook; the panic
+        // persisted to %TEMP%\cyberclaw-tui-panic.log by the hook; the panic
         // loop is bounded by the same consecutive-failure cap.
         let draw_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             // Map to () inside the closure: CompletedFrame borrows the
@@ -205,7 +205,7 @@ fn install_panic_hook() {
     }));
 }
 
-/// Append one line to %TEMP%\vulnclaw-tui-panic.log. Failure to write is
+/// Append one line to %TEMP%\cyberclaw-tui-panic.log. Failure to write is
 /// silently ignored: this runs on panic/exit paths where there is nothing
 /// left to report to.
 fn append_panic_log(message: &str) {
@@ -216,7 +216,7 @@ fn append_panic_log(message: &str) {
             .map(|d| d.as_secs())
             .unwrap_or(0),
     );
-    let path = std::env::temp_dir().join("vulnclaw-tui-panic.log");
+    let path = std::env::temp_dir().join("cyberclaw-tui-panic.log");
     let _ = std::fs::OpenOptions::new()
         .create(true)
         .append(true)

@@ -2,7 +2,7 @@ use std::sync::mpsc;
 
 use ratatui::{backend::TestBackend, Terminal};
 
-use vulnclaw_tui::{app::App, views::status::render};
+use cyberclaw_tui::{app::App, views::status::render};
 
 #[test]
 fn renders_authoritative_backend_and_scope_state() {

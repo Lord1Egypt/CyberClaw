@@ -15,9 +15,9 @@ from __future__ import annotations
 
 import pytest
 
-from vulnclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
-from vulnclaw.agent.core import AgentCore
-from vulnclaw.config.schema import VulnClawConfig
+from cyberclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
+from cyberclaw.agent.core import AgentCore
+from cyberclaw.config.schema import CyberClawConfig
 
 
 class TestAddFindingCheckpoint:
@@ -56,9 +56,9 @@ class TestAddFindingCheckpoint:
         # Semantically the same finding but with stronger evidence (verified) —
         # add_finding replaces the weaker one and must checkpoint the update.
         stronger = VulnerabilityFinding(
-            title="登录处 SQL 注入",
-            vuln_type="SQL注入",
-            description="https://t.com/api/login?u=2 注入",
+            title="SQL injection in the login page",
+            vuln_type="SQL injection",
+            description="https://t.com/api/login?u=2 Injection",
             verified=True,
         )
         assert state.add_finding(stronger) is False  # replaced, not appended
@@ -82,18 +82,18 @@ class TestAddFindingCheckpoint:
 
 class TestPersistentReconReset:
     def _agent(self) -> AgentCore:
-        return AgentCore(config=VulnClawConfig())
+        return AgentCore(config=CyberClawConfig())
 
     def test_persistent_cycle_preserves_recon_progress(self):
         agent = self._agent()
         agent._reset_runtime_state(
-            user_input="侦察 example.com 收集情报", detected_phase=PentestPhase.RECON
+            user_input="Reconnaissance of example.com to collect intelligence", detected_phase=PentestPhase.RECON
         )
         agent.context.state.recon_dimensions_completed["server"] = True
         agent.context.state.recon_dimension4_active = True
 
         agent._reset_runtime_state(
-            user_input="[Persistent Cycle 2] 继续对目标 example.com 进行渗透测试。",
+            user_input="[Persistent Cycle 2] Continue conducting penetration testing on the target example.com.",
             detected_phase=PentestPhase.RECON,
         )
 
@@ -103,7 +103,7 @@ class TestPersistentReconReset:
     def test_fresh_task_resets_recon_progress(self):
         agent = self._agent()
         agent._reset_runtime_state(
-            user_input="侦察 example.com 收集情报", detected_phase=PentestPhase.RECON
+            user_input="Reconnaissance of example.com to collect intelligence", detected_phase=PentestPhase.RECON
         )
         agent.context.state.recon_dimensions_completed["server"] = True
         agent.context.state.recon_dimension4_active = True
@@ -145,7 +145,7 @@ class TestBuiltinToolSchemaSet:
     }
 
     def test_append_builtin_tool_schemas_exposes_stable_set(self):
-        from vulnclaw.agent.tool_schemas import append_builtin_tool_schemas
+        from cyberclaw.agent.tool_schemas import append_builtin_tool_schemas
 
         collected: list[dict] = []
         append_builtin_tool_schemas(collected.append)
@@ -157,7 +157,7 @@ class TestBuiltinToolSchemaSet:
             assert isinstance(tool["function"].get("parameters"), dict)
 
     def test_build_openai_tools_includes_all_builtins(self):
-        from vulnclaw.agent.builtin_tools import build_openai_tools
+        from cyberclaw.agent.builtin_tools import build_openai_tools
 
         names = {tool["function"]["name"] for tool in build_openai_tools(None)}
         missing = self.EXPECTED - names
@@ -165,7 +165,7 @@ class TestBuiltinToolSchemaSet:
 
     def test_role_filter_can_drop_builtins(self):
         # The role gate still applies on top of the extracted schema list.
-        from vulnclaw.agent.builtin_tools import build_openai_tools
+        from cyberclaw.agent.builtin_tools import build_openai_tools
 
         recon_names = {t["function"]["name"] for t in build_openai_tools(None, active_role="recon")}
         full_names = {t["function"]["name"] for t in build_openai_tools(None)}

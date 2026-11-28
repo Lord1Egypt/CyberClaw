@@ -2,13 +2,13 @@
 
 import pytest
 
-from vulnclaw.cli.config_panel import ConfigPanelModel
-from vulnclaw.config.schema import VulnClawConfig
+from cyberclaw.cli.config_panel import ConfigPanelModel
+from cyberclaw.config.schema import CyberClawConfig
 
 
 @pytest.fixture
 def model():
-    return ConfigPanelModel(VulnClawConfig())
+    return ConfigPanelModel(CyberClawConfig())
 
 
 def test_starts_with_every_section_collapsed(model):
@@ -69,7 +69,7 @@ def test_focus_does_not_run_off_either_end(model):
 
 
 def test_draft_is_a_copy_of_the_supplied_config():
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     model = ConfigPanelModel(config)
 
     model.draft.llm.model = "changed"
@@ -347,9 +347,9 @@ def test_render_omits_dropdown_options_outside_the_window():
 
     from rich.console import Console
 
-    from vulnclaw.cli.config_panel_render import render_panel
+    from cyberclaw.cli.config_panel_render import render_panel
 
-    model = ConfigPanelModel(VulnClawConfig())
+    model = ConfigPanelModel(CyberClawConfig())
     model.models = [f"provider/model-{i:03d}" for i in range(50)]
     _focus(model, "llm.model")
     model.activate()
@@ -474,9 +474,9 @@ def test_mcp_section_lists_servers_as_collapsed_groups():
 
 
 def _with_server(name="demo", enabled=True):
-    from vulnclaw.config.schema import MCPServerConfig, MCPTransportConfig
+    from cyberclaw.config.schema import MCPServerConfig, MCPTransportConfig
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.mcp.servers[name] = MCPServerConfig(
         name=name,
         enabled=enabled,
@@ -536,7 +536,7 @@ def test_deleting_a_custom_server_removes_it():
 
 
 def test_builtin_servers_cannot_be_deleted():
-    from vulnclaw.config.schema import BUILTIN_MCP_SERVERS
+    from cyberclaw.config.schema import BUILTIN_MCP_SERVERS
 
     name = next(iter(BUILTIN_MCP_SERVERS))
     model = _with_server(name=name)
@@ -725,7 +725,7 @@ def test_every_panel_label_key_exists_in_both_catalogs():
     import json
     from pathlib import Path
 
-    from vulnclaw.cli import config_panel as panel
+    from cyberclaw.cli import config_panel as panel
 
     root = Path(panel.__file__).resolve().parents[1] / "i18n"
     catalogs = {

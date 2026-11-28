@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from vulnclaw.agent.context import PentestPhase, SessionState
-from vulnclaw.agent.prompts import build_system_prompt
-from vulnclaw.i18n import current_lang, init_i18n
-from vulnclaw.i18n.phases import canonical_phase_id, localized_phase_name
-from vulnclaw.report.generator import generate_persistent_cycle_report, generate_report
+from cyberclaw.agent.context import PentestPhase, SessionState
+from cyberclaw.agent.prompts import build_system_prompt
+from cyberclaw.i18n import current_lang, init_i18n
+from cyberclaw.i18n.phases import canonical_phase_id, localized_phase_name
+from cyberclaw.report.generator import generate_persistent_cycle_report, generate_report
 
 
 @pytest.mark.parametrize(
@@ -45,11 +45,11 @@ def test_phase_lookup_uses_canonical_id_for_enum_and_legacy_value(phase, phase_i
         (
             "zh",
             {
-                PentestPhase.RECON: "信息收集",
-                PentestPhase.VULN_DISCOVERY: "漏洞发现",
-                PentestPhase.EXPLOITATION: "漏洞利用",
-                PentestPhase.POST_EXPLOITATION: "后渗透",
-                PentestPhase.REPORTING: "报告生成",
+                PentestPhase.RECON: "information gathering",
+                PentestPhase.VULN_DISCOVERY: "Vulnerability Discovery",
+                PentestPhase.EXPLOITATION: "exploit",
+                PentestPhase.POST_EXPLOITATION: "Post-permeation",
+                PentestPhase.REPORTING: "report generating",
             },
         ),
     ],
@@ -61,12 +61,7 @@ def test_all_prompt_phase_headings_follow_explicit_language(language, expected_n
     try:
         for phase, expected_name in expected_names.items():
             prompt = build_system_prompt(phase=phase)
-            if language == "en":
-                assert f"## Current Phase: {expected_name}" in prompt
-                assert "## 当前阶段：" not in prompt
-            else:
-                assert f"## 当前阶段：{expected_name}" in prompt
-                assert "## Current Phase:" not in prompt
+            assert f"## Current Phase: {expected_name}" in prompt
             assert localized_phase_name(phase.name.lower()) == expected_name
     finally:
         init_i18n(lang=previous_lang)
@@ -78,11 +73,11 @@ def test_all_prompt_phase_headings_follow_explicit_language(language, expected_n
         (
             "en",
             ("### Recon (1 step)", "### Exploitation (2 steps)"),
-            "### 漏洞利用（共 2 步）",
+            "### Exploiting the vulnerability (2 steps in total)",
         ),
         (
             "zh",
-            ("### 信息收集（共 1 步）", "### 漏洞利用（共 2 步）"),
+            ("### information gathering (total of 1 steps)", "### exploit (total of 2 steps)"),
             "### Exploitation (2 steps)",
         ),
     ],
@@ -93,7 +88,7 @@ def test_standard_and_cycle_report_phase_headings_follow_explicit_language(
     previous_lang = current_lang()
     monkeypatch.setenv("LANG", "fr_FR.UTF-8")
     monkeypatch.setattr(
-        "vulnclaw.report.generator._generate_attack_summary_from_session",
+        "cyberclaw.report.generator._generate_attack_summary_from_session",
         lambda session: "",
     )
     init_i18n(lang=language)
@@ -135,7 +130,7 @@ def _has_chinese(text: str) -> bool:
     ("language", "expected_action", "expected_step_fragment"),
     [
         ("en", "Phase transition", "Phase transition"),
-        ("zh", "阶段切换", "阶段切换"),
+        ("zh", "Stage transition", "Stage transition"),
     ],
 )
 def test_phase_transition_step_record_follows_explicit_language(

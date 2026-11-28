@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from tests.agent.test_builtin_tools import DummyAgent
-from vulnclaw.agent.exec_gate import (  # noqa: E402
+from cyberclaw.agent.exec_gate import (  # noqa: E402
     get_execution_gate,
     reset_execution_gate,
 )
+from tests.agent.test_builtin_tools import DummyAgent
 
 
 class AutoApprove:
@@ -40,7 +40,7 @@ class TestShellCommandGateWiring:
     async def test_denied_shell_command_returns_refusal_and_never_spawns(
         self, fresh_gate, monkeypatch
     ):
-        import vulnclaw.agent.builtin_tools as bt
+        import cyberclaw.agent.builtin_tools as bt
 
         fresh_gate.install_channel(AlwaysDeny())
         spawned = False
@@ -57,7 +57,7 @@ class TestShellCommandGateWiring:
         assert spawned is False
 
     async def test_approved_shell_command_executes(self, fresh_gate):
-        from vulnclaw.agent.builtin_tools import execute_shell_command
+        from cyberclaw.agent.builtin_tools import execute_shell_command
 
         fresh_gate.install_channel(AutoApprove())
         agent = _agent()
@@ -68,20 +68,20 @@ class TestShellCommandGateWiring:
 
 class TestPythonExecuteGateWiring:
     async def test_python_without_channel_refused_before_spawn(self, fresh_gate):
-        import vulnclaw.agent.builtin_tools as bt
+        import cyberclaw.agent.builtin_tools as bt
 
         result = await bt.execute_python(_agent(), {"code": "print('x')"})
         assert "no trusted approval channel" in result
 
     async def test_python_approved_runs_code(self, fresh_gate):
-        from vulnclaw.agent.builtin_tools import execute_python
+        from cyberclaw.agent.builtin_tools import execute_python
 
         fresh_gate.install_channel(AutoApprove())
         result = await execute_python(_agent(), {"code": "print('gate-py-ok')"})
         assert "gate-py-ok" in result
 
     async def test_python_first_call_uses_complete_agent_config(self):
-        from vulnclaw.agent.builtin_tools import execute_python
+        from cyberclaw.agent.builtin_tools import execute_python
 
         reset_execution_gate()
         agent = _agent()
@@ -100,7 +100,7 @@ class TestPythonExecuteGateWiring:
 
 class TestVerifierBridge:
     def test_execute_poc_refuses_without_sync_hook(self, fresh_gate):
-        from vulnclaw.report.verifier import VerifierExecutor
+        from cyberclaw.report.verifier import VerifierExecutor
 
         rc, output = VerifierExecutor.execute_poc("print('poc')")
         assert rc == -4
@@ -111,7 +111,7 @@ class TestModelRiskWiring:
     """args.risk_self_assessment flows from tool call to gate decision."""
 
     async def test_flagged_ls_headless_refused(self, fresh_gate):
-        from vulnclaw.agent.builtin_tools import execute_shell_command
+        from cyberclaw.agent.builtin_tools import execute_shell_command
 
         result = await execute_shell_command(
             _agent(),
@@ -121,7 +121,7 @@ class TestModelRiskWiring:
         assert "refused" in result and "no trusted approval channel" in result
 
     async def test_unflagged_ls_headless_still_runs(self, fresh_gate):
-        from vulnclaw.agent.builtin_tools import execute_shell_command
+        from cyberclaw.agent.builtin_tools import execute_shell_command
 
         fresh_gate.mode = "auto_review"
 
@@ -129,7 +129,7 @@ class TestModelRiskWiring:
         assert "WIRE_OK" in result
 
     async def test_python_flagged_reason_reaches_view(self, fresh_gate):
-        from vulnclaw.agent.builtin_tools import execute_python
+        from cyberclaw.agent.builtin_tools import execute_python
 
         class Capture:
             def __init__(self):

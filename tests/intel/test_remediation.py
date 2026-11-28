@@ -1,6 +1,6 @@
 import pytest
 
-from vulnclaw.intel.remediation import (
+from cyberclaw.intel.remediation import (
     RemediationEngine,
     RemediationType,
     remediation_advice_tool,

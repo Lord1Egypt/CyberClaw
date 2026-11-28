@@ -36,7 +36,7 @@ class TestMechanicalBoundary:
         from scripts.verify_execution_boundary import ALLOWED_SPAWN_SITES, SpawnSite
 
         probe = SpawnSite(
-            file="vulnclaw/agent/builtin_tools.py",
+            file="cyberclaw/agent/builtin_tools.py",
             line=999999,
             call="subprocess.run",
         )
@@ -53,7 +53,7 @@ class TestMechanicalBoundary:
         report = __import__("json").loads(result.stdout)
         assert report["ok"] is True
         reviewed = {(s["file"], s["line"], s["call"]) for s in report["reviewed_sites"]}
-        assert ("vulnclaw/agent/builtin_tools.py", 437, "subprocess.Popen") in reviewed
+        assert ("cyberclaw/agent/builtin_tools.py", 434, "subprocess.Popen") in reviewed
 
 
 class TestSubagentDangerousToolRefusal:
@@ -62,7 +62,7 @@ class TestSubagentDangerousToolRefusal:
     def _make_agent(self, depth: int = 0):
         import sys
 
-        from vulnclaw.agent.subagent.models import SubagentContext
+        from cyberclaw.agent.subagent.models import SubagentContext
 
         sys.path.insert(0, str(REPO_ROOT / "tests" / "agent"))
         try:
@@ -75,7 +75,7 @@ class TestSubagentDangerousToolRefusal:
         return agent
 
     async def test_main_agent_passes_guard_into_execution_path(self, monkeypatch):
-        from vulnclaw.agent import builtin_tools
+        from cyberclaw.agent import builtin_tools
 
         agent = self._make_agent(depth=0)
         seen = {}
@@ -92,7 +92,7 @@ class TestSubagentDangerousToolRefusal:
         assert "[!]" in result  # reached execution and failed on the stub
 
     async def test_subagent_shell_command_refused(self):
-        from vulnclaw.agent.builtin_tools import execute_mcp_tool, execute_shell_command
+        from cyberclaw.agent.builtin_tools import execute_mcp_tool, execute_shell_command
 
         agent = self._make_agent(depth=1)
         expected = "not available to subagents"
@@ -100,7 +100,7 @@ class TestSubagentDangerousToolRefusal:
         assert expected in await execute_mcp_tool(agent, "shell_command", {"command": "id"})
 
     async def test_subagent_python_execute_refused_even_with_valid_code(self):
-        from vulnclaw.agent.builtin_tools import execute_mcp_tool, execute_python
+        from cyberclaw.agent.builtin_tools import execute_mcp_tool, execute_python
 
         agent = self._make_agent(depth=1)
         expected = "not available to subagents"
@@ -110,20 +110,20 @@ class TestSubagentDangerousToolRefusal:
 
     async def test_refusal_precedes_all_other_validation(self):
         """A leaf agent gets the refusal even for input that would fail earlier checks."""
-        from vulnclaw.agent.builtin_tools import execute_python
+        from cyberclaw.agent.builtin_tools import execute_python
 
         agent = self._make_agent(depth=1)
         result = await execute_python(agent, {"code": ""})  # empty code fails first otherwise
         assert "not available to subagents" in result
 
     async def test_non_dangerous_tools_unaffected_by_guard(self):
-        from vulnclaw.agent.builtin_tools import dangerous_tool_refusal
+        from cyberclaw.agent.builtin_tools import dangerous_tool_refusal
 
         assert dangerous_tool_refusal("memory_search") is None
         assert dangerous_tool_refusal("http_probe_batch") is None
 
     def test_depth_zero_is_main_agent(self):
-        from vulnclaw.agent.builtin_tools import is_subagent
+        from cyberclaw.agent.builtin_tools import is_subagent
 
         assert is_subagent(self._make_agent(depth=0)) is False
         assert is_subagent(self._make_agent(depth=2)) is True

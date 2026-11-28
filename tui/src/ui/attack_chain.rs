@@ -27,7 +27,7 @@ pub fn render(frame: &mut Frame, app: &App) {
         .split(frame.area());
     frame.render_widget(
         Paragraph::new(Span::styled(
-            " VulnClaw Attack Chain",
+            " CyberClaw Attack Chain",
             ratatui::style::Style::default()
                 .fg(theme::ACTION)
                 .add_modifier(ratatui::style::Modifier::BOLD),

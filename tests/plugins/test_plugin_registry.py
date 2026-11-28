@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from vulnclaw.plugins import (
+from cyberclaw.plugins import (
     PluginContext,
     PluginFinding,
     PluginRegistry,

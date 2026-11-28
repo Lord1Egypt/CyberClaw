@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import httpx
 
-from vulnclaw.agent.context import TaskConstraints
-from vulnclaw.traffic import (
+from cyberclaw.agent.context import TaskConstraints
+from cyberclaw.traffic import (
     CapturedExchange,
     CapturedRequest,
     CapturedResponse,
@@ -15,7 +15,7 @@ from vulnclaw.traffic import (
     TrafficCapture,
     TrafficStore,
 )
-from vulnclaw.traffic.tools import (
+from cyberclaw.traffic.tools import (
     TRAFFIC_TOOL_NAMES,
     dispatch_traffic_tool,
     traffic_repeat,
@@ -48,7 +48,7 @@ def _store_with_two(tmp_path) -> TrafficStore:
 def test_traffic_list_enumerates_and_filters(tmp_path):
     store = _store_with_two(tmp_path)
     out = dispatch_traffic_tool(store, "traffic_list", {})
-    assert "共 2 条" in out
+    assert "A total of 2 packet capture records" in out
     assert "GET http://app.test/login" in out
 
     filtered = dispatch_traffic_tool(store, "traffic_list", {"source": "browser"})
@@ -67,7 +67,7 @@ def test_traffic_view_returns_stored_pair(tmp_path):
 
 def test_traffic_view_missing_id(tmp_path):
     store = _store_with_two(tmp_path)
-    assert "未找到" in dispatch_traffic_tool(store, "traffic_view", {"request_id": "nope"})
+    assert "not found" in dispatch_traffic_tool(store, "traffic_view", {"request_id": "nope"})
 
 
 def test_traffic_repeat_records_manual_replay(tmp_path):
@@ -115,17 +115,17 @@ class _DummyAgent:
 
 
 async def test_execute_mcp_tool_routes_traffic(tmp_path):
-    import vulnclaw.agent.builtin_tools as builtin_tools
+    import cyberclaw.agent.builtin_tools as builtin_tools
 
     _store_with_two(tmp_path)  # writes captures under tmp_path/evidence/traffic
     # evidence_dir points at the evidence root; resolver appends /traffic.
     agent = _DummyAgent(str(tmp_path / "evidence"))
     out = await builtin_tools.execute_mcp_tool(agent, "traffic_list", {})
-    assert "共 2 条" in out
+    assert "A total of 2 packet capture records" in out
 
 
 def test_build_openai_tools_includes_traffic():
-    from vulnclaw.agent.builtin_tools import build_openai_tools
+    from cyberclaw.agent.builtin_tools import build_openai_tools
 
     tools = build_openai_tools(None)
     names = {t["function"]["name"] for t in tools}
@@ -134,7 +134,7 @@ def test_build_openai_tools_includes_traffic():
 
 async def test_traffic_repeat_blocked_by_host_constraint(tmp_path):
     """A url override to a blocked host is refused before any network call."""
-    import vulnclaw.agent.builtin_tools as builtin_tools
+    import cyberclaw.agent.builtin_tools as builtin_tools
 
     store = _store_with_two(tmp_path)
     rid = store.entries()[0]["request_id"]
@@ -152,7 +152,7 @@ async def test_traffic_repeat_blocked_by_host_constraint(tmp_path):
 
 def test_traffic_repeat_guard_allows_in_scope_and_uses_stored_url(tmp_path):
     """The guard permits an in-scope target and derives it from the stored url."""
-    from vulnclaw.agent.builtin_tools import enforce_traffic_repeat_constraints
+    from cyberclaw.agent.builtin_tools import enforce_traffic_repeat_constraints
 
     store = _store_with_two(tmp_path)
     rid = store.entries()[0]["request_id"]  # http://app.test/login

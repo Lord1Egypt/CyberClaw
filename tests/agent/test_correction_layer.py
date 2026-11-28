@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
-from vulnclaw.agent.context import ContextManager
-from vulnclaw.agent.correction_layer import after_tool_call
+from cyberclaw.agent.context import ContextManager
+from cyberclaw.agent.correction_layer import after_tool_call
 
 
 def _agent():

@@ -1,18 +1,18 @@
 services:
-  vulnclaw:
+  cyberclaw:
     build:
       context: .
       dockerfile: Dockerfile
-    image: vulnclaw:latest
+    image: cyberclaw:latest
     env_file:
       - path: .env
         required: false
     environment:
       # Caddy terminates TLS. The app still requires its token on every API call.
-      VULNCLAW_WEB_COOKIE_SECURE: "true"
-      VULNCLAW_WEB_PUBLIC_URL: https://${VULNCLAW_DOMAIN:?Set VULNCLAW_DOMAIN in .env}
+      CYBERCLAW_WEB_COOKIE_SECURE: "true"
+      CYBERCLAW_WEB_PUBLIC_URL: https://${CYBERCLAW_DOMAIN:?Set CYBERCLAW_DOMAIN in .env}
     volumes:
-      - vulnclaw-data:/data
+      - cyberclaw-data:/data
     restart: unless-stopped
     init: true
     security_opt:
@@ -23,7 +23,7 @@ services:
   caddy:
     image: caddy:2.8.4-alpine
     environment:
-      VULNCLAW_DOMAIN: ${VULNCLAW_DOMAIN:?Set VULNCLAW_DOMAIN in .env}
+      CYBERCLAW_DOMAIN: ${CYBERCLAW_DOMAIN:?Set CYBERCLAW_DOMAIN in .env}
     ports:
       - "80:80"
       - "443:443"
@@ -44,6 +44,6 @@ networks:
     internal: true
 
 volumes:
-  vulnclaw-data:
+  cyberclaw-data:
   caddy-data:
   caddy-config:

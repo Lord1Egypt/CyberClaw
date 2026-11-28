@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from vulnclaw.config.llm_probe import _classify_status_error, probe_llm_endpoint
+from cyberclaw.config.llm_probe import _classify_status_error, probe_llm_endpoint
 
 
 class _Err(Exception):
@@ -50,11 +50,11 @@ class _ProbeMonkey:
     def __init__(self, monkeypatch, *, response=None, error=None, token_error=None):
         self.calls = {}
         monkeypatch.setattr(
-            "vulnclaw.config.llm_probe.resolve_llm_token",
+            "cyberclaw.config.llm_probe.resolve_llm_token",
             self._resolve_token(token_error),
         )
         monkeypatch.setattr(
-            "vulnclaw.config.llm_probe.make_openai_client",
+            "cyberclaw.config.llm_probe.make_openai_client",
             self._make_client(response, error),
         )
 

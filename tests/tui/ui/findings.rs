@@ -2,7 +2,7 @@ use std::sync::mpsc;
 
 use ratatui::{backend::TestBackend, Terminal};
 
-use vulnclaw_tui::{
+use cyberclaw_tui::{
     app::App,
     protocol::{EvidenceRef, Finding},
     theme,

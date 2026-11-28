@@ -1,6 +1,6 @@
-"""Tests for vulnclaw.agent.token_counter — estimation + sliding-window truncation."""
+"""Tests for cyberclaw.agent.token_counter — estimation + sliding-window truncation."""
 
-from vulnclaw.agent.token_counter import (
+from cyberclaw.agent.token_counter import (
     estimate_message_tokens,
     estimate_tokens,
     truncate_messages,
@@ -100,14 +100,14 @@ class TestTruncateMessages:
         assert result[-4:] == msgs[-4:]
 
     def test_inserts_truncation_notice(self):
-        from vulnclaw.i18n import current_lang, init_i18n
+        from cyberclaw.i18n import current_lang, init_i18n
 
         previous_lang = current_lang()
         init_i18n(lang="zh")  # notice text is localized; pin Chinese for the assertion
         try:
             msgs = self._msgs(20)
             result = truncate_messages(msgs, max_tokens=600)
-            notices = [m for m in result if "上下文截断" in str(m.get("content", ""))]
+            notices = [m for m in result if "Context truncation" in str(m.get("content", ""))]
             assert len(notices) == 1
             # Notice sits right after the system prompt
             assert result[1] is notices[0]

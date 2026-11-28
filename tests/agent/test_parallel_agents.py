@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from vulnclaw.agent.agent_graph import AgentGraph, AgentOutcome, AgentStatus, FanOutCaps
-from vulnclaw.agent.context import SessionState, VulnerabilityFinding
-from vulnclaw.agent.parallel_agents import extract_attack_surfaces, run_parallel_pentest
+from cyberclaw.agent.agent_graph import AgentGraph, AgentOutcome, AgentStatus, FanOutCaps
+from cyberclaw.agent.context import SessionState, VulnerabilityFinding
+from cyberclaw.agent.parallel_agents import extract_attack_surfaces, run_parallel_pentest
 
 
 class FakeAgent:

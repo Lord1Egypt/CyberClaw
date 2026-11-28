@@ -12,11 +12,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vulnclaw.agent.context_budget import (
+from cyberclaw.agent.context_budget import (
     _is_vault_pointer,
     prepare_context,
 )
-from vulnclaw.agent.context_vault import (
+from cyberclaw.agent.context_vault import (
     _REF_RE,
     _REF_TEMPLATE,
     VaultManager,
@@ -41,7 +41,7 @@ def _history(size: int = 40, *, tool_every: int = 5) -> list[dict]:
     archivable body for vault tests. Tool outputs are weighted like real
     scan results so token estimates stay realistic.
     """
-    messages: list[dict] = [_message("system", "You are VulnClaw.")]
+    messages: list[dict] = [_message("system", "You are CyberClaw.")]
     for index in range(1, size):
         if index % tool_every == 0:
             messages.append(
@@ -95,7 +95,7 @@ def _long_message(role: str, content: str | None = None) -> dict:
 
 def _history_long(size: int = 60) -> list[dict]:
     """Heavy messages that push token counts high enough to trigger compaction."""
-    messages: list[dict] = [_message("system", "You are VulnClaw.")]
+    messages: list[dict] = [_message("system", "You are CyberClaw.")]
     for index in range(1, size):
         role = "user" if index % 3 == 0 else "assistant"
         messages.append(_long_message(role, f"Turn {index}: detailed content block {index}. " + "x" * 400))
@@ -106,7 +106,7 @@ def _agent_with_vault(tmp_path: Path) -> object:
     """Minimal agent double exposing the ContextManager surface the vault needs."""
     from types import SimpleNamespace
 
-    from vulnclaw.agent.context import ContextManager
+    from cyberclaw.agent.context import ContextManager
 
     context = ContextManager(max_history=500)
     vault = VaultManager(output_dir=tmp_path)

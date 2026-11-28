@@ -6,25 +6,25 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.builtin_tools import build_openai_tools
-from vulnclaw.agent.context import ContextManager
-from vulnclaw.agent.roles import roles_for_task_kind, tool_allowed_for_role
-from vulnclaw.agent.subagent.budget import BudgetExceeded, UsageBudget
-from vulnclaw.agent.subagent.integration import sanitize_checkpoint
-from vulnclaw.agent.subagent.merge import EvidenceCommitter, merge_agent_state
-from vulnclaw.agent.subagent.models import (
+from cyberclaw.agent.builtin_tools import build_openai_tools
+from cyberclaw.agent.context import ContextManager
+from cyberclaw.agent.roles import roles_for_task_kind, tool_allowed_for_role
+from cyberclaw.agent.subagent.budget import BudgetExceeded, UsageBudget
+from cyberclaw.agent.subagent.integration import sanitize_checkpoint
+from cyberclaw.agent.subagent.merge import EvidenceCommitter, merge_agent_state
+from cyberclaw.agent.subagent.models import (
     AgentResult,
     AgentSpec,
     SubagentContext,
     TaskStatus,
 )
-from vulnclaw.agent.subagent.service import (
+from cyberclaw.agent.subagent.service import (
     AgentRunner,
     DelegationDenied,
     TaskService,
 )
-from vulnclaw.agent.subagent.solve import inject_messages, owner_ids
-from vulnclaw.config.schema import VulnClawConfig
+from cyberclaw.agent.subagent.solve import inject_messages, owner_ids
+from cyberclaw.config.schema import CyberClawConfig
 
 
 async def _wait_for_background(service: TaskService, task_id: str) -> None:
@@ -231,7 +231,7 @@ async def test_leaf_stays_pending_until_concurrency_slot_is_acquired() -> None:
 
 @pytest.mark.asyncio
 async def test_task_kind_is_checked_against_hard_coded_role_registry() -> None:
-    from vulnclaw.agent.subagent.integration import group_leader_prompt
+    from cyberclaw.agent.subagent.integration import group_leader_prompt
 
     service = TaskService(
         runner=AgentRunner(
@@ -350,7 +350,7 @@ async def test_named_leader_receives_pending_message() -> None:
 
 
 def test_pending_leader_message_is_injected_at_turn_boundary() -> None:
-    from vulnclaw.agent.subagent.models import AgentSession
+    from cyberclaw.agent.subagent.models import AgentSession
 
     session = AgentSession(prompt="coordinate")
     session.queue_message("scope premise changed")
@@ -368,7 +368,7 @@ def test_pending_leader_message_is_injected_at_turn_boundary() -> None:
 
 
 def test_leader_session_compacts_at_turn_boundary_and_preserves_goal() -> None:
-    from vulnclaw.agent.subagent.models import AgentSession
+    from cyberclaw.agent.subagent.models import AgentSession
 
     session = AgentSession(prompt="coordinate auth verification")
     session.messages.extend(
@@ -522,13 +522,13 @@ async def test_group_cancel_cascades_to_running_leaf() -> None:
 
 @pytest.mark.asyncio
 async def test_agent_job_never_exposes_uncommitted_leaf_evidence_ids() -> None:
-    from vulnclaw.agent.subagent.integration import (
+    from cyberclaw.agent.subagent.integration import (
         execute_agent_job,
         get_task_runtime,
     )
 
     root = SimpleNamespace(
-        config=VulnClawConfig(),
+        config=CyberClawConfig(),
         context=ContextManager(),
         _subagent_ctx=SubagentContext(),
     )
@@ -575,7 +575,7 @@ async def test_agent_job_never_exposes_uncommitted_leaf_evidence_ids() -> None:
 
 
 def test_child_state_seed_copies_knowledge_without_execution_history() -> None:
-    from vulnclaw.agent.subagent.integration import _seed_child_agent_state
+    from cyberclaw.agent.subagent.integration import _seed_child_agent_state
 
     parent = ContextManager().state.agent_state
     evidence = parent.remember_tool_result(
@@ -894,8 +894,8 @@ def test_terminal_commit_uses_latest_parent_state_and_keeps_provenance() -> None
 
 @pytest.mark.asyncio
 async def test_real_agent_adapter_runs_leader_with_parallel_leaf_wave(monkeypatch) -> None:
-    from vulnclaw.agent.solver import SolveResult
-    from vulnclaw.agent.subagent.integration import (
+    from cyberclaw.agent.solver import SolveResult
+    from cyberclaw.agent.subagent.integration import (
         execute_agent_job,
         execute_agent_run,
         get_task_runtime,
@@ -903,7 +903,7 @@ async def test_real_agent_adapter_runs_leader_with_parallel_leaf_wave(monkeypatc
 
     class FakeAgent:
         def __init__(self, config=None, mcp_manager=None):
-            self.config = config or VulnClawConfig()
+            self.config = config or CyberClawConfig()
             self.mcp_manager = mcp_manager
             self.context = ContextManager()
             self.context.state.target = "http://target.local"
@@ -986,7 +986,7 @@ async def test_real_agent_adapter_runs_leader_with_parallel_leaf_wave(monkeypatc
             agent_state=child.context.state.agent_state,
         )
 
-    monkeypatch.setattr("vulnclaw.agent.solver.solve", fake_solve)
+    monkeypatch.setattr("cyberclaw.agent.solver.solve", fake_solve)
     root = FakeAgent()
     live_events = []
     root._subagent_ctx.event_sink = lambda kind, payload: live_events.append((kind, payload))
@@ -1082,16 +1082,16 @@ async def test_real_agent_adapter_runs_leader_with_parallel_leaf_wave(monkeypatc
 async def test_cancelled_group_commits_leaf_before_terminal_notification(
     monkeypatch,
 ) -> None:
-    from vulnclaw.agent.solver import SolveResult
-    from vulnclaw.agent.subagent.integration import (
+    from cyberclaw.agent.solver import SolveResult
+    from cyberclaw.agent.subagent.integration import (
         execute_agent_run,
         get_task_runtime,
     )
-    from vulnclaw.agent.subagent.models import get_subagent_context
+    from cyberclaw.agent.subagent.models import get_subagent_context
 
     class FakeAgent:
         def __init__(self, config=None):
-            self.config = config or VulnClawConfig()
+            self.config = config or CyberClawConfig()
             self.context = ContextManager()
             self.context.state.target = "http://target.local"
             self.active_role = None
@@ -1143,7 +1143,7 @@ async def test_cancelled_group_commits_leaf_before_terminal_notification(
             agent_state=child.context.state.agent_state,
         )
 
-    monkeypatch.setattr("vulnclaw.agent.solver.solve", fake_solve)
+    monkeypatch.setattr("cyberclaw.agent.solver.solve", fake_solve)
     root = FakeAgent()
     handle = json.loads(
         await execute_agent_run(
@@ -1201,15 +1201,15 @@ async def test_runtime_writes_one_checkpoint_per_group_member(
     monkeypatch,
     tmp_path,
 ) -> None:
-    from vulnclaw.agent.solver import SolveResult
-    from vulnclaw.agent.subagent.integration import (
+    from cyberclaw.agent.solver import SolveResult
+    from cyberclaw.agent.subagent.integration import (
         execute_agent_run,
         get_task_runtime,
     )
 
     class FakeAgent:
         def __init__(self, config=None, mcp_manager=None):
-            self.config = config or VulnClawConfig()
+            self.config = config or CyberClawConfig()
             self.mcp_manager = mcp_manager
             self.context = ContextManager()
             self.context.state.target = "http://target.local"
@@ -1274,8 +1274,8 @@ async def test_runtime_writes_one_checkpoint_per_group_member(
             agent_state=child.context.state.agent_state,
         )
 
-    monkeypatch.setattr("vulnclaw.config.settings.SESSIONS_DIR", tmp_path)
-    monkeypatch.setattr("vulnclaw.agent.solver.solve", fake_solve)
+    monkeypatch.setattr("cyberclaw.config.settings.SESSIONS_DIR", tmp_path)
+    monkeypatch.setattr("cyberclaw.agent.solver.solve", fake_solve)
     root = FakeAgent()
     handle = json.loads(
         await execute_agent_run(

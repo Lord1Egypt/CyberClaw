@@ -10,7 +10,7 @@ class DummyRuntime:
 class DummySession:
     def __init__(self, target="https://example.com"):
         self.target = target
-        from vulnclaw.agent.context import TaskConstraints
+        from cyberclaw.agent.context import TaskConstraints
 
         self.task_constraints = TaskConstraints()
 
@@ -33,7 +33,7 @@ class DummyConfig:
 
 class DummyAgent:
     def __init__(self):
-        from vulnclaw.agent.context import ContextManager
+        from cyberclaw.agent.context import ContextManager
 
         self.config = DummyConfig()
         self.context = ContextManager()
@@ -56,7 +56,7 @@ class AutoApproveChannel:
 
 def _install_auto_approve():
     """Install a fresh auto-approving channel on the process gate."""
-    from vulnclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
+    from cyberclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
 
     reset_execution_gate()
     gate = get_execution_gate()
@@ -67,8 +67,8 @@ def _install_auto_approve():
 
 class TestExecutionDiagnostics:
     async def test_shell_wall_time_excludes_approval_wait(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
-        from vulnclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
+        import cyberclaw.agent.builtin_tools as builtin_tools
+        from cyberclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
 
         clock = {"now": 0.0}
 
@@ -92,7 +92,7 @@ class TestExecutionDiagnostics:
         assert "Wall time: 5ms" in result
 
     async def test_timeout_messages_discard_partial_output(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         _install_auto_approve()
         monkeypatch.setattr(
@@ -127,9 +127,9 @@ class TestExecutionDiagnostics:
 
 class TestColdMemoryTool:
     async def test_memory_search_retrieves_archived_turn_on_demand(self, tmp_path):
-        from vulnclaw.agent.builtin_tools import execute_mcp_tool
-        from vulnclaw.agent.context import ContextManager
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.builtin_tools import execute_mcp_tool
+        from cyberclaw.agent.context import ContextManager
+        from cyberclaw.agent.memory import MemoryStore
 
         agent = DummyAgent()
         store = MemoryStore(store_dir=tmp_path)
@@ -143,15 +143,15 @@ class TestColdMemoryTool:
         assert "legacy-marker" in result
 
     def test_memory_search_is_exposed_to_the_model(self):
-        from vulnclaw.agent.builtin_tools import build_openai_tools
+        from cyberclaw.agent.builtin_tools import build_openai_tools
 
         names = {tool["function"]["name"] for tool in build_openai_tools(None)}
         assert "memory_search" in names
 
     async def test_memory_search_final_output_is_bounded(self, tmp_path):
-        from vulnclaw.agent.builtin_tools import execute_mcp_tool
-        from vulnclaw.agent.context import ContextManager
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.builtin_tools import execute_mcp_tool
+        from cyberclaw.agent.context import ContextManager
+        from cyberclaw.agent.memory import MemoryStore
 
         agent = DummyAgent()
         store = MemoryStore(store_dir=tmp_path)
@@ -171,7 +171,7 @@ class TestColdMemoryTool:
 
 class TestBuiltinPythonExecute:
     async def test_safe_mode_blocks_network_access(self, monkeypatch, tmp_path):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.config.safety.python_execute_mode = "safe"
@@ -187,7 +187,7 @@ class TestBuiltinPythonExecute:
         assert "safe mode blocked operation" in result
 
     async def test_lab_mode_blocks_subprocess(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.config.safety.python_execute_mode = "lab"
@@ -201,7 +201,7 @@ class TestBuiltinPythonExecute:
 
     async def test_trusted_local_allows_basic_code(self, monkeypatch):
         _install_auto_approve()
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.config.safety.python_execute_mode = "trusted-local"
@@ -215,8 +215,8 @@ class TestBuiltinPythonExecute:
 
     async def test_python_execute_keeps_raw_and_returns_small_output_to_model(self, monkeypatch):
         _install_auto_approve()
-        import vulnclaw.agent.builtin_tools as builtin_tools
-        from vulnclaw.agent.tool_call_manager import handle_tool_calls_with_results
+        import cyberclaw.agent.builtin_tools as builtin_tools
+        from cyberclaw.agent.tool_call_manager import handle_tool_calls_with_results
 
         class ToolAgent(DummyAgent):
             async def _execute_mcp_tool(self, func_name, func_args):
@@ -249,15 +249,15 @@ class TestBuiltinPythonExecute:
         assert "...[truncated]..." not in raw
 
     async def test_audit_writer_emits_jsonl(self, monkeypatch, tmp_path):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
 
         monkeypatch.setattr(
-            "vulnclaw.config.settings.PYTHON_EXECUTE_AUDIT_FILE",
+            "cyberclaw.config.settings.PYTHON_EXECUTE_AUDIT_FILE",
             tmp_path / "python_execute_audit.jsonl",
         )
-        monkeypatch.setattr("vulnclaw.config.settings.ensure_dirs", lambda: None)
+        monkeypatch.setattr("cyberclaw.config.settings.ensure_dirs", lambda: None)
 
         builtin_tools._write_python_audit(
             agent,
@@ -275,7 +275,7 @@ class TestBuiltinPythonExecute:
         assert record["blocked_reason"] == "requests"
 
     async def test_http_probe_batch_compares_variants_without_network(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyResponse:
             def __init__(self, url, text):
@@ -326,7 +326,7 @@ class TestBuiltinPythonExecute:
     async def test_http_probe_batch_exposes_response_headers_and_defaults_tls_off(
         self, monkeypatch
     ):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         seen_client_kwargs = []
 
@@ -367,7 +367,7 @@ class TestBuiltinPythonExecute:
         assert "PHP/5.6.40" in result
 
     async def test_http_probe_batch_returns_full_body_by_default(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyResponse:
             def __init__(self, url, text):
@@ -403,7 +403,7 @@ class TestBuiltinPythonExecute:
         assert "truncated_to=" not in result
 
     async def test_http_probe_batch_auto_renders_highlighted_source(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         highlighted = (
             '<code><span style="color:#0000BB">&lt;?php<br /></span>'
@@ -451,7 +451,7 @@ class TestBuiltinPythonExecute:
         assert result.index("# Decoded highlighted source (auto)") < result.index("signals=")
 
     async def test_http_probe_batch_prints_audited_request_surface(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyResponse:
             def __init__(self, url, text):
@@ -508,7 +508,7 @@ class TestBuiltinPythonExecute:
         assert 'body={"id":"1"}' in result
 
     async def test_source_extract_normalizes_highlighted_php_evidence(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         raw = """
@@ -551,7 +551,7 @@ class TestBuiltinPythonExecute:
         _install_auto_approve()
         import sys
 
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         # Use the running interpreter instead of a bare ``python``, which is not
@@ -572,7 +572,7 @@ class TestBuiltinPythonExecute:
         assert "SHELL_OK" in result
 
     async def test_runtime_diff_probe_generates_signed_length_regex_bypass_candidate(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         payload = (
@@ -601,7 +601,7 @@ class TestBuiltinPythonExecute:
 
     async def test_runtime_diff_probe_warns_on_target_php_version_mismatch(self, monkeypatch):
         _install_auto_approve()
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.context.state.agent_state.remember_tool_result(
@@ -649,7 +649,7 @@ class TestBuiltinPythonExecute:
         self, monkeypatch
     ):
         _install_auto_approve()
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.context.state.agent_state.remember_tool_result(
@@ -701,7 +701,7 @@ class TestBuiltinPythonExecute:
 
 class TestBuiltinMcpExecution:
     def test_build_openai_tools_filters_schema_by_active_role(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyMcpManager:
             def get_tool_schemas(self):
@@ -729,7 +729,7 @@ class TestBuiltinMcpExecution:
         assert "nmap_scan" not in tool_names
 
     async def test_execute_mcp_tool_rejects_out_of_role_tool(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyMcpManager:
             async def call_tool(self, tool_name, args):
@@ -748,7 +748,7 @@ class TestBuiltinMcpExecution:
         assert "python_execute" in result
 
     async def test_execute_loads_secknowledge_reference(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         result = await builtin_tools.execute_mcp_tool(
@@ -761,10 +761,10 @@ class TestBuiltinMcpExecution:
         )
 
         assert "SQL" in result or "sql" in result
-        assert "注入" in result or "injection" in result.lower()
+        assert "injection" in result or "injection" in result.lower()
 
     async def test_execute_mcp_tool_includes_structured_content_summary(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyMcpManager:
             async def call_tool(self, tool_name, args):
@@ -785,7 +785,7 @@ class TestBuiltinMcpExecution:
         assert '"status": "ok"' in result
 
     async def test_execute_fetch_blocks_tool_level_exploit_when_only_recon_allowed(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         class DummyMcpManager:
             async def call_tool(self, tool_name, args):
@@ -805,7 +805,7 @@ class TestBuiltinMcpExecution:
         assert "tool 'fetch'" in result
 
     async def test_execute_python_blocks_tool_level_exploit_when_only_recon_allowed(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.session_state.task_constraints.allowed_actions = ["recon"]
@@ -820,7 +820,7 @@ class TestBuiltinMcpExecution:
         assert "tool 'python_execute'" in result
 
     async def test_execute_python_blocks_blocked_host(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.session_state.task_constraints.blocked_hosts = ["example.com"]
@@ -834,7 +834,7 @@ class TestBuiltinMcpExecution:
         assert "Host example.com" in result
 
     async def test_execute_python_allows_in_scope_host_with_port(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.session_state.task_constraints.allowed_hosts = ["localhost"]
@@ -847,7 +847,7 @@ class TestBuiltinMcpExecution:
         assert "constraint_violation" not in result
 
     async def test_execute_python_blocks_out_of_scope_host_with_port(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.session_state.task_constraints.allowed_hosts = ["localhost"]
@@ -861,7 +861,7 @@ class TestBuiltinMcpExecution:
         assert "Host evil.example" in result
 
     async def test_execute_nmap_blocks_out_of_scope_port(self):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         agent = DummyAgent()
         agent.session_state.task_constraints.allowed_ports = [443]

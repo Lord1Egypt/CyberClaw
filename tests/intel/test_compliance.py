@@ -1,6 +1,6 @@
 import pytest
 
-from vulnclaw.intel.compliance import (
+from cyberclaw.intel.compliance import (
     compliance_map_tool,
     format_report,
     list_frameworks,

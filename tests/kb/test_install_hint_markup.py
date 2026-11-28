@@ -1,17 +1,17 @@
 """Rich markup must not swallow the extras bracket in install hints.
 
-``console.print("pip install vulnclaw[kb]")`` renders as
-``pip install vulnclaw`` — Rich parses ``[kb]`` as a style tag and drops it,
+``console.print("pip install cyberclaw[kb]")`` renders as
+``pip install cyberclaw`` — Rich parses ``[kb]`` as a style tag and drops it,
 turning the remediation hint into a command that installs nothing and never
 fixes the degraded state it is advertised to fix. The bracket has to be
-escaped (``vulnclaw\\[kb]``) in every Rich-rendered string.
+escaped (``cyberclaw\\[kb]``) in every Rich-rendered string.
 """
 
 import pytest
 
-import vulnclaw.agent.core as core_mod
-from vulnclaw.i18n import current_lang, init_i18n
-from vulnclaw.kb.retriever import RetrieverStatus
+import cyberclaw.agent.core as core_mod
+from cyberclaw.i18n import current_lang, init_i18n
+from cyberclaw.kb.retriever import RetrieverStatus
 
 
 @pytest.fixture(autouse=True)
@@ -40,8 +40,8 @@ class TestKbDegradationHint:
             agent._report_kb_status()
 
             out = capsys.readouterr().out
-            assert "降级为关键词模式" in out, "expected the degradation warning to be printed"
-            assert "pip install vulnclaw[kb]" in out, (
+            assert "downgraded to keyword mode" in out, "expected the degradation warning to be printed"
+            assert "pip install cyberclaw[kb]" in out, (
                 f"install hint lost its [kb] extra to Rich markup parsing; got: {out!r}"
             )
         finally:
@@ -54,10 +54,10 @@ class TestWebExtraHints:
     def test_fastapi_hint_keeps_the_web_extra(self, monkeypatch):
         from typer.testing import CliRunner
 
-        import vulnclaw.web.app as web_app
-        from vulnclaw.cli.main import app
+        import cyberclaw.web.app as web_app
+        from cyberclaw.cli.main import app
 
-        # The command reads FASTAPI_AVAILABLE from vulnclaw.web.app at call time.
+        # The command reads FASTAPI_AVAILABLE from cyberclaw.web.app at call time.
         monkeypatch.setattr(web_app, "FASTAPI_AVAILABLE", False)
 
         result = CliRunner().invoke(app, ["web", "--host", "127.0.0.1"])
@@ -65,6 +65,6 @@ class TestWebExtraHints:
         assert result.exit_code == 1
         combined = result.output + (result.stderr if result.stderr_bytes else "")
         assert "FastAPI is missing" in combined
-        assert "pip install vulnclaw[web]" in combined, (
+        assert "pip install cyberclaw[web]" in combined, (
             f"install hint lost its [web] extra to Rich markup parsing; got: {combined!r}"
         )

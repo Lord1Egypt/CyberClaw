@@ -390,7 +390,7 @@ export function SettingsPage({ initialSection = "basic", onOpenAdvanced }: Setti
                   onChange={(event) => setReportLanguage(event.target.value as ConfigView["language"])}
                 >
                   <option value="auto">{t("settings.report_language_auto")}</option>
-                  <option value="zh">中文</option>
+                  <option value="zh">Chinese</option>
                   <option value="en">English</option>
                 </select>
                 <small>{t("settings.report_language_hint")}</small>

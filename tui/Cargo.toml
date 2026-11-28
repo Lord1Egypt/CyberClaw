@@ -1,15 +1,15 @@
 [package]
-name = "vulnclaw-tui"
+name = "cyberclaw-tui"
 version = "0.1.0"
 edition = "2021"
-description = "Terminal workbench for VulnClaw"
+description = "Terminal workbench for CyberClaw"
 
 [lib]
-name = "vulnclaw_tui"
+name = "cyberclaw_tui"
 path = "src/lib.rs"
 
 [[bin]]
-name = "vulnclaw-tui-native"
+name = "cyberclaw-tui-native"
 path = "src/main.rs"
 
 [[test]]

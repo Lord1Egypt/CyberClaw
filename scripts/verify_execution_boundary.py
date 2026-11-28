@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mechanical execution-boundary verifier for C-1/C-2 hardening.
 
-Scans every module under ``vulnclaw/`` for process-spawn call sites and
+Scans every module under ``cyberclaw/`` for process-spawn call sites and
 checks each against a reviewed allowlist. Any *new* spawn site must be
 added to the allowlist together with an owner and a purpose statement —
 the script exits 1 otherwise, so review of new execution paths cannot be
@@ -13,7 +13,7 @@ freezes the current attack surface. The model-reachable sites listed here
 are the exact paths the ExecutionGate must cover.
 
 Usage:
-    python scripts/verify_execution_boundary.py            # scan vulnclaw/
+    python scripts/verify_execution_boundary.py            # scan cyberclaw/
     python scripts/verify_execution_boundary.py --json     # machine output
 """
 
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCAN_ROOT = REPO_ROOT / "vulnclaw"
+SCAN_ROOT = REPO_ROOT / "cyberclaw"
 
 # Callables that create (or can create) an OS process.
 _SPAWN_CALLS = {
@@ -75,81 +75,81 @@ _SPAWN_CALLS = {
 # "operator control plane" sites run fixed commands chosen by the local
 # operator (doctor probes, TUI launcher).
 ALLOWED_SPAWN_SITES: dict[str, str] = {
-    "vulnclaw/agent/builtin_tools.py:437:subprocess.Popen": (
+    "cyberclaw/agent/builtin_tools.py:434:subprocess.Popen": (
         "shared gated process runner for shell/python/PHP execution"
     ),
-    "vulnclaw/agent/builtin_tools.py:622:subprocess.run": (
+    "cyberclaw/agent/builtin_tools.py:619:subprocess.run": (
         "fixed Windows taskkill fallback for the gated process runner"
     ),
-    "vulnclaw/agent/builtin_tools.py:1618:subprocess.run": (
+    "cyberclaw/agent/builtin_tools.py:1615:subprocess.run": (
         "fixed Windows nmap path lookup"
     ),
-    "vulnclaw/agent/builtin_tools.py:1697:subprocess.run": (
+    "cyberclaw/agent/builtin_tools.py:1694:subprocess.run": (
         "structured argv nmap execution constrained by the nmap tool schema"
     ),
-    "vulnclaw/agent/builtin_tools.py:1705:subprocess.run": (
+    "cyberclaw/agent/builtin_tools.py:1702:subprocess.run": (
         "structured argv non-privileged nmap retry"
     ),
-    "vulnclaw/report/verifier.py:487:subprocess.run": (
+    "cyberclaw/report/verifier.py:487:subprocess.run": (
         "generated-PoC verification after synchronous ExecutionGate approval"
     ),
-    "vulnclaw/cli/tui.py:499:subprocess.call": (
+    "cyberclaw/cli/tui.py:499:subprocess.call": (
         "operator control plane: native TUI binary launcher"
     ),
-    "vulnclaw/cli/tui.py:1748:subprocess.run": (
+    "cyberclaw/cli/tui.py:1748:subprocess.run": (
         "operator control plane: fixed version diagnostic"
     ),
-    "vulnclaw/cli/tui.py:2634:subprocess.run": (
+    "cyberclaw/cli/tui.py:2634:subprocess.run": (
         "operator control plane: Windows Get-Clipboard via powershell for /config paste"
     ),
-    "vulnclaw/cli/tui.py:2670:subprocess.run": (
+    "cyberclaw/cli/tui.py:2670:subprocess.run": (
         "operator control plane: Unix pbpaste/wl-paste/xclip/xsel for /config paste"
     ),
-    "vulnclaw/cli/main.py:2737:subprocess.run": (
+    "cyberclaw/cli/main.py:2737:subprocess.run": (
         "operator control plane: fixed Node.js version diagnostic"
     ),
     # First-run setup wizard (merged from dev): operator-driven fixed argv
     # probes/installers; never model-reachable.
-    "vulnclaw/cli/wizard.py:100:os.system": (
+    "cyberclaw/cli/wizard.py:100:os.system": (
         "operator control plane: Windows terminal clear (cls)"
     ),
-    "vulnclaw/cli/wizard.py:102:os.system": (
+    "cyberclaw/cli/wizard.py:102:os.system": (
         "operator control plane: POSIX terminal clear (clear)"
     ),
-    "vulnclaw/cli/wizard.py:300:subprocess.run": (
+    "cyberclaw/cli/wizard.py:300:subprocess.run": (
         "fixed java -version probe during wizard Java detection"
     ),
-    "vulnclaw/cli/wizard.py:360:subprocess.run": (
+    "cyberclaw/cli/wizard.py:360:subprocess.run": (
         "fixed winget install of Temurin JDK 17 package on user confirm"
     ),
-    "vulnclaw/cli/wizard.py:877:subprocess.run": (
+    "cyberclaw/cli/wizard.py:877:subprocess.run": (
         "git clone of the constant PortSwigger mcp-server repo"
     ),
-    "vulnclaw/cli/wizard.py:912:subprocess.run": (
+    "cyberclaw/cli/wizard.py:912:subprocess.run": (
         "gradlew embedProxyJar in the cloned constant repo (Windows shell)"
     ),
-    "vulnclaw/cli/wizard.py:922:subprocess.run": (
+    "cyberclaw/cli/wizard.py:922:subprocess.run": (
         "gradlew embedProxyJar in the cloned constant repo (POSIX argv)"
     ),
-    "vulnclaw/cli/wizard.py:1085:subprocess.Popen": (
+    "cyberclaw/cli/wizard.py:1085:subprocess.Popen": (
         "launch local Chrome with fixed argv for remote debugging"
     ),
-    "vulnclaw/cli/wizard.py:1104:subprocess.Popen": (
+    "cyberclaw/cli/wizard.py:1104:subprocess.Popen": (
         "macOS open-URL launcher with fixed argv"
     ),
-    "vulnclaw/cli/wizard.py:1106:subprocess.Popen": (
+    "cyberclaw/cli/wizard.py:1106:subprocess.Popen": (
         "Linux xdg-open URL launcher with fixed argv"
     ),
-    "vulnclaw/cli/wizard.py:1116:subprocess.Popen": (
+    "cyberclaw/cli/wizard.py:1116:subprocess.Popen": (
         "macOS open-path launcher with fixed argv"
     ),
-    "vulnclaw/cli/wizard.py:1118:subprocess.Popen": (
+    "cyberclaw/cli/wizard.py:1118:subprocess.Popen": (
         "Linux xdg-open path launcher with fixed argv"
     ),
-    "vulnclaw/agent/network_scan.py:452:subprocess.run": (
+    "cyberclaw/agent/network_scan.py:452:subprocess.run": (
         "fixed local wireless-interface diagnostic"
     ),
-    "vulnclaw/agent/network_scan.py:493:subprocess.run": (
+    "cyberclaw/agent/network_scan.py:493:subprocess.run": (
         "fixed local IPv4-interface diagnostic"
     ),
 }

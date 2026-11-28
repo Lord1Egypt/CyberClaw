@@ -2,7 +2,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Rect;
 use serde_json::{json, Value};
 use std::sync::mpsc;
-use vulnclaw_tui::{
+use cyberclaw_tui::{
     app::TranscriptKind,
     events::handle_key,
     protocol::parse_backend_line,

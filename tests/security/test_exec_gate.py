@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.exec_gate import (
+from cyberclaw.agent.exec_gate import (
     ExecutionGate,
     GateRequest,
     get_execution_gate,

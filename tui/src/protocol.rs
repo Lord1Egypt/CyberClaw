@@ -37,7 +37,7 @@ impl ClientRequest {
             task_id: None,
             payload: serde_json::json!({
                 "client": {
-                    "name": "vulnclaw-tui-native",
+                    "name": "cyberclaw-tui-native",
                     "version": env!("CARGO_PKG_VERSION")
                 },
                 "bootstrap": bootstrap

@@ -1,4 +1,4 @@
-"""Tests for the PoC verifier (vulnclaw/report/verifier.py).
+"""Tests for the PoC verifier (cyberclaw/report/verifier.py).
 
 Regression coverage for the template-rendering bug: templates were authored
 with ``str.format`` escaping (``{{`` / ``}}``) but rendered with ``str.replace``,
@@ -15,8 +15,8 @@ import types
 
 import pytest
 
-from vulnclaw.agent.context import VulnerabilityFinding
-from vulnclaw.report.verifier import (
+from cyberclaw.agent.context import VulnerabilityFinding
+from cyberclaw.report.verifier import (
     PoCGenerator,
     VerificationResult,
     VerificationStatus,
@@ -181,7 +181,7 @@ def test_parse_result(output, returncode, expected):
 
 @pytest.mark.parametrize("install_deny_hook", [False, True])
 def test_unapproved_poc_is_skipped_not_rejected(install_deny_hook):
-    from vulnclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
+    from cyberclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
 
     reset_execution_gate()
     gate = get_execution_gate()
@@ -207,7 +207,7 @@ def test_unapproved_poc_is_skipped_not_rejected(install_deny_hook):
 
 
 def test_full_access_executes_poc_without_sync_hook():
-    from vulnclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
+    from cyberclaw.agent.exec_gate import get_execution_gate, reset_execution_gate
 
     reset_execution_gate()
     gate = get_execution_gate()

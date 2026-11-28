@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from vulnclaw.agent.command_classifier import (
+from cyberclaw.agent.command_classifier import (
     classify_shell_command,
     parse_trusted_commands,
 )

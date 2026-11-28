@@ -5,12 +5,12 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.llm_client import (
+from cyberclaw.agent.llm_client import (
     _call_with_persistent_retries,
     _is_key_exhausted_error,
 )
-from vulnclaw.agent.subagent.budget import UsageBudget
-from vulnclaw.agent.subagent.models import SubagentContext
+from cyberclaw.agent.subagent.budget import UsageBudget
+from cyberclaw.agent.subagent.models import SubagentContext
 
 
 class FakeAgent:
@@ -47,7 +47,7 @@ class TestIsKeyExhaustedError:
             "rate_limit_exceeded",
             "your quota has been exhausted",
             "deepseek: insufficient balance (402)",
-            "账户余额不足",
+            "Insufficient account balance",
             "code 1302 concurrency limit",
             "code 1113 balance",
         ]:
@@ -77,7 +77,7 @@ class TestRotateApiKey:
 
 class TestFailover:
     async def test_retry_reuses_one_model_token_admission(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         agent = FakeAgent(["only"])
         agent._subagent_ctx = SubagentContext(
@@ -116,8 +116,8 @@ class TestFailover:
         assert snapshot["used_total"] == 12
 
     async def test_failed_logical_request_charges_conservative_estimate(self, monkeypatch):
-        from vulnclaw.agent import llm_client
-        from vulnclaw.i18n import current_lang, init_i18n
+        from cyberclaw.agent import llm_client
+        from cyberclaw.i18n import current_lang, init_i18n
 
         agent = FakeAgent(["only"])
         agent._subagent_ctx = SubagentContext(
@@ -135,7 +135,7 @@ class TestFailover:
         prev_lang = current_lang()
         init_i18n(lang="zh")  # error message is localized; pin Chinese
         try:
-            with pytest.raises(RuntimeError, match="最大重试"):
+            with pytest.raises(RuntimeError, match="maximum number of retries"):
                 await _call_with_persistent_retries(
                     agent,
                     lambda: (_ for _ in ()).throw(ConnectionError("offline")),
@@ -203,7 +203,7 @@ class TestCallLlmUsesRotatedClient:
     """
 
     async def test_call_llm_auto_retries_with_freshly_rotated_client(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             async def run_in_executor(self, executor, fn):
@@ -270,7 +270,7 @@ class TestCallLlmUsesRotatedClient:
         assert "ok" in result
 
     async def test_call_llm_retries_with_freshly_rotated_client(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             async def run_in_executor(self, executor, fn):
@@ -332,10 +332,10 @@ class TestCallLlmUsesRotatedClient:
 
 class TestAgentCoreRotation:
     def _agent(self, **llm):
-        from vulnclaw.agent.core import AgentCore
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.agent.core import AgentCore
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         for k, v in llm.items():
             setattr(config.llm, k, v)
         return AgentCore(config)

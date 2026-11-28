@@ -13,14 +13,14 @@ from typing import Any
 
 import pytest
 
-from vulnclaw.task_service import (
+from cyberclaw.task_service import (
     TASK_COMMANDS,
     TaskCreateRequest,
     prepare_task,
     task_request_from_payload,
 )
-from vulnclaw.tui_backend import BackendSession
-from vulnclaw.tui_protocol import JsonlWriter, decode_client_message
+from cyberclaw.tui_backend import BackendSession
+from cyberclaw.tui_protocol import JsonlWriter, decode_client_message
 
 DEMO = "demo/unsafe-ai-sample.ts"
 

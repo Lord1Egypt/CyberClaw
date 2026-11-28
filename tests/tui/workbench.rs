@@ -3,7 +3,7 @@ use std::sync::mpsc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use ratatui::layout::{Position, Rect};
-use vulnclaw_tui::{
+use cyberclaw_tui::{
     app::{App, COMPOSER_FRAME_ROWS, COMPOSER_STATUS_ROWS},
     preferences,
     sessions::SessionState,
@@ -250,7 +250,7 @@ fn bottom_container_sizes_to_the_composer_and_leaves_no_separator_row() {
 #[test]
 fn preferences_round_trip_and_recover_layout_data_independently_of_sessions() {
     let directory = std::env::temp_dir().join(format!(
-        "vulnclaw-layout-{}-{}",
+        "cyberclaw-layout-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)

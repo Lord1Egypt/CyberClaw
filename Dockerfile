@@ -37,22 +37,22 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     # Persist config, sessions, targets, reports here (mount a volume)
-    VULNCLAW_CONFIG_DIR=/data
+    CYBERCLAW_CONFIG_DIR=/data
 
 WORKDIR /app
 
 # Install Python deps first (better caching): copy only project metadata
 COPY pyproject.toml README.md LICENSE ./
-COPY vulnclaw ./vulnclaw
+COPY cyberclaw ./cyberclaw
 # pyproject.toml force-includes protocol/tui-v1.schema.json into the wheel;
 # hatchling aborts the editable install when it is missing from the build root.
 COPY protocol ./protocol
 
-# Editable install so vulnclaw resolves to /app and finds frontend/dist.
+# Editable install so cyberclaw resolves to /app and finds frontend/dist.
 #   web → fastapi + uvicorn for the Web UI
 #   kb  → chromadb, so the knowledge base runs semantic search instead of
 #         silently degrading to the keyword fallback
-#   pdf → reportlab, so `vulnclaw report --pdf` works in the container
+#   pdf → reportlab, so `cyberclaw report --pdf` works in the container
 # `traffic` (mitmproxy + playwright) is deliberately excluded: Playwright also
 # needs browser binaries pulled in via `playwright install`, which would add
 # hundreds of MB. Add it here if you need the live proxy/browser backends.
@@ -63,10 +63,10 @@ RUN pip install -e ".[web,kb,pdf]"
 COPY --from=frontend /frontend/dist ./frontend/dist
 
 # Run as an unprivileged user; /data holds all mutable state.
-RUN useradd --create-home --uid 1000 vulnclaw \
+RUN useradd --create-home --uid 1000 cyberclaw \
     && mkdir -p /data \
-    && chown -R vulnclaw:vulnclaw /app /data
-USER vulnclaw
+    && chown -R cyberclaw:cyberclaw /app /data
+USER cyberclaw
 
 VOLUME ["/data"]
 EXPOSE 7788
@@ -74,5 +74,5 @@ EXPOSE 7788
 # Default: launch the Web UI bound to all interfaces inside the container.
 # (Binding to 0.0.0.0 is required for the published port to be reachable;
 #  the host-side port mapping controls real exposure.)
-ENTRYPOINT ["vulnclaw"]
+ENTRYPOINT ["cyberclaw"]
 CMD ["web", "--host", "0.0.0.0", "--port", "7788", "--allow-remote"]

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
 
 class FakeAgent:
@@ -69,7 +69,7 @@ class FakeAgent:
 
 
 def test_role_registry_defines_seed_roles_as_data():
-    from vulnclaw.agent.roles import ROLE_REGISTRY
+    from cyberclaw.agent.roles import ROLE_REGISTRY
 
     assert set(ROLE_REGISTRY) == {"researcher", "developer", "executor", "adviser"}
     for name, role in ROLE_REGISTRY.items():
@@ -80,7 +80,7 @@ def test_role_registry_defines_seed_roles_as_data():
 
 
 def test_planner_validates_plan_and_falls_back_on_malformed_output():
-    from vulnclaw.agent.team import validate_plan
+    from cyberclaw.agent.team import validate_plan
 
     valid = validate_plan(
         {
@@ -118,8 +118,8 @@ def test_planner_validates_plan_and_falls_back_on_malformed_output():
 
 @pytest.mark.asyncio
 async def test_make_team_plan_uses_adviser_role_and_json_extraction(monkeypatch):
-    from vulnclaw.agent import solver
-    from vulnclaw.agent.team import make_team_plan
+    from cyberclaw.agent import solver
+    from cyberclaw.agent.team import make_team_plan
 
     seen_roles = []
 
@@ -151,7 +151,7 @@ async def test_make_team_plan_uses_adviser_role_and_json_extraction(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_run_team_pentest_defaults_to_single_executor_step_and_seeds_agent_state():
-    from vulnclaw.agent.team import run_team_pentest
+    from cyberclaw.agent.team import run_team_pentest
 
     root = FakeAgent()
     children: list[FakeAgent] = []
@@ -187,7 +187,7 @@ async def test_run_team_pentest_defaults_to_single_executor_step_and_seeds_agent
 
 @pytest.mark.asyncio
 async def test_run_team_pentest_runs_roles_and_merges_worker_state():
-    from vulnclaw.agent.team import TeamPlan, TeamStep, run_team_pentest
+    from cyberclaw.agent.team import TeamPlan, TeamStep, run_team_pentest
 
     root = FakeAgent()
     children: list[FakeAgent] = []
@@ -251,7 +251,7 @@ async def test_run_team_pentest_runs_roles_and_merges_worker_state():
 
 @pytest.mark.asyncio
 async def test_adviser_replans_are_bounded():
-    from vulnclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
+    from cyberclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
 
     root = FakeAgent()
     planner_calls = 0
@@ -287,7 +287,7 @@ async def test_adviser_replans_are_bounded():
 
 @pytest.mark.asyncio
 async def test_adviser_stop_does_not_override_evidence_gate():
-    from vulnclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
+    from cyberclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
 
     root = FakeAgent()
     plan = TeamPlan(
@@ -315,7 +315,7 @@ async def test_adviser_stop_does_not_override_evidence_gate():
 
 @pytest.mark.asyncio
 async def test_independent_steps_run_in_parallel_before_dependent_step():
-    from vulnclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
+    from cyberclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
 
     FakeAgent.active_solves = 0
     FakeAgent.max_active_solves = 0
@@ -368,7 +368,7 @@ async def test_independent_steps_run_in_parallel_before_dependent_step():
 
 @pytest.mark.asyncio
 async def test_team_run_does_not_start_more_workers_than_remaining_step_budget():
-    from vulnclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
+    from cyberclaw.agent.team import TeamDecision, TeamPlan, TeamStep, run_team_pentest
 
     FakeAgent.active_solves = 0
     FakeAgent.max_active_solves = 0
@@ -398,7 +398,7 @@ async def test_team_run_does_not_start_more_workers_than_remaining_step_budget()
 
 @pytest.mark.asyncio
 async def test_each_dispatched_step_is_recorded_under_the_leader_node():
-    from vulnclaw.agent.team import LEADER_ROLE, TeamPlan, TeamStep, run_team_pentest
+    from cyberclaw.agent.team import LEADER_ROLE, TeamPlan, TeamStep, run_team_pentest
 
     root = FakeAgent()
     roles = ["researcher", "executor", "developer"]
@@ -439,7 +439,7 @@ async def test_each_dispatched_step_is_recorded_under_the_leader_node():
 
 @pytest.mark.asyncio
 async def test_a_failing_step_is_recorded_as_failed_rather_than_dropped():
-    from vulnclaw.agent.team import run_team_pentest
+    from cyberclaw.agent.team import run_team_pentest
 
     class ExplodingAgent(FakeAgent):
         async def solve(self, prompt, **kwargs):

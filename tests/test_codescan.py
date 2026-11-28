@@ -1,4 +1,4 @@
-"""Tests for the VulnClaw codescan package (local source-code scanner).
+"""Tests for the CyberClaw codescan package (local source-code scanner).
 
 Covers the rule engine, scanner layering, JSON/SARIF reporting, and the
 JSONL stream protocol used by the Rust TUI.
@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import json
 
-from vulnclaw.codescan.report import format_json, format_markdown, format_sarif
-from vulnclaw.codescan.rules import L1_RULES, L2_RULES, L1Rule
-from vulnclaw.codescan.scanner import scan_code
-from vulnclaw.codescan.stream import emit_code_scan_stream
+from cyberclaw.codescan.report import format_json, format_markdown, format_sarif
+from cyberclaw.codescan.rules import L1_RULES, L2_RULES, L1Rule
+from cyberclaw.codescan.scanner import scan_code
+from cyberclaw.codescan.stream import emit_code_scan_stream
 
 SAMPLE_TS = """\
 import { OpenAI } from "openai";
@@ -131,7 +131,7 @@ def test_format_json_parses(tmp_path):
     path = _write_sample(tmp_path)
     result = scan_code(path, layers=("L1", "L2"))
     doc = json.loads(format_json(result))
-    assert doc["tool"] == "vulnclaw"
+    assert doc["tool"] == "cyberclaw"
     assert doc["files_scanned"] == 1
     assert len(doc["findings"]) == len(result.findings)
     first = doc["findings"][0]
@@ -151,7 +151,7 @@ def test_format_sarif_parses(tmp_path):
     doc = json.loads(format_sarif(result))
     assert doc["version"] == "2.1.0"
     run = doc["runs"][0]
-    assert run["tool"]["driver"]["name"] == "VulnClaw"
+    assert run["tool"]["driver"]["name"] == "CyberClaw"
     assert run["results"]
     for res in run["results"]:
         assert res["ruleId"] in {f.rule_id for f in result.findings}
@@ -161,7 +161,7 @@ def test_format_markdown(tmp_path):
     path = _write_sample(tmp_path)
     result = scan_code(path, layers=("L1", "L2"))
     md = format_markdown(result)
-    assert "# VulnClaw Code Scan Report" in md
+    assert "# CyberClaw Code Scan Report" in md
     assert "hardcoded_openai_key" in md
 
 

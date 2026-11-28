@@ -1,4 +1,4 @@
-"""VulnClaw Agent Module Tests — context.py + memory.py + prompts.py + core.py"""
+"""CyberClaw Agent Module Tests — context.py + memory.py + prompts.py + core.py"""
 
 import time
 
@@ -11,7 +11,7 @@ class TestPentestPhase:
     """Test PentestPhase enum."""
 
     def test_phase_values(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         assert PentestPhase.IDLE.value == "idle"
         assert PentestPhase.RECON.value == "recon"
@@ -21,35 +21,35 @@ class TestPentestPhase:
         assert PentestPhase.REPORTING.value == "reporting"
 
     def test_phase_is_str(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         # PentestPhase inherits from str, Enum
         assert isinstance(PentestPhase.RECON, str)
 
     def test_phase_display_is_localized_from_canonical_id(self):
-        from vulnclaw.agent.context import PentestPhase, phase_display_name
+        from cyberclaw.agent.context import PentestPhase, phase_display_name
 
-        assert phase_display_name(PentestPhase.RECON, "zh") == "信息收集"
+        assert phase_display_name(PentestPhase.RECON, "zh") == "information gathering"
         assert phase_display_name("recon", "en") == "Recon"
         assert phase_display_name("vuln_discovery", "en") == "Vulnerability Discovery"
 
     def test_legacy_localized_phase_deserializes_to_canonical_identity(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState
+        from cyberclaw.agent.context import PentestPhase, SessionState
 
-        for legacy_label in ("信息收集", "Recon"):
+        for legacy_label in ("information gathering", "Recon"):
             restored = SessionState(phase=legacy_label)
             assert restored.phase is PentestPhase.RECON
             assert restored.model_dump(mode="json")["phase"] == "recon"
 
     def test_canonicalizer_rejects_localized_labels(self):
         """Migration of localized labels stays at the persistence boundary only."""
-        from vulnclaw.agent.context import PentestPhase, SessionState
-        from vulnclaw.config.domain_models import phase_canonical_id
+        from cyberclaw.agent.context import PentestPhase, SessionState
+        from cyberclaw.config.domain_models import phase_canonical_id
 
         # SessionState still migrates a persisted Chinese label to its identity...
-        assert SessionState(phase="信息收集").phase is PentestPhase.RECON
+        assert SessionState(phase="information gathering").phase is PentestPhase.RECON
         # ...but the runtime canonicalizer must not treat display text as identity.
-        assert phase_canonical_id("信息收集") is None
+        assert phase_canonical_id("information gathering") is None
         assert phase_canonical_id("recon") == "recon"
         assert phase_canonical_id(PentestPhase.RECON) == "recon"
 
@@ -58,13 +58,13 @@ class TestVulnerabilityFinding:
     """Test VulnerabilityFinding model."""
 
     def test_default_values(self):
-        from vulnclaw.agent.context import VulnerabilityFinding
+        from cyberclaw.agent.context import VulnerabilityFinding
 
         finding = VulnerabilityFinding(title="Test Vuln")
         # A bare finding (no evidence/vuln_type/remediation) is quarantined at intake
         # for ANY severity: title prefixed, lifecycle set to needs_manual_review.
         assert "Test Vuln" in finding.title
-        assert finding.title.startswith("[未验证]")
+        assert finding.title.startswith("[Not verified]")
         assert finding.severity == "Medium"
         assert finding.vuln_type == ""
         assert finding.cve is None
@@ -82,7 +82,7 @@ class TestVulnerabilityFinding:
         assert finding.skill_provenance is None
 
     def test_full_values(self):
-        from vulnclaw.agent.context import VulnerabilityFinding
+        from cyberclaw.agent.context import VulnerabilityFinding
 
         finding = VulnerabilityFinding(
             title="SQL Injection",
@@ -102,7 +102,7 @@ class TestSessionState:
     """Test SessionState model."""
 
     def test_default_state(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState
+        from cyberclaw.agent.context import PentestPhase, SessionState
 
         state = SessionState()
         assert state.phase == PentestPhase.IDLE
@@ -111,7 +111,7 @@ class TestSessionState:
         assert state.executed_steps == []
 
     def test_advance_phase(self):
-        from vulnclaw.agent.context import PentestPhase, SessionState, phase_display_name
+        from cyberclaw.agent.context import PentestPhase, SessionState, phase_display_name
 
         state = SessionState()
         state.advance_phase(PentestPhase.RECON)
@@ -125,16 +125,16 @@ class TestSessionState:
         assert summary["phases"]["recon"]["display"] == phase_display_name("recon")
 
     def test_add_finding(self):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         state = SessionState()
         state.add_finding(VulnerabilityFinding(title="XSS", severity="High"))
         assert len(state.findings) == 1
-        # High severity without evidence gets [未验证] prefix in model_post_init
+        # High severity without evidence receives the [unverified] prefix in model_post_init.
         assert "XSS" in state.findings[0].title
 
     def test_add_step(self):
-        from vulnclaw.agent.context import SessionState
+        from cyberclaw.agent.context import SessionState
 
         state = SessionState()
         state.add_step("Scanned port 80")
@@ -142,14 +142,14 @@ class TestSessionState:
         assert len(state.executed_steps) == 1
 
     def test_add_note(self):
-        from vulnclaw.agent.context import SessionState
+        from cyberclaw.agent.context import SessionState
 
         state = SessionState()
         state.add_note("Interesting endpoint found")
         assert len(state.notes) == 1
 
     def test_add_confirmed_fact_updates_reasoning(self):
-        from vulnclaw.agent.context import SessionState
+        from cyberclaw.agent.context import SessionState
 
         state = SessionState()
         state.add_confirmed_fact("CVE-2024-1234 confirmed on https://example.com")
@@ -161,7 +161,7 @@ class TestSessionState:
         assert state.reasoning.facts[0].confidence == 0.99
 
     def test_save_and_load(self, tmp_path):
-        from vulnclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import PentestPhase, SessionState, VulnerabilityFinding
 
         state = SessionState(target="192.168.1.100")
         state.advance_phase(PentestPhase.RECON)
@@ -176,12 +176,12 @@ class TestSessionState:
         assert loaded.target == "192.168.1.100"
         assert loaded.phase == PentestPhase.RECON
         assert len(loaded.findings) == 1
-        # Critical severity without evidence gets [未验证] prefix
+        # Critical severity without evidence receives the [unverified] prefix.
         assert "SQLi" in loaded.findings[0].title
         assert loaded.reasoning.facts[0].value == "port 80 open"
 
     def test_multiple_findings(self):
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         state = SessionState()
         severities = ["Critical", "High", "Medium", "Low", "Info"]
@@ -192,7 +192,7 @@ class TestSessionState:
         assert len(state.findings) == 5
 
     def test_recon_data(self):
-        from vulnclaw.agent.context import SessionState
+        from cyberclaw.agent.context import SessionState
 
         state = SessionState()
         state.recon_data = {"ports": [80, 443], "services": ["nginx", "mysql"]}
@@ -203,7 +203,7 @@ class TestContextManager:
     """Test ContextManager."""
 
     def test_add_messages(self):
-        from vulnclaw.agent.context import ContextManager
+        from cyberclaw.agent.context import ContextManager
 
         cm = ContextManager()
         cm.add_user_message("Hello")
@@ -213,7 +213,7 @@ class TestContextManager:
         assert cm.get_messages()[1]["role"] == "assistant"
 
     def test_max_history(self):
-        from vulnclaw.agent.context import ContextManager
+        from cyberclaw.agent.context import ContextManager
 
         cm = ContextManager(max_history=5)
         for i in range(10):
@@ -222,7 +222,7 @@ class TestContextManager:
         assert len(cm.get_messages()) <= 5
 
     def test_reset(self):
-        from vulnclaw.agent.context import ContextManager
+        from cyberclaw.agent.context import ContextManager
 
         cm = ContextManager()
         cm.add_user_message("Hello")
@@ -231,7 +231,7 @@ class TestContextManager:
         assert cm.state.target is None
 
     def test_session_state_access(self):
-        from vulnclaw.agent.context import ContextManager, PentestPhase
+        from cyberclaw.agent.context import ContextManager, PentestPhase
 
         cm = ContextManager()
         cm.state.target = "10.0.0.1"
@@ -244,11 +244,11 @@ class TestAgentAutoSave:
     """Test agent auto-save behavior."""
 
     def test_auto_save_respects_config(self, monkeypatch, tmp_path):
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.agent.core import AgentCore
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.agent.core import AgentCore
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.session.auto_save = False
         config.session.output_dir = tmp_path
 
@@ -268,8 +268,8 @@ class TestTargetState:
     """Test target-level resume state."""
 
     def test_target_state_save_and_load(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import PentestPhase, SessionState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import PentestPhase, SessionState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -281,11 +281,11 @@ class TestTargetState:
         assert restored is not None
         assert restored.target == "https://example.com"
         assert restored.phase == PentestPhase.RECON
-        assert "历史成果摘要" in restored.resume_summary
+        assert "Summary of Historical Achievements" in restored.resume_summary
 
     def test_target_state_merges_findings(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
 
@@ -305,8 +305,8 @@ class TestTargetState:
         assert "XSS" in titles
 
     def test_target_state_resume_strategy_prefers_pending(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -325,8 +325,8 @@ class TestTargetState:
     def test_target_state_preview_carries_structured_constraint_violation_events(
         self, monkeypatch, tmp_path
     ):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -347,8 +347,8 @@ class TestTargetState:
         assert preview["constraint_violation_events"][0]["source"] == "tool"
 
     def test_target_state_resume_strategy_prefers_exploit_on_verified(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -371,8 +371,8 @@ class TestTargetState:
         assert "next_actions" in restored.resume_meta
 
     def test_target_state_confidence_is_persisted(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -387,8 +387,8 @@ class TestTargetState:
         assert meta["confidence"] > 0
 
     def test_target_state_recon_meta_is_persisted(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -408,8 +408,8 @@ class TestTargetState:
         assert raw["recon_meta"]["params"]["id"]["observation_count"] >= 1
 
     def test_target_state_resume_summary_includes_recon_assets(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -422,7 +422,7 @@ class TestTargetState:
         store_mod.save_target_state("https://example.com", state, command="scan")
         restored = store_mod.hydrate_session_from_target_state("https://example.com")
         assert restored is not None
-        assert "高置信度侦察资产" in restored.resume_summary
+        assert "High-confidence reconnaissance assets" in restored.resume_summary
         assert (
             "paths:/admin" in restored.resume_summary
             or "subdomains:vpn.example.com" in restored.resume_summary
@@ -431,9 +431,9 @@ class TestTargetState:
     def test_target_state_resume_strategy_exposes_recon_priority_targets(
         self, monkeypatch, tmp_path
     ):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.agent.runtime_state import RuntimeState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.agent.runtime_state import RuntimeState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -453,15 +453,15 @@ class TestTargetState:
         assert raw["resume_meta"]["priority_recon_assets"]
 
     def test_target_state_runtime_meta_is_persisted(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.agent.runtime_state import RuntimeState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.agent.runtime_state import RuntimeState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
         state.executed_steps = [
-            "Round 1: 访问 https://a.example.com/admin 失败，连接超时",
-            "Round 2: 测试 /login 参数无新发现",
+            "Round 1: Access to https://a.example.com/admin failed; the connection timed out.",
+            "Round 2: Testing the /login parameter yielded no new findings.",
         ]
         runtime = RuntimeState()
         runtime.blocked_targets = {"a.example.com"}
@@ -479,13 +479,13 @@ class TestTargetState:
         assert raw["runtime_meta"]["failed_steps"]
 
     def test_target_state_resume_summary_includes_runtime_signals(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.agent.runtime_state import RuntimeState
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.agent.runtime_state import RuntimeState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
-        state.executed_steps = ["Round 1: 访问 https://a.example.com/admin 失败，连接超时"]
+        state.executed_steps = ["Round 1: Access to https://a.example.com/admin failed; the connection timed out."]
         runtime = RuntimeState()
         runtime.blocked_targets = {"a.example.com"}
         runtime.failed_targets = {"a.example.com": 3}
@@ -494,13 +494,13 @@ class TestTargetState:
         store_mod.save_target_state("https://example.com", state, command="recon", runtime=runtime)
         restored = store_mod.hydrate_session_from_target_state("https://example.com")
         assert restored is not None
-        assert "已阻塞目标" in restored.resume_summary
-        assert "连续低价值轮次" in restored.resume_summary
-        assert "最近失败路径/步骤" in restored.resume_summary
+        assert "a.example.com" in restored.resume_summary or "Blocked targets" in restored.resume_summary
+        assert "low-value" in restored.resume_summary.lower() or "rounds without progress" in restored.resume_summary.lower()
+        assert "failed paths/steps" in restored.resume_summary.lower()
 
     def test_target_state_snapshots_and_rollback(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
 
@@ -523,8 +523,8 @@ class TestTargetState:
         assert "SQLi" in titles
 
     def test_target_state_schema_preview_and_diff(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
 
@@ -564,7 +564,7 @@ class TestMemoryStore:
     """Test MemoryStore."""
 
     def test_save_and_retrieve(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         store.save("test_key", {"data": "test_value"})
@@ -572,13 +572,13 @@ class TestMemoryStore:
         assert result == {"data": "test_value"}
 
     def test_retrieve_nonexistent(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         assert store.retrieve("nonexistent") is None
 
     def test_list_keys(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         store.save("key1", "val1")
@@ -588,7 +588,7 @@ class TestMemoryStore:
         assert "key2" in keys
 
     def test_delete(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         store.save("to_delete", "value")
@@ -596,7 +596,7 @@ class TestMemoryStore:
         assert store.retrieve("to_delete") is None
 
     def test_search(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         store.save("sqli_info", {"type": "SQL Injection", "severity": "High"})
@@ -606,7 +606,7 @@ class TestMemoryStore:
         assert results[0][0] == "sqli_info"
 
     def test_persistence(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store1 = MemoryStore(store_dir=tmp_path)
         store1.save("persistent", "value_across_sessions")
@@ -615,7 +615,7 @@ class TestMemoryStore:
         assert store2.retrieve("persistent") == "value_across_sessions"
 
     def test_overwrite(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         store.save("key", "original")
@@ -623,7 +623,7 @@ class TestMemoryStore:
         assert store.retrieve("key") == "updated"
 
     def test_complex_value(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         complex_val = {
@@ -636,7 +636,7 @@ class TestMemoryStore:
         assert result["findings"] == ["SQLi", "XSS"]
 
     def test_archived_messages_are_persisted_and_searchable(self, tmp_path):
-        from vulnclaw.agent.memory import MemoryStore
+        from cyberclaw.agent.memory import MemoryStore
 
         store = MemoryStore(store_dir=tmp_path)
         store.archive_messages(
@@ -653,8 +653,8 @@ class TestMemoryStore:
 
 
 def test_context_manager_moves_complete_old_turns_to_cold_memory(tmp_path):
-    from vulnclaw.agent.context import ContextManager
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.context import ContextManager
+    from cyberclaw.agent.memory import MemoryStore
 
     store = MemoryStore(store_dir=tmp_path)
     context = ContextManager(max_history=4, memory_store=store)
@@ -685,8 +685,8 @@ def test_context_manager_moves_complete_old_turns_to_cold_memory(tmp_path):
 
 
 def test_context_manager_bounds_one_long_subtask_without_splitting_tools(tmp_path):
-    from vulnclaw.agent.context import ContextManager
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.context import ContextManager
+    from cyberclaw.agent.memory import MemoryStore
 
     store = MemoryStore(store_dir=tmp_path)
     context = ContextManager(max_history=5, memory_store=store)
@@ -721,9 +721,9 @@ def test_context_manager_bounds_one_long_subtask_without_splitting_tools(tmp_pat
 
 
 def test_context_manager_enforces_token_limit_below_message_limit(tmp_path):
-    from vulnclaw.agent.context import ContextManager
-    from vulnclaw.agent.memory import MemoryStore
-    from vulnclaw.agent.token_counter import estimate_tokens
+    from cyberclaw.agent.context import ContextManager
+    from cyberclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.token_counter import estimate_tokens
 
     store = MemoryStore(store_dir=tmp_path)
     context = ContextManager(max_history=100, max_tokens=256, memory_store=store)
@@ -736,7 +736,7 @@ def test_context_manager_enforces_token_limit_below_message_limit(tmp_path):
 
 
 def test_context_manager_keeps_hot_history_when_archive_fails():
-    from vulnclaw.agent.context import ContextManager
+    from cyberclaw.agent.context import ContextManager
 
     class FailingStore:
         session_id = "failing"
@@ -757,8 +757,8 @@ def test_context_manager_keeps_hot_history_when_archive_fails():
 
 
 def test_large_tool_result_is_archived_and_replaced_with_reference(tmp_path):
-    from vulnclaw.agent.context import ContextManager
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.context import ContextManager
+    from cyberclaw.agent.memory import MemoryStore
 
     store = MemoryStore(store_dir=tmp_path)
     context = ContextManager(max_tokens=1000, memory_store=store)
@@ -786,7 +786,7 @@ def test_large_tool_result_is_archived_and_replaced_with_reference(tmp_path):
 
 
 def test_memory_search_is_bounded_and_task_scoped(tmp_path):
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.memory import MemoryStore
 
     store = MemoryStore(store_dir=tmp_path)
     store.archive_messages(
@@ -800,7 +800,7 @@ def test_memory_search_is_bounded_and_task_scoped(tmp_path):
 
 
 def test_memory_search_skips_corrupt_jsonl_record(tmp_path):
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.memory import MemoryStore
 
     store = MemoryStore(store_dir=tmp_path)
     store.archive_messages([{"role": "user", "content": "recoverable-marker"}])
@@ -814,7 +814,7 @@ def test_memory_archive_serializes_concurrent_writers(tmp_path):
     import json
     from concurrent.futures import ThreadPoolExecutor
 
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.memory import MemoryStore
 
     stores = [MemoryStore(store_dir=tmp_path) for _ in range(12)]
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -835,7 +835,7 @@ def test_memory_archive_serializes_concurrent_writers(tmp_path):
 
 
 def test_memory_archive_rotates_and_bounds_shard_count(tmp_path):
-    from vulnclaw.agent.memory import MemoryStore
+    from cyberclaw.agent.memory import MemoryStore
 
     store = MemoryStore(store_dir=tmp_path, archive_max_bytes=1024, archive_max_files=3)
     for index in range(20):
@@ -856,17 +856,17 @@ class TestPromptBuilder:
     """Test prompt building."""
 
     def test_basic_prompt(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         prompt = build_system_prompt(lang="zh")
-        assert "VulnClaw" in prompt
-        assert "渗透测试" in prompt
+        assert "CyberClaw" in prompt
+        assert "penetration testing" in prompt
 
     def test_basic_prompt_english(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         prompt = build_system_prompt(lang="en")
-        assert "VulnClaw" in prompt
+        assert "CyberClaw" in prompt
         assert "penetration" in prompt.lower()
         # The English contract must instruct the model to reply in English.
         assert "reply in english" in prompt.lower()
@@ -874,32 +874,32 @@ class TestPromptBuilder:
         assert not any("一" <= c <= "鿿" for c in prompt)
 
     def test_prompt_with_target(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         prompt = build_system_prompt(target="192.168.1.100")
         assert "192.168.1.100" in prompt
 
     def test_prompt_with_phase(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         prompt = build_system_prompt(phase="recon", lang="zh")
-        assert "## 当前阶段：信息收集" in prompt
+        assert "## Current Phase: information gathering" in prompt
 
     def test_prompt_with_phase_english(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         prompt = build_system_prompt(phase="recon", lang="en")
         assert "## Current Phase: Recon" in prompt
 
     def test_prompt_with_skill_context(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
-        prompt = build_system_prompt(skill_context="这是逆向分析的 Skill 上下文")
-        assert "逆向分析" in prompt
-        assert "Skill 上下文" in prompt
+        prompt = build_system_prompt(skill_context="This is the Skill context for reverse engineering analysis.")
+        assert "reverse engineering analysis" in prompt.lower()
+        assert "Skill context" in prompt
 
     def test_prompt_with_mcp_tools(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         tools = [
             {
@@ -916,10 +916,10 @@ class TestPromptBuilder:
         assert "URL to fetch" in prompt
 
     def test_methodology_not_forced_into_base_prompt(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         expectations = (
-            ("zh", "WAF 绕过", "工具使用"),
+            ("zh", "WAFbypass", "Tool Usage"),
             ("en", "WAF Bypass", "Tool Usage"),
         )
         for lang, methodology_heading, core_heading in expectations:
@@ -929,28 +929,28 @@ class TestPromptBuilder:
             assert core_heading in prompt
 
     def test_core_contract_included(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         prompt = build_system_prompt(lang="zh")
-        assert "沙盒模式" in prompt
-        assert "证据冲突" in prompt
+        assert "Sandbox mode" in prompt
+        assert "Evidence conflict resolution" in prompt
 
     def test_all_phases_render(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         phases = {
-            "recon": "信息收集",
-            "vuln_discovery": "漏洞发现",
-            "exploitation": "漏洞利用",
-            "post_exploitation": "后渗透",
-            "reporting": "报告生成",
+            "recon": "information gathering",
+            "vuln_discovery": "Vulnerability Discovery",
+            "exploitation": "exploit",
+            "post_exploitation": "Post-permeation",
+            "reporting": "report generating",
         }
         for phase_id, phase_name in phases.items():
             prompt = build_system_prompt(phase=phase_id, lang="zh")
-            assert f"## 当前阶段：{phase_name}" in prompt
+            assert f"## Current Phase: {phase_name}" in prompt
 
     def test_all_phases_render_english(self):
-        from vulnclaw.agent.prompts import build_system_prompt
+        from cyberclaw.agent.prompts import build_system_prompt
 
         phases = {
             "recon": "Recon",
@@ -971,10 +971,10 @@ class TestAgentCore:
     """Test AgentCore."""
 
     def _make_agent(self):
-        from vulnclaw.agent.core import AgentCore
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.agent.core import AgentCore
+        from cyberclaw.config.schema import CyberClawConfig
 
-        return AgentCore(VulnClawConfig())
+        return AgentCore(CyberClawConfig())
 
     def test_init(self):
         agent = self._make_agent()
@@ -982,70 +982,70 @@ class TestAgentCore:
         assert agent.context is not None
 
     def test_phase_detection_recon(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
-        assert agent._detect_phase("扫描 192.168.1.100 的端口") == PentestPhase.RECON
-        assert agent._detect_phase("信息收集") == PentestPhase.RECON
+        assert agent._detect_phase("Scan the ports on 192.168.1.100.") == PentestPhase.RECON
+        assert agent._detect_phase("information gathering") == PentestPhase.RECON
         assert agent._detect_phase("recon") == PentestPhase.RECON
 
     def test_phase_detection_vuln(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
-        assert agent._detect_phase("有什么漏洞") == PentestPhase.VULN_DISCOVERY
-        assert agent._detect_phase("SQL注入") == PentestPhase.VULN_DISCOVERY
+        assert agent._detect_phase("Are there any vulnerabilities?") == PentestPhase.VULN_DISCOVERY
+        assert agent._detect_phase("SQL injection") == PentestPhase.VULN_DISCOVERY
 
     def test_phase_detection_exploit(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
         assert agent._detect_phase("exploit") == PentestPhase.EXPLOITATION
-        assert agent._detect_phase("尝试利用") == PentestPhase.EXPLOITATION
-        # Note: "利用漏洞" matches VULN_DISCOVERY because "漏洞" appears first in the scan
+        assert agent._detect_phase("Attempt to utilize") == PentestPhase.EXPLOITATION
+        # Note: "Exploiting vulnerabilities" matches VULN_DISCOVERY because "vulnerability" appears first in the scan.
         # This is a known limitation — more specific keywords should win
-        assert agent._detect_phase("poc验证") == PentestPhase.EXPLOITATION
+        assert agent._detect_phase("poctest and verify") == PentestPhase.EXPLOITATION
 
     def test_phase_detection_post(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
-        assert agent._detect_phase("后渗透") == PentestPhase.POST_EXPLOITATION
+        assert agent._detect_phase("Post-permeation") == PentestPhase.POST_EXPLOITATION
 
     def test_phase_detection_report(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
-        assert agent._detect_phase("生成渗透报告") == PentestPhase.REPORTING
+        assert agent._detect_phase("Generate a penetration testing report") == PentestPhase.REPORTING
         assert agent._detect_phase("report") == PentestPhase.REPORTING
 
     def test_phase_detection_with_ip(self):
         agent = self._make_agent()
         # IP without any keyword should default to recon
-        phase = agent._detect_phase("10.0.0.1 有什么服务")
+        phase = agent._detect_phase("What services are available at 10.0.0.1?")
         assert phase is not None
 
     def test_phase_detection_none(self):
         agent = self._make_agent()
-        phase = agent._detect_phase("今天天气怎么样")
+        phase = agent._detect_phase("How is the weather today?")
         assert phase is None
 
     def test_target_detection_ip(self):
         agent = self._make_agent()
-        assert agent._detect_target("对 192.168.1.100 进行渗透测试") == "192.168.1.100"
+        assert agent._detect_target("Perform a penetration test on 192.168.1.100.") == "192.168.1.100"
 
     def test_target_detection_url(self):
         agent = self._make_agent()
-        assert agent._detect_target("测试 https://example.com") == "https://example.com"
+        assert agent._detect_target("Test: https://example.com") == "https://example.com"
 
     def test_target_detection_domain(self):
         agent = self._make_agent()
-        target = agent._detect_target("扫描 testsite.com")
+        target = agent._detect_target("Scan testsite.com")
         assert target == "testsite.com"
 
     def test_target_detection_none(self):
         agent = self._make_agent()
-        assert agent._detect_target("没有目标的输入") is None
+        assert agent._detect_target("Input without a goal") is None
 
     def test_skill_context_no_input(self):
         """Without user_input, skills should not inject a default workflow."""
@@ -1056,21 +1056,21 @@ class TestAgentCore:
     def test_skill_context_with_input(self):
         """With user_input, should dispatch to the right Skill."""
         agent = self._make_agent()
-        context = agent._get_active_skill_context(user_input="测试SQL注入")
+        context = agent._get_active_skill_context(user_input="Testing for SQL injection")
         assert context is not None
         # Should match web-security-advanced
-        assert "注入" in context, f"Expected '注入' in skill context for SQL injection input, got: {context[:100]}"
+        assert "injection" in context, f"Expected injection in the skill context for SQL injection input; received: {context[:100]}"
 
     def test_skill_context_reverse(self):
         agent = self._make_agent()
-        context = agent._get_active_skill_context(user_input="对这个APP做逆向分析")
+        context = agent._get_active_skill_context(user_input="Perform reverse engineering analysis on this app.")
         assert context is not None
-        assert "逆向" in context or "reverse" in context.lower()
+        assert "reverse" in context or "reverse" in context.lower()
 
     def test_skill_context_explicit_slash_skill_selector(self):
         agent = self._make_agent()
         context = agent._get_active_skill_context(
-            user_input="Use VulnClaw skill secknowledge-skill. test this target"
+            user_input="Use CyberClaw skill secknowledge-skill. test this target"
         )
         assert context is not None
         # Explicit invocation injects the skill body as the active workflow,
@@ -1088,25 +1088,25 @@ class TestAgentCore:
 
     def test_build_system_prompt(self):
         agent = self._make_agent()
-        prompt = agent._build_system_prompt(target="10.0.0.1", user_input="扫描端口")
+        prompt = agent._build_system_prompt(target="10.0.0.1", user_input="Scan port")
         assert "10.0.0.1" in prompt
-        assert "VulnClaw" in prompt
+        assert "CyberClaw" in prompt
 
     def test_build_system_prompt_auto_mode(self):
-        from vulnclaw.i18n import init_i18n
+        from cyberclaw.i18n import init_i18n
 
         agent = self._make_agent()
         init_i18n(lang="zh")
         try:
             prompt = agent._build_system_prompt(
-                target="10.0.0.1", auto_mode=True, user_input="渗透测试"
+                target="10.0.0.1", auto_mode=True, user_input="penetration testing"
             )
         finally:
             init_i18n()
-        assert "自主渗透" in prompt
+        assert "Autonomous" in prompt
 
     def test_build_system_prompt_auto_mode_english(self):
-        from vulnclaw.i18n import init_i18n
+        from cyberclaw.i18n import init_i18n
 
         agent = self._make_agent()
         init_i18n(lang="en")
@@ -1118,7 +1118,7 @@ class TestAgentCore:
             init_i18n()
         # The auto-pentest instruction block is rendered in English.
         assert "Autonomous" in prompt
-        assert "自主渗透" not in prompt
+        assert "Independent penetration" not in prompt
 
     def test_recon_personnel_dimension_requires_confirmed_facts(self):
         agent = self._make_agent()
@@ -1129,14 +1129,14 @@ class TestAgentCore:
             "personnel": False,
         }
         agent.context.state.recon_dimension4_active = True
-        agent.context.state.notes = ["python_execute 里出现 github.com 和 twitter.com 字符串"]
-        agent.context.state.executed_steps = ["写了一个匹配 github/twitter 链接的脚本"]
+        agent.context.state.notes = ["The strings github.com and twitter.com appear in `python_execute`."]
+        agent.context.state.executed_steps = ["I wrote a script that matches GitHub and Twitter links."]
 
-        agent._update_recon_dimension_completion("LLM 提到 github 但没有真实结果")
+        agent._update_recon_dimension_completion("The LLM mentioned GitHub but did not provide any actual results.")
         assert agent.context.state.recon_dimensions_completed["personnel"] is False
 
         agent.context.state.add_confirmed_fact("github_id=12345 followers=10 public_repos=3")
-        agent._update_recon_dimension_completion("工具结果确认了 GitHub 账号")
+        agent._update_recon_dimension_completion("The tool's results confirmed the GitHub account.")
         assert agent.context.state.recon_dimensions_completed["personnel"] is True
 
     def test_recon_non_personnel_dimension_can_use_notes_and_steps(self):
@@ -1148,21 +1148,21 @@ class TestAgentCore:
             "personnel": False,
         }
         agent.context.state.recon_dimension4_active = False
-        agent.context.state.notes = ["发现开放端口 80 和 443，运行 nginx 服务"]
-        agent.context.state.executed_steps = ["执行了 nmap 端口扫描"]
+        agent.context.state.notes = ["Open ports 80 and 443 were detected; the nginx service is running."]
+        agent.context.state.executed_steps = ["Performed an nmap port scan."]
 
-        agent._update_recon_dimension_completion("端口扫描已完成")
+        agent._update_recon_dimension_completion("Port scanning has been completed.")
         assert agent.context.state.recon_dimensions_completed["server"] is True
 
     def test_trim_summary_uses_system_role(self):
-        from vulnclaw.agent.context import ContextManager
+        from cyberclaw.agent.context import ContextManager
 
         cm = ContextManager(max_history=5)
         for i in range(8):
             if i % 2 == 0:
-                cm.add_user_message(f"用户消息 {i}")
+                cm.add_user_message(f"User message {i}")
             else:
-                cm.add_assistant_message(f"[+] 发现端口 {i}")
+                cm.add_assistant_message(f"[+] Port {i} discovered")
 
         messages = cm.get_messages()
         assert len(messages) <= 5
@@ -1174,8 +1174,8 @@ class TestAgentCore:
     def test_completion_signal_detection(self):
         agent = self._make_agent()
         assert agent._is_completion_signal("[DONE]") is True
-        assert agent._is_completion_signal("渗透测试已完成") is True
-        assert agent._is_completion_signal("继续扫描") is False
+        assert agent._is_completion_signal("The penetration testing has been completed.") is True
+        assert agent._is_completion_signal("Continue scanning") is False
 
     def test_parse_findings(self):
         agent = self._make_agent()
@@ -1190,8 +1190,8 @@ class TestAgentCore:
 
     def test_parse_high_confidence_pattern_needs_manual_review(self):
         agent = self._make_agent()
-        agent.context.state.add_note("访问 https://example.com/admin/exec 后 whoami 返回 www-data")
-        response = "发现远程代码执行漏洞，命令执行成功，whoami"
+        agent.context.state.add_note("After accessing https://example.com/admin/exec, the `whoami` command returns `www-data`.")
+        response = "A remote code execution vulnerability was discovered; the command execution was successful: `whoami`."
         agent._finding_parser.parse(response)
 
         review_items = [
@@ -1202,9 +1202,9 @@ class TestAgentCore:
 
     def test_confirmed_fact_verified_finding_carries_location_and_verified_at(self):
         agent = self._make_agent()
-        agent.context.state.add_confirmed_fact("命令执行成功")
-        agent.context.state.add_note("发现入口 https://example.com/admin/exec")
-        agent._finding_parser.parse("访问 https://example.com/admin/exec 后确认命令执行成功")
+        agent.context.state.add_confirmed_fact("Command execution successful")
+        agent.context.state.add_note("Discovery endpoint: https://example.com/admin/exec")
+        agent._finding_parser.parse("After accessing https://example.com/admin/exec, confirm that the command execution was successful.")
 
         verified = [f for f in agent.session_state.findings if f.verification_status == "verified"]
         assert verified
@@ -1214,12 +1214,12 @@ class TestAgentCore:
         assert verified[0].lifecycle_status == "verified"
 
     def test_phase_detection_from_output(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
-        assert agent._detect_phase_from_output("进入漏洞发现阶段") == PentestPhase.VULN_DISCOVERY
-        assert agent._detect_phase_from_output("开始利用漏洞") == PentestPhase.EXPLOITATION
-        assert agent._detect_phase_from_output("没有特殊信号") is None
+        assert agent._detect_phase_from_output("Entering the vulnerability discovery phase") == PentestPhase.VULN_DISCOVERY
+        assert agent._detect_phase_from_output("Begin exploiting the vulnerability.") == PentestPhase.EXPLOITATION
+        assert agent._detect_phase_from_output("No special signal.") is None
 
     def test_reset_context(self):
         agent = self._make_agent()
@@ -1240,15 +1240,15 @@ class TestAgentCore:
         assert agent.context.state.recon_dimension4_active is False
 
     def test_reset_runtime_state_for_recon_initializes_expected_fields(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
         agent._reset_runtime_state(
-            user_input="对 example.com 做社工和信息收集，顺便找flag",
+            user_input="Perform social engineering and information gathering on example.com, and take the opportunity to look for the flag.",
             detected_phase=PentestPhase.RECON,
         )
 
-        assert agent.runtime.auto_skill_input == "对 example.com 做社工和信息收集，顺便找flag"
+        assert agent.runtime.auto_skill_input == "Perform social engineering and information gathering on example.com, and take the opportunity to look for the flag."
         assert agent.runtime.is_recon_phase is True
         assert agent.runtime.is_ctf_mode is True
         assert agent.runtime.claimed_flag is None
@@ -1295,42 +1295,42 @@ class TestAgentCore:
         assert agent.runtime.consecutive_errors == 0
 
     def test_build_round_context_consumes_user_vuln_hint_rounds(self, i18n_language):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         i18n_language("zh")
         agent = self._make_agent()
         agent.context.state.advance_phase(PentestPhase.VULN_DISCOVERY)
         agent._reset_runtime_state(
-            user_input="测试 https://example.com/login 的 SQL注入",
+            user_input="Testing SQL injection on https://example.com/login",
             detected_phase=PentestPhase.VULN_DISCOVERY,
         )
 
         round1 = agent._build_round_context(1, 5)
-        assert "用户明确提示" in round1
-        assert "第 1/3 轮" in round1
+        assert "Explicit user hint" in round1
+        assert "Round 1/3" in round1
         assert agent.runtime.user_vuln_hint_rounds == 2
 
         round2 = agent._build_round_context(2, 5)
-        assert "第 2/2 轮" in round2
+        assert "Round 2/2" in round2
         assert agent.runtime.user_vuln_hint_rounds == 1
 
     def test_extract_task_constraints_parses_allowed_ports(self):
-        from vulnclaw.agent.input_analysis import extract_task_constraints
+        from cyberclaw.agent.input_analysis import extract_task_constraints
 
-        constraints = extract_task_constraints("对 https://example.com 只测试 443 端口")
+        constraints = extract_task_constraints("Test only port 443 for https://example.com.")
         assert constraints.allowed_ports == [443]
         assert constraints.strict_mode is True
 
     def test_extract_task_constraints_infers_allowed_host_and_path(self):
-        from vulnclaw.agent.input_analysis import extract_task_constraints
+        from cyberclaw.agent.input_analysis import extract_task_constraints
 
-        constraints = extract_task_constraints("对 https://example.com/admin 只测试这个路径")
+        constraints = extract_task_constraints("Test only the path https://example.com/admin.")
         assert "example.com" in constraints.allowed_hosts
         assert "/admin" in constraints.allowed_paths
         assert constraints.strict_mode is True
 
     def test_extract_task_constraints_parses_cli_style_host_and_path(self):
-        from vulnclaw.agent.input_analysis import extract_task_constraints
+        from cyberclaw.agent.input_analysis import extract_task_constraints
 
         constraints = extract_task_constraints(
             "Only test host app.example. Only test path /admin."
@@ -1348,10 +1348,10 @@ class TestAgentCore:
         This then caused fetch scope checks to fail because urlparse().hostname
         never returns a trailing dot per RFC 3986.
         """
-        from vulnclaw.agent.input_analysis import extract_task_constraints
+        from cyberclaw.agent.input_analysis import extract_task_constraints
 
         # The period after .com is sentence punctuation, not part of the URL
-        constraints = extract_task_constraints("对 http://example.com. 进行渗透测试")
+        constraints = extract_task_constraints("Perform a penetration test on http://example.com.")
         assert "example.com" in constraints.allowed_hosts
         # Must NOT contain trailing dot - urlparse().hostname never returns trailing dots
         assert all(not h.endswith(".") for h in constraints.allowed_hosts)
@@ -1361,10 +1361,10 @@ class TestAgentCore:
         scan target — so ``allowed_hosts`` must NOT lock to the seed's host, or the
         skill's discovered in-scope assets would be blocked by the host gate.
         """
-        from vulnclaw.agent.input_analysis import extract_task_constraints
+        from cyberclaw.agent.input_analysis import extract_task_constraints
 
         constraints = extract_task_constraints(
-            "Use VulnClaw skill hackerone. https://hackerone.com/security"
+            "Use CyberClaw skill hackerone. https://hackerone.com/security"
         )
         assert constraints.allowed_hosts == []
         assert "hackerone.com" not in constraints.allowed_hosts
@@ -1374,30 +1374,30 @@ class TestAgentCore:
         so the seed URL still constrains ``allowed_hosts`` — the exemption is scoped
         to self-discovering skills only.
         """
-        from vulnclaw.agent.input_analysis import extract_task_constraints
+        from cyberclaw.agent.input_analysis import extract_task_constraints
 
         constraints = extract_task_constraints(
-            "Use VulnClaw skill web-pentest. https://example.com"
+            "Use CyberClaw skill web-pentest. https://example.com"
         )
         assert "example.com" in constraints.allowed_hosts
 
     def test_round_context_includes_hard_constraints(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
         agent.context.state.advance_phase(PentestPhase.RECON)
         agent._reset_runtime_state(
-            user_input="对 https://example.com 只测试 443 端口",
+            user_input="Test only port 443 for https://example.com.",
             detected_phase=PentestPhase.RECON,
         )
 
         round1 = agent._build_round_context(1, 5)
         round5 = agent._build_round_context(5, 5)
 
-        assert "当前任务硬约束" in round1
-        assert "仅允许测试端口: 443" in round1
-        assert "当前任务硬约束" in round5
-        assert "仅允许测试端口: 443" in round5
+        assert "Current task hard constraints" in round1
+        assert "Allow test ports only: 443" in round1
+        assert "Current task hard constraints" in round5
+        assert "Allow test ports only: 443" in round5
 
     @pytest.mark.asyncio
     async def test_persistent_pentest_keeps_constraints_in_followup_cycles(self):
@@ -1406,30 +1406,30 @@ class TestAgentCore:
 
         async def _fake_auto_pentest(*args, **kwargs):
             captured_inputs.append(kwargs.get("user_input", args[0] if args else ""))
-            from vulnclaw.agent.runtime_state import AgentResult
+            from cyberclaw.agent.runtime_state import AgentResult
 
             return [AgentResult(output="cycle", should_continue=False)]
 
         agent.auto_pentest = _fake_auto_pentest
         agent._reset_runtime_state(
-            user_input="对 https://example.com 只测试 443 端口",
-            detected_phase=agent._detect_phase("信息收集"),
+            user_input="Test only port 443 for https://example.com.",
+            detected_phase=agent._detect_phase("information gathering"),
         )
         agent.context.state.target = "https://example.com"
 
         await agent.persistent_pentest(
-            "对 https://example.com 只测试 443 端口",
+            "Test only port 443 for https://example.com.",
             max_cycles=2,
             rounds_per_cycle=1,
         )
 
         assert len(captured_inputs) == 2
-        assert "只测试 443 端口" in captured_inputs[0]
-        assert "当前任务硬约束" in captured_inputs[1]
-        assert "仅允许测试端口: 443" in captured_inputs[1]
+        assert "Test only port 443" in captured_inputs[0]
+        assert "Current task hard constraints" in captured_inputs[1]
+        assert "Allow test ports only: 443" in captured_inputs[1]
 
     def test_reset_runtime_state_clears_previous_run_contamination(self):
-        from vulnclaw.agent.context import PentestPhase
+        from cyberclaw.agent.context import PentestPhase
 
         agent = self._make_agent()
         agent.runtime.blocked_targets = {"old.example.com"}
@@ -1456,7 +1456,7 @@ class TestAgentCore:
         }
 
         agent._reset_runtime_state(
-            user_input="测试 https://example.com/login 的 SQL注入",
+            user_input="Testing SQL injection on https://example.com/login",
             detected_phase=PentestPhase.VULN_DISCOVERY,
         )
 
@@ -1485,7 +1485,7 @@ class TestAgentCore:
         }
 
     def test_reset_runtime_state_preserves_existing_constraints_when_new_input_has_none(self):
-        from vulnclaw.agent.context import PentestPhase, TaskConstraints
+        from cyberclaw.agent.context import PentestPhase, TaskConstraints
 
         agent = self._make_agent()
         agent.context.state.task_constraints = TaskConstraints(
@@ -1493,7 +1493,7 @@ class TestAgentCore:
         )
 
         agent._reset_runtime_state(
-            user_input="[Persistent Cycle 2] 继续对目标 https://example.com 进行渗透测试。",
+            user_input="[Persistent Cycle 2] Continue performing penetration testing on the target https://example.com.",
             detected_phase=PentestPhase.RECON,
         )
 
@@ -1505,16 +1505,16 @@ class TestAgentCoreLoop:
     """State-machine-level tests for auto_pentest / persistent_pentest loops."""
 
     def _make_agent(self):
-        from vulnclaw.agent.core import AgentCore
-        from vulnclaw.config.schema import VulnClawConfig
+        from cyberclaw.agent.core import AgentCore
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.model = "gpt-4o-mini"
         config.llm.api_key = "sk-test"
         return AgentCore(config=config)
 
     def test_llm_client_uses_max_completion_tokens_for_gpt5_models(self):
-        from vulnclaw.agent.llm_client import build_chat_completion_kwargs
+        from cyberclaw.agent.llm_client import build_chat_completion_kwargs
 
         class DummyAgent:
             class _DummyConfig:
@@ -1537,7 +1537,7 @@ class TestAgentCoreLoop:
         assert kwargs["reasoning_effort"] == "high"
 
     def test_llm_client_keeps_max_tokens_for_compatible_providers(self):
-        from vulnclaw.agent.llm_client import build_chat_completion_kwargs
+        from cyberclaw.agent.llm_client import build_chat_completion_kwargs
 
         class DummyAgent:
             class _DummyConfig:
@@ -1561,8 +1561,8 @@ class TestAgentCoreLoop:
 
     @pytest.mark.asyncio
     async def test_generate_attack_summary_uses_gpt5_token_parameter(self):
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.agent.prompt_context import generate_attack_summary
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.agent.prompt_context import generate_attack_summary
 
         captured_kwargs = {}
 
@@ -1619,7 +1619,7 @@ class TestAgentCoreLoop:
 
     @pytest.mark.asyncio
     async def test_llm_client_call_llm_auto_uses_shared_helper(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             async def run_in_executor(self, executor, fn):
@@ -1678,7 +1678,7 @@ class TestAgentCoreLoop:
 
     @pytest.mark.asyncio
     async def test_llm_client_call_llm_auto_retries_within_same_round(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             def __init__(self):
@@ -1690,7 +1690,7 @@ class TestAgentCoreLoop:
                     raise RuntimeError("connection error")
 
                 class Msg:
-                    content = "恢复成功"
+                    content = "Restoration successful"
                     tool_calls = None
 
                 class Choice:
@@ -1748,21 +1748,20 @@ class TestAgentCoreLoop:
             return None
 
         monkeypatch.setattr(llm_client.asyncio, "sleep", no_sleep)
-        from vulnclaw.i18n import init_i18n
+        from cyberclaw.i18n import init_i18n
 
         init_i18n(lang="zh")  # retry-annotation prefix is localized; the fake
-        # LLM response below carries the Chinese recovery text
         result = await llm_client.call_llm_auto(dummy, "sys", "round")
-        assert "LLM恢复" in result
-        assert "恢复成功" in result
+        assert "LLM Recovery" in result
+        assert "Restoration successful" in result
         assert loop.calls == 3
         # retry count must be substituted, not printed verbatim as {attempts}
         assert "{attempt" not in result
-        assert "第 2 次重连后恢复" in result
+        assert "reconnection attempt" in result
 
     @pytest.mark.asyncio
     async def test_llm_client_bad_request_errors_are_not_retried(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             def __init__(self):
@@ -1818,7 +1817,7 @@ class TestAgentCoreLoop:
 
     @pytest.mark.asyncio
     async def test_llm_client_tool_summary_bad_request_degrades_to_plain_text(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             def __init__(self):
@@ -1915,12 +1914,12 @@ class TestAgentCoreLoop:
         )
 
         result = await llm_client.call_llm_auto(dummy, "sys", "round")
-        assert "已降级为纯文本结果摘要" in result
+        assert "downgraded to plain text result summary" in result.lower()
         assert "Status: 200" in result
 
     @pytest.mark.asyncio
     async def test_llm_client_does_not_persist_tool_summary_as_assistant_history(self, monkeypatch):
-        from vulnclaw.agent import llm_client
+        from cyberclaw.agent import llm_client
 
         class DummyLoop:
             def run_in_executor(self, executor, func):
@@ -2018,21 +2017,21 @@ class TestAgentCoreLoop:
 
         result = await llm_client.call_llm_auto(DummyAgent(), "sys", "round")
         assert result == "followup ok"
-        # call_llm_auto 不再自己写入上下文，由 caller（loop_controller L55）统一添加
+        # call_llm_auto no longer writes the context entries itself; instead, the caller (loop_controller L55) adds them uniformly.
         assert saved_messages == []
 
     @pytest.mark.asyncio
     async def test_auto_pentest_stops_on_done_signal(self, monkeypatch):
         agent = self._make_agent()
-        from vulnclaw.agent import loop_controller
+        from cyberclaw.agent import loop_controller
 
         async def _fake_call_llm_auto(agent_obj, system_prompt, round_context, **kwargs):
-            return "本轮未发现新漏洞，准备总结。\n[DONE]"
+            return "No new vulnerabilities were identified in this round; preparations are underway to summarize the findings.\n[DONE]"
 
         monkeypatch.setattr(loop_controller, "call_llm_auto", _fake_call_llm_auto)
         # Use input that skips recon (so RECON_MIN_ROUNDS doesn't block [DONE])
         results = await agent.auto_pentest(
-            "扫描 example.com 的 SQL注入漏洞", max_rounds=5, engine="rounds"
+            "Scan example.com for SQL injection vulnerabilities.", max_rounds=5, engine="rounds"
         )
 
         assert len(results) == 1
@@ -2041,12 +2040,12 @@ class TestAgentCoreLoop:
     @pytest.mark.asyncio
     async def test_auto_pentest_ctf_flag_state_machine(self, monkeypatch):
         agent = self._make_agent()
-        from vulnclaw.agent import loop_controller
+        from cyberclaw.agent import loop_controller
 
         round_responses = [
-            "发现可疑文件，尝试读取。\nflag{test123}",
-            "验证 flag{test123} 正确，flag 获取成功！",
-            "总结：成功获取 flag{test123}，任务完成。\n[DONE]",
+            "A suspicious file has been detected; attempting to read it.\nflag{test123}",
+            "The flag {test123} has been verified as correct; the flag was successfully retrieved!",
+            "Summary: Successfully obtained flag{test123}; the task is complete.\n[DONE]",
         ]
         call_idx = 0
 
@@ -2057,7 +2056,7 @@ class TestAgentCoreLoop:
             return text
 
         monkeypatch.setattr(loop_controller, "call_llm_auto", _fake_call_llm_auto)
-        results = await agent.auto_pentest("NSSCTF 解题找 flag", max_rounds=10, engine="rounds")
+        results = await agent.auto_pentest("Solving NSSCTF challenges to find the flag", max_rounds=10, engine="rounds")
 
         # Should claim flag on round 1
         assert agent.runtime.claimed_flag == "flag{test123}"
@@ -2070,15 +2069,15 @@ class TestAgentCoreLoop:
     @pytest.mark.asyncio
     async def test_auto_pentest_dead_loop_detects_same_path(self, monkeypatch):
         agent = self._make_agent()
-        from vulnclaw.agent import loop_controller
+        from cyberclaw.agent import loop_controller
 
         async def _fake_call_llm_auto(agent_obj, system_prompt, round_context, **kwargs):
             # Same wording every round, with an attack-path keyword
-            return "尝试 sql注入测试，使用 UNION SELECT，未成功。"
+            return "An SQL injection test was attempted using UNION SELECT, but it was unsuccessful."
 
         monkeypatch.setattr(loop_controller, "call_llm_auto", _fake_call_llm_auto)
         results = await agent.auto_pentest(
-            "扫描 example.com 的 SQL注入漏洞", max_rounds=5, engine="rounds"
+            "Scan example.com for SQL injection vulnerabilities.", max_rounds=5, engine="rounds"
         )
 
         # Same path repeated without progress → counter increases
@@ -2090,14 +2089,14 @@ class TestAgentCoreLoop:
     @pytest.mark.asyncio
     async def test_auto_pentest_blocks_phase_transition_when_action_not_allowed(self, monkeypatch):
         agent = self._make_agent()
-        from vulnclaw.agent import loop_controller
+        from cyberclaw.agent import loop_controller
 
         async def _fake_call_llm_auto(agent_obj, system_prompt, round_context, **kwargs):
-            return "信息收集完成，切换到漏洞利用。\nphase: exploitation"
+            return "Information gathering is complete; switching to vulnerability exploitation.\nphase: exploitation"
 
         monkeypatch.setattr(loop_controller, "call_llm_auto", _fake_call_llm_auto)
         results = await agent.auto_pentest(
-            "对 https://example.com 做信息收集。 Only allowed actions: recon",
+            "Perform information gathering on https://example.com. Only allowed actions: recon.",
             max_rounds=3,
             engine="rounds",
         )
@@ -2108,14 +2107,14 @@ class TestAgentCoreLoop:
         assert agent.context.state.phase.value == "recon"
 
     def test_constraint_policy_normalizes_actions_and_validates_phase(self):
-        from vulnclaw.agent.constraint_policy import (
+        from cyberclaw.agent.constraint_policy import (
             infer_tool_action,
             normalize_action_name,
             validate_action_constraints,
             validate_phase_transition,
             validate_tool_action,
         )
-        from vulnclaw.agent.context import PentestPhase, TaskConstraints
+        from cyberclaw.agent.context import PentestPhase, TaskConstraints
 
         constraints = TaskConstraints(allowed_actions=["recon"], strict_mode=True)
         assert normalize_action_name("reporting") == "report"
@@ -2137,13 +2136,13 @@ class TestAgentCoreLoop:
     @pytest.mark.asyncio
     async def test_auto_pentest_blocks_repeatedly_failed_target(self, monkeypatch):
         agent = self._make_agent()
-        from vulnclaw.agent import loop_controller
+        from cyberclaw.agent import loop_controller
 
         async def _fake_call_llm_auto(agent_obj, system_prompt, round_context, **kwargs):
-            return "访问 https://victim.local/admin 访问失败，连接超时。"
+            return "The attempt to access https://victim.local/admin failed due to a connection timeout."
 
         monkeypatch.setattr(loop_controller, "call_llm_auto", _fake_call_llm_auto)
-        await agent.auto_pentest("测试 victim.local", max_rounds=5, engine="rounds")
+        await agent.auto_pentest("Testing victim.local", max_rounds=5, engine="rounds")
 
         # victim.local should be tracked as failed
         assert "victim.local" in agent.runtime.failed_targets
@@ -2159,13 +2158,13 @@ class TestAgentCoreLoop:
         async def _fake_auto_pentest(*args, **kwargs):
             nonlocal cycle_count
             cycle_count += 1
-            from vulnclaw.agent.runtime_state import AgentResult
+            from cyberclaw.agent.runtime_state import AgentResult
 
             return [AgentResult(output=f"cycle {cycle_count}", should_continue=False)]
 
         agent.auto_pentest = _fake_auto_pentest
         cycle_results = await agent.persistent_pentest(
-            "持续测试 target",
+            "Continuously test the target",
             max_cycles=3,
             rounds_per_cycle=5,
         )

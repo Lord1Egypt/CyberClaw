@@ -1,4 +1,4 @@
-"""Tests for the team role registry and hard tool allow-list (vulnclaw.agent.roles)."""
+"""Tests for the team role registry and hard tool allow-list (cyberclaw.agent.roles)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from vulnclaw.agent.builtin_tools import execute_mcp_tool
-from vulnclaw.agent.roles import (
+from cyberclaw.agent.builtin_tools import execute_mcp_tool
+from cyberclaw.agent.roles import (
     ROLE_REGISTRY,
     filter_tools_for_role,
     get_role,

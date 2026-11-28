@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from vulnclaw.agent.context import ContextManager
-from vulnclaw.agent.context_budget import build_context_budget, prepare_context
-from vulnclaw.agent.token_counter import group_messages, truncate_message_groups
-from vulnclaw.config.schema import VulnClawConfig
-from vulnclaw.config.settings import _merge_config
+from cyberclaw.agent.context import ContextManager
+from cyberclaw.agent.context_budget import build_context_budget, prepare_context
+from cyberclaw.agent.token_counter import group_messages, truncate_message_groups
+from cyberclaw.config.schema import CyberClawConfig
+from cyberclaw.config.settings import _merge_config
 
 
 def _agent(*, window: int = 900, max_tokens: int = 100):
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.llm.max_context_tokens = window
     config.llm.max_tokens = max_tokens
     config.session.context_auto_compact = True
@@ -120,7 +120,7 @@ def test_disabled_auto_compaction_preserves_history_until_hard_limit():
 
 def test_legacy_solve_compaction_settings_migrate_to_global_policy():
     config = _merge_config(
-        VulnClawConfig(),
+        CyberClawConfig(),
         {
             "session": {
                 "solve_auto_compact": False,
@@ -135,7 +135,7 @@ def test_legacy_solve_compaction_settings_migrate_to_global_policy():
 
 def test_new_context_settings_take_precedence_over_legacy_aliases():
     config = _merge_config(
-        VulnClawConfig(),
+        CyberClawConfig(),
         {
             "session": {
                 "solve_auto_compact": False,

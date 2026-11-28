@@ -13,13 +13,13 @@ narrow double.
 
 from __future__ import annotations
 
-from vulnclaw.agent.agent_context import AgentContext
-from vulnclaw.agent.core import AgentCore
-from vulnclaw.config.schema import VulnClawConfig
+from cyberclaw.agent.agent_context import AgentContext
+from cyberclaw.agent.core import AgentCore
+from cyberclaw.config.schema import CyberClawConfig
 
 
 def test_agent_core_satisfies_agent_context() -> None:
-    agent = AgentCore(VulnClawConfig())
+    agent = AgentCore(CyberClawConfig())
     assert isinstance(agent, AgentContext)
 
 

@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import pytest
 
-from vulnclaw.agent import loop_controller
-from vulnclaw.agent.core import AgentCore
-from vulnclaw.agent.runtime_state import AgentResult
-from vulnclaw.config.schema import VulnClawConfig
+from cyberclaw.agent import loop_controller
+from cyberclaw.agent.core import AgentCore
+from cyberclaw.agent.runtime_state import AgentResult
+from cyberclaw.config.schema import CyberClawConfig
 
 
 def _agent(tmp_path) -> AgentCore:
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.session.output_dir = tmp_path
     return AgentCore(config)
 
@@ -50,7 +50,7 @@ async def test_persistent_pentest_localizes_cycle_narration_and_report_errors(
     monkeypatch.setattr(agent, "auto_pentest", fake_auto_pentest)
     monkeypatch.setattr(agent, "_generate_attack_summary", fake_summary)
     monkeypatch.setattr(
-        "vulnclaw.report.generator.generate_persistent_cycle_report", fail_report
+        "cyberclaw.report.generator.generate_persistent_cycle_report", fail_report
     )
 
     i18n_language("en")

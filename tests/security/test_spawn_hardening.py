@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from vulnclaw.agent.builtin_tools import (
+from cyberclaw.agent.builtin_tools import (
     _kill_process_tree,
     _shell_argv,
     _spawn_captured,
@@ -94,7 +94,7 @@ class TestShellArgvHardening:
 @posix_only
 class TestTreeKill:
     def test_timeout_kills_whole_tree_quickly(self):
-        marker = "vulnclaw-tree-kill-marker"
+        marker = "cyberclaw-tree-kill-marker"
         # Child forks a grandchild that would outlive a naive single-pid kill.
         script = f'sleep 30 & echo {marker} & wait'
         started = time.monotonic()
@@ -175,7 +175,7 @@ class TestWindowsTreeKill:
         return re.search(rf"\b{pid}\b", result.stdout) is not None
 
     def test_job_object_kills_descendants_without_taskkill(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         original_run = subprocess.run
 
@@ -196,7 +196,7 @@ class TestWindowsTreeKill:
             )
 
     def test_taskkill_fallback_when_job_creation_fails(self, monkeypatch):
-        import vulnclaw.agent.builtin_tools as builtin_tools
+        import cyberclaw.agent.builtin_tools as builtin_tools
 
         monkeypatch.setattr(builtin_tools, "_create_windows_kill_job", lambda proc: None)
         _, output, _, timed_out = self._spawn_parent_and_child()

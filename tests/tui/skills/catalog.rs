@@ -1,7 +1,7 @@
-use vulnclaw_tui::skills::catalog::skill_tree;
+use cyberclaw_tui::skills::catalog::skill_tree;
 
 #[test]
-fn exposes_vulnclaw_workflow_as_parent_nodes() {
+fn exposes_cyberclaw_workflow_as_parent_nodes() {
     let skills = skill_tree();
 
     assert_eq!(skills.len(), 4);

@@ -1,4 +1,4 @@
-name: "🚀 Feature Request / 功能建议"
+name: "🚀 Feature Request"
 description: "Suggest a new penetration skill or scan orchestration tool"
 title: "[Feature]: "
 labels: ["enhancement"]
@@ -6,11 +6,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        We are happy to receive suggestions to make VulnClaw a better automated agent.
+        We are happy to receive suggestions to make CyberClaw a better automated agent.
   - type: textarea
     id: details
     attributes:
-      label: "Proposed Feature Details / 功能详情"
+      label: "Proposed Feature Details"
       description: "What new scanning skill or orchestration step should be added?"
       placeholder: "Add support for Nmap vulnerability script scanning..."
     validations:

@@ -1,8 +1,8 @@
-"""Tests for the CTF flag state machine (vulnclaw.agent.ctf_mode)."""
+"""Tests for the CTF flag state machine (cyberclaw.agent.ctf_mode)."""
 
 from __future__ import annotations
 
-from vulnclaw.agent.ctf_mode import detect_flag_claim, update_ctf_state
+from cyberclaw.agent.ctf_mode import detect_flag_claim, update_ctf_state
 
 
 class _Runtime:
@@ -56,7 +56,7 @@ class TestUpdateCtfState:
     def test_explicit_verification_marker_verifies(self):
         agent = _Agent()
         agent.runtime.claimed_flag = "flag{x}"
-        update_ctf_state(agent, "flag 验证成功", result_should_continue=True)
+        update_ctf_state(agent, "Flag verification successful", result_should_continue=True)
         assert agent.runtime.flag_verified is True
 
     def test_flag_seen_in_two_notes_verifies(self):

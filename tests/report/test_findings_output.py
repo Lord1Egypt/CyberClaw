@@ -1,6 +1,6 @@
 """Tests for structured findings output — findings.json + SARIF 2.1.0 emitter.
 
-Drives the public seams of vulnclaw/report/findings_output.py and asserts on the
+Drives the public seams of cyberclaw/report/findings_output.py and asserts on the
 observable artifact shape:
 - inclusion gate: only verification_status == "verified" reaches the verified set
   and SARIF; rejected/candidate present in findings.json but excluded from SARIF,
@@ -12,8 +12,8 @@ observable artifact shape:
 
 import json
 
-from vulnclaw.agent.context import EvidenceRef, SessionState, VulnerabilityFinding
-from vulnclaw.report.findings_output import (
+from cyberclaw.agent.context import EvidenceRef, SessionState, VulnerabilityFinding
+from cyberclaw.report.findings_output import (
     build_findings_document,
     is_report_included,
     to_sarif,
@@ -93,7 +93,7 @@ class TestFindingsDocument:
         doc = build_findings_document(session)
 
         assert doc["schema_version"] == "1.0"
-        assert doc["tool"]["name"] == "VulnClaw"
+        assert doc["tool"]["name"] == "CyberClaw"
         assert doc["target"] == "https://shop.example.com"
 
         # findings.json carries ALL findings, including rejected/candidate.
@@ -152,7 +152,7 @@ class TestSarifShape:
         assert sarif["$schema"].endswith("sarif-2.1.0.json")
         assert isinstance(sarif["runs"], list) and len(sarif["runs"]) == 1
         driver = sarif["runs"][0]["tool"]["driver"]
-        assert driver["name"] == "VulnClaw"
+        assert driver["name"] == "CyberClaw"
         assert isinstance(driver["rules"], list) and driver["rules"]
         # every result references a rule that exists
         rule_ids = {r["id"] for r in driver["rules"]}
@@ -178,7 +178,7 @@ class TestSarifShape:
         anchor = sarif["runs"][0]["results"][0]["locations"][0]["physicalLocation"][
             "artifactLocation"
         ]["uri"]
-        assert anchor.startswith("vulnclaw://")
+        assert anchor.startswith("cyberclaw://")
 
     def test_code_finding_uses_physical_location_and_region(self):
         sarif = to_sarif([_code_finding()])
@@ -263,7 +263,7 @@ class TestWriteArtifacts:
         assert "Bogus XSS" not in result_titles
 
     def test_generate_report_emits_findings_dir(self, tmp_path):
-        from vulnclaw.report.generator import generate_report
+        from cyberclaw.report.generator import generate_report
 
         session = _make_mixed_session()
         generate_report(session, str(tmp_path / "report.md"))
@@ -271,7 +271,7 @@ class TestWriteArtifacts:
         assert (tmp_path / "findings" / "findings.sarif").exists()
 
     def test_persistent_cycle_report_emits_findings_dir(self, tmp_path):
-        from vulnclaw.report.generator import generate_persistent_cycle_report
+        from cyberclaw.report.generator import generate_persistent_cycle_report
 
         session = _make_mixed_session()
         generate_persistent_cycle_report(

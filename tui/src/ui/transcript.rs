@@ -19,7 +19,7 @@ pub fn build_lines(app: &App) -> Vec<Line<'static>> {
         .map(|item| {
             let label = match item.kind {
                 TranscriptKind::User => "You  ",
-                TranscriptKind::System => "VulnClaw  ",
+                TranscriptKind::System => "CyberClaw  ",
                 TranscriptKind::Status => "Status  ",
                 TranscriptKind::Log => "Log  ",
                 TranscriptKind::Reasoning => "Thinking  ",

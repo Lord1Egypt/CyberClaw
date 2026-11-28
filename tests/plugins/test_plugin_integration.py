@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from vulnclaw.config.schema import SessionConfig, VulnClawConfig
-from vulnclaw.plugins import (
+from cyberclaw.config.schema import CyberClawConfig, SessionConfig
+from cyberclaw.plugins import (
     PluginContext,
     PluginResult,
     PluginRuntime,
@@ -31,7 +31,7 @@ def test_global_registry_registers_and_finds_builtin_plugin():
 
 
 async def test_runtime_executes_builtin_plugin():
-    runtime = create_builtin_runtime(VulnClawConfig())
+    runtime = create_builtin_runtime(CyberClawConfig())
 
     result = await runtime.execute(
         "builtin.web.headers",
@@ -56,16 +56,16 @@ def test_config_defaults_expose_plugin_runtime_and_budget_fields():
 
 
 def test_plugin_finding_converts_to_vuln_finding():
-    from vulnclaw.plugins.integration import plugin_finding_to_vuln_finding
-    from vulnclaw.plugins.result import PluginFinding, RiskLevel
+    from cyberclaw.plugins.integration import plugin_finding_to_vuln_finding
+    from cyberclaw.plugins.result import PluginFinding, RiskLevel
 
     pf = PluginFinding(
         title="Missing security headers",
         risk=RiskLevel.HIGH,
         vuln_type="security_headers",
-        description="缺少安全响应头",
+        description="Missing security response header",
         evidence={"missing": ["x-frame-options"]},
-        remediation="补齐响应头",
+        remediation="Complete the response headers.",
         confidence=0.9,
     )
     vuln = plugin_finding_to_vuln_finding(pf, plugin_id="builtin.web.headers")
@@ -78,9 +78,9 @@ def test_plugin_finding_converts_to_vuln_finding():
 
 
 def test_merge_plugin_results_dedups_into_session():
-    from vulnclaw.agent.context import SessionState
-    from vulnclaw.plugins.integration import merge_plugin_results_into_session
-    from vulnclaw.plugins.result import PluginFinding, PluginResult, RiskLevel
+    from cyberclaw.agent.context import SessionState
+    from cyberclaw.plugins.integration import merge_plugin_results_into_session
+    from cyberclaw.plugins.result import PluginFinding, PluginResult, RiskLevel
 
     finding = PluginFinding(title="Weak CSP", risk=RiskLevel.LOW, vuln_type="security_headers")
     result = PluginResult(plugin_id="builtin.web.headers", findings=[finding])
@@ -90,7 +90,7 @@ def test_merge_plugin_results_dedups_into_session():
     added_again = merge_plugin_results_into_session(session, result)
 
     assert added_first == 1
-    assert added_again == 0  # 去重：相同 finding 不重复计入
+    assert added_again == 0  # Deduplication: Identical findings should not be counted multiple times.
     assert len(session.findings) == 1
 
 
@@ -105,7 +105,7 @@ async def test_disabled_runtime_does_not_execute_plugin():
             calls += 1
             return PluginResult(plugin_id=self.plugin_id, stage=context.stage)
 
-    config = VulnClawConfig()
+    config = CyberClawConfig()
     config.session.plugin_runtime_enabled = False
     plugin_registry = type(registry)()
     plugin_registry.register(DisabledPlugin)

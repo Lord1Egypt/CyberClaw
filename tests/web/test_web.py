@@ -6,9 +6,9 @@ from typer.testing import CliRunner
 
 class TestWebServices:
     def test_constraint_audit_service_aggregates_events(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.web.services.constraint_audit_service import get_constraint_audit
+        import cyberclaw.target_state.store as store_mod
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.web.services.constraint_audit_service import get_constraint_audit
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         state = SessionState(target="https://example.com")
@@ -23,7 +23,7 @@ class TestWebServices:
         )
         store_mod.save_target_state("https://example.com", state, command="scan")
 
-        monkeypatch.setattr("vulnclaw.web.services.constraint_audit_service.TARGETS_DIR", tmp_path)
+        monkeypatch.setattr("cyberclaw.web.services.constraint_audit_service.TARGETS_DIR", tmp_path)
         view = get_constraint_audit()
         assert view.total_events >= 1
         assert view.high_severity_events >= 1
@@ -31,7 +31,7 @@ class TestWebServices:
         assert view.by_code["tool_action_blocked"] >= 1
 
     def test_web_mcp_service_view(self):
-        from vulnclaw.web.services.mcp_service import get_mcp_diagnostics
+        from cyberclaw.web.services.mcp_service import get_mcp_diagnostics
 
         view = get_mcp_diagnostics()
         assert view.total_services >= 2
@@ -40,18 +40,18 @@ class TestWebServices:
         assert fetch.health_status in {"healthy", "degraded", "unknown"}
 
     def test_web_config_service(self):
-        from vulnclaw.web.services.config_service import get_public_config
+        from cyberclaw.web.services.config_service import get_public_config
 
         view = get_public_config()
         assert view.provider
         assert isinstance(view.api_key_configured, bool)
 
     def test_web_config_service_updates_subset(self, monkeypatch, tmp_path):
-        import vulnclaw.web.services.config_service as config_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ConfigUpdateRequest
+        import cyberclaw.web.services.config_service as config_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ConfigUpdateRequest
 
-        saved = VulnClawConfig()
+        saved = CyberClawConfig()
 
         monkeypatch.setattr(config_service, "load_config", lambda: saved)
         monkeypatch.setattr(config_service, "save_config", lambda cfg: None)
@@ -89,7 +89,7 @@ class TestWebServices:
         assert view.python_execute_mode == "trusted-local"
 
     def test_web_provider_service_lists_presets(self):
-        from vulnclaw.web.services.provider_service import get_provider_presets
+        from cyberclaw.web.services.provider_service import get_provider_presets
 
         view = get_provider_presets()
         ids = {p.id for p in view.providers}
@@ -111,11 +111,11 @@ class TestWebServices:
         assert ollama.default_model == "qwen3.5:9b"
 
     def test_web_provider_service_fetch_models_uses_saved_key(self, monkeypatch):
-        import vulnclaw.web.services.provider_service as provider_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ProviderModelsRequest
+        import cyberclaw.web.services.provider_service as provider_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ProviderModelsRequest
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "sk-fallback"
         config.llm.api_keys = ["sk-primary", "sk-secondary"]
         config.llm.base_url = "https://api.example.com/v1"
@@ -136,11 +136,11 @@ class TestWebServices:
         assert captured == {"base_url": "https://api.example.com/v1", "api_key": "sk-primary"}
 
     def test_web_provider_service_fetch_models_requires_key(self, monkeypatch):
-        import vulnclaw.web.services.provider_service as provider_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ProviderModelsRequest
+        import cyberclaw.web.services.provider_service as provider_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ProviderModelsRequest
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = ""
         monkeypatch.setattr(provider_service, "load_config", lambda: config)
 
@@ -155,11 +155,11 @@ class TestWebServices:
         assert "key" in resp.detail.lower()
 
     def test_web_provider_service_fetch_models_rejects_cross_provider_saved_key(self, monkeypatch):
-        import vulnclaw.web.services.provider_service as provider_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ProviderModelsRequest
+        import cyberclaw.web.services.provider_service as provider_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ProviderModelsRequest
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.provider = "deepseek"
         config.llm.api_key = "sk-deepseek"
         config.llm.base_url = "https://api.deepseek.com/v1"
@@ -181,11 +181,11 @@ class TestWebServices:
     def test_web_provider_service_fetch_models_rejects_saved_key_for_different_base_url(
         self, monkeypatch
     ):
-        import vulnclaw.web.services.provider_service as provider_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ProviderModelsRequest
+        import cyberclaw.web.services.provider_service as provider_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ProviderModelsRequest
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.provider = "openai"
         config.llm.api_key = "sk-openai"
         config.llm.base_url = "https://api.openai.com/v1"
@@ -207,11 +207,11 @@ class TestWebServices:
     def test_web_provider_service_fetch_models_uses_saved_key_for_matching_custom_base_url(
         self, monkeypatch, saved_provider
     ):
-        import vulnclaw.web.services.provider_service as provider_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ProviderModelsRequest
+        import cyberclaw.web.services.provider_service as provider_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ProviderModelsRequest
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.provider = saved_provider
         config.llm.api_key = "sk-custom"
         config.llm.base_url = "https://llm.example.com/v1/"
@@ -236,11 +236,11 @@ class TestWebServices:
 
     def test_web_provider_service_fetch_models_rejects_untrusted_base_url(self, monkeypatch):
         """An arbitrary client-supplied base_url must never receive the saved API key."""
-        import vulnclaw.web.services.provider_service as provider_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ProviderModelsRequest
+        import cyberclaw.web.services.provider_service as provider_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ProviderModelsRequest
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.llm.api_key = "sk-test"
         config.llm.base_url = "https://config-default.example/v1"
         monkeypatch.setattr(provider_service, "load_config", lambda: config)
@@ -258,9 +258,9 @@ class TestWebServices:
         assert "base url" in resp.detail.lower() or "base_url" in resp.detail.lower()
 
     def test_web_target_service_lists_targets(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        import vulnclaw.web.services.target_service as target_service
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        import cyberclaw.web.services.target_service as target_service
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         monkeypatch.setattr(target_service, "TARGETS_DIR", tmp_path)
@@ -293,9 +293,9 @@ class TestWebServices:
         assert items[0].manual_review_count == 1
 
     def test_web_target_service_snapshots(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        import vulnclaw.web.services.target_service as target_service
-        from vulnclaw.agent.context import SessionState
+        import cyberclaw.target_state.store as store_mod
+        import cyberclaw.web.services.target_service as target_service
+        from cyberclaw.agent.context import SessionState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         monkeypatch.setattr(target_service, "TARGETS_DIR", tmp_path)
@@ -308,9 +308,9 @@ class TestWebServices:
         assert snapshots[0].snapshot_id
 
     def test_web_target_service_preview_and_diff(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        import vulnclaw.web.services.target_service as target_service
-        from vulnclaw.agent.context import SessionState, TaskConstraints, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        import cyberclaw.web.services.target_service as target_service
+        from cyberclaw.agent.context import SessionState, TaskConstraints, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         monkeypatch.setattr(target_service, "TARGETS_DIR", tmp_path)
@@ -341,7 +341,7 @@ class TestWebServices:
         assert preview.constraints["allowed_ports"] == [443]
         assert preview.constraint_violations
         assert preview.constraint_violation_events
-        assert any("回避" in action or "约束" in action for action in preview.next_actions)
+        assert any("avoid" in action.lower() or "restrain" in action.lower() for action in preview.next_actions)
 
         snapshots = store_mod.list_target_snapshots("https://example.com")
         diff = target_service.get_diff(
@@ -353,9 +353,9 @@ class TestWebServices:
         assert diff.added_findings
 
     def test_web_report_service_generates_target_report(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        import vulnclaw.web.services.report_service as report_service
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        import cyberclaw.web.services.report_service as report_service
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         sessions_dir = tmp_path / "sessions"
         sessions_dir.mkdir(parents=True, exist_ok=True)
@@ -378,9 +378,9 @@ class TestWebServices:
         assert Path(path).exists()
 
     def test_web_report_service_generates_html_target_report(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        import vulnclaw.web.services.report_service as report_service
-        from vulnclaw.agent.context import SessionState, VulnerabilityFinding
+        import cyberclaw.target_state.store as store_mod
+        import cyberclaw.web.services.report_service as report_service
+        from cyberclaw.agent.context import SessionState, VulnerabilityFinding
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path / "targets")
         monkeypatch.setattr(report_service, "SESSIONS_DIR", tmp_path / "sessions")
@@ -408,7 +408,7 @@ class TestWebServices:
         assert "<!doctype html>" in content.content
 
     def test_web_report_service_reads_report_content(self, monkeypatch, tmp_path):
-        import vulnclaw.web.services.report_service as report_service
+        import cyberclaw.web.services.report_service as report_service
 
         sessions_dir = tmp_path / "sessions"
         sessions_dir.mkdir()
@@ -421,7 +421,7 @@ class TestWebServices:
         assert "# demo" in result.content
 
     def test_web_report_service_resolves_report_path_safely(self, monkeypatch, tmp_path):
-        import vulnclaw.web.services.report_service as report_service
+        import cyberclaw.web.services.report_service as report_service
 
         sessions_dir = tmp_path / "sessions"
         sessions_dir.mkdir()
@@ -437,7 +437,7 @@ class TestWebServices:
             report_service.resolve_report_path(str(outside))
 
     def test_web_report_service_rejects_unsupported_report_type(self, monkeypatch, tmp_path):
-        import vulnclaw.web.services.report_service as report_service
+        import cyberclaw.web.services.report_service as report_service
 
         sessions_dir = tmp_path / "sessions"
         sessions_dir.mkdir()
@@ -449,7 +449,7 @@ class TestWebServices:
             report_service.resolve_report_path(str(report))
 
     def test_web_report_output_path_stays_in_sessions_dir(self, monkeypatch, tmp_path):
-        import vulnclaw.web.services.report_service as report_service
+        import cyberclaw.web.services.report_service as report_service
 
         sessions_dir = tmp_path / "sessions"
         monkeypatch.setattr(report_service, "SESSIONS_DIR", sessions_dir)
@@ -463,9 +463,9 @@ class TestWebServices:
             report_service.resolve_report_output_path(str(sessions_dir / "demo.html"), "markdown")
 
     def test_web_target_service_rejects_snapshot_traversal(self, monkeypatch, tmp_path):
-        import vulnclaw.target_state.store as store_mod
-        import vulnclaw.web.services.target_service as target_service
-        from vulnclaw.agent.context import SessionState
+        import cyberclaw.target_state.store as store_mod
+        import cyberclaw.web.services.target_service as target_service
+        from cyberclaw.agent.context import SessionState
 
         monkeypatch.setattr(store_mod, "TARGETS_DIR", tmp_path)
         monkeypatch.setattr(target_service, "TARGETS_DIR", tmp_path)
@@ -480,7 +480,7 @@ class TestWebServices:
     def test_web_report_service_lists_reports_by_modified_time(self, monkeypatch, tmp_path):
         import os
 
-        import vulnclaw.web.services.report_service as report_service
+        import cyberclaw.web.services.report_service as report_service
 
         sessions_dir = tmp_path / "sessions"
         sessions_dir.mkdir()
@@ -501,8 +501,8 @@ class TestWebServices:
 
     @pytest.mark.asyncio
     async def test_web_task_manager_event_flow(self):
-        from vulnclaw.web.schemas import TaskCreateRequest
-        from vulnclaw.web.task_manager import WebTaskManager
+        from cyberclaw.web.schemas import TaskCreateRequest
+        from cyberclaw.web.task_manager import WebTaskManager
 
         manager = WebTaskManager()
         record = manager.create_task(
@@ -522,8 +522,8 @@ class TestWebServices:
         assert "task_completed" in events
 
     def test_web_task_manager_restoring_and_summary(self):
-        from vulnclaw.web.schemas import TaskCreateRequest
-        from vulnclaw.web.task_manager import WebTaskManager
+        from cyberclaw.web.schemas import TaskCreateRequest
+        from cyberclaw.web.task_manager import WebTaskManager
 
         manager = WebTaskManager()
         record = manager.create_task(
@@ -562,8 +562,8 @@ class TestWebServices:
         assert saved.summary.constraint_violation_events
 
     def test_web_task_prompt_includes_explicit_constraints(self, i18n_language):
-        from vulnclaw.task_service import prepare_task
-        from vulnclaw.web.schemas import TaskCreateRequest, TaskOptions
+        from cyberclaw.task_service import prepare_task
+        from cyberclaw.web.schemas import TaskCreateRequest, TaskOptions
 
         i18n_language("en")
 
@@ -595,7 +595,7 @@ class TestWebServices:
     def test_web_task_options_reject_invalid_only_port(self):
         from pydantic import ValidationError
 
-        from vulnclaw.web.schemas import TaskOptions
+        from cyberclaw.web.schemas import TaskOptions
 
         with pytest.raises(ValidationError):
             TaskOptions(only_port=0)
@@ -604,8 +604,8 @@ class TestWebServices:
         assert TaskOptions(only_port=443).only_port == 443
 
     def test_web_task_manager_persists_and_restores_tasks(self, monkeypatch, tmp_path):
-        import vulnclaw.web.task_manager as task_manager_mod
-        from vulnclaw.web.schemas import TaskCreateRequest
+        import cyberclaw.web.task_manager as task_manager_mod
+        from cyberclaw.web.schemas import TaskCreateRequest
 
         storage = tmp_path / "web_tasks.json"
         monkeypatch.setattr(task_manager_mod, "WEB_TASKS_FILE", storage)
@@ -641,13 +641,13 @@ class TestWebServices:
 
     @pytest.mark.asyncio
     async def test_web_task_service_restore_summary_flow(self, monkeypatch):
-        import vulnclaw.web.services.task_service as task_service
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import TaskCreateRequest
-        from vulnclaw.web.task_manager import WebTaskManager
+        import cyberclaw.web.services.task_service as task_service
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import TaskCreateRequest
+        from cyberclaw.web.task_manager import WebTaskManager
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         monkeypatch.setattr(task_service, "load_config", lambda: config)
 
         class DummyLifecycle:
@@ -744,7 +744,7 @@ class TestWebServices:
                 },
             )()
 
-        import vulnclaw.task_service as shared_task_service
+        import cyberclaw.task_service as shared_task_service
 
         monkeypatch.setattr(shared_task_service, "run_agent_task", fake_run_agent_task)
 
@@ -775,8 +775,8 @@ class TestWebServices:
         assert "task_restoring" in events
 
     def test_shared_task_service_preserves_port_scope_for_exploit(self):
-        from vulnclaw.task_service import prepare_task
-        from vulnclaw.web.schemas import TaskCreateRequest, TaskOptions
+        from cyberclaw.task_service import prepare_task
+        from cyberclaw.web.schemas import TaskCreateRequest, TaskOptions
 
         request = TaskCreateRequest(
             command="exploit",
@@ -786,8 +786,8 @@ class TestWebServices:
         assert prepare_task(request).constraints.allowed_ports == [443]
 
     def test_shared_task_service_rejects_explicit_action_conflict(self):
-        from vulnclaw.task_service import prepare_task
-        from vulnclaw.web.schemas import TaskCreateRequest, TaskOptions
+        from cyberclaw.task_service import prepare_task
+        from cyberclaw.web.schemas import TaskCreateRequest, TaskOptions
 
         request = TaskCreateRequest(
             command="exploit",
@@ -804,17 +804,17 @@ class TestWebServices:
         """A persistent-cycle run started outside the CLI (background/orchestrated
         Web task) must honor ``session.language`` before any prompt/report code
         runs — not just the CLI entrypoints."""
-        import vulnclaw.web.services.task_service as task_service
-        from vulnclaw.agent.context import SessionState
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.i18n import current_lang, init_i18n
-        from vulnclaw.web.schemas import TaskCreateRequest
-        from vulnclaw.web.task_manager import WebTaskManager
+        import cyberclaw.web.services.task_service as task_service
+        from cyberclaw.agent.context import SessionState
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.i18n import current_lang, init_i18n
+        from cyberclaw.web.schemas import TaskCreateRequest
+        from cyberclaw.web.task_manager import WebTaskManager
 
         # Start from the opposite language so we can prove the flip happened.
         i18n_language("zh")
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.session.language = "en"
         monkeypatch.setattr(task_service, "load_config", lambda: config)
 
@@ -857,7 +857,7 @@ class TestWebServices:
                 await runner(agent)
             return type("RunResult", (), {"restore_result": None, "summary": {}})()
 
-        import vulnclaw.task_service as shared_task_service
+        import cyberclaw.task_service as shared_task_service
 
         monkeypatch.setattr(shared_task_service, "run_agent_task", fake_run_agent_task)
 
@@ -876,11 +876,11 @@ class TestWebServices:
         assert current_lang() == "en"
 
     def test_web_config_service_updates_safety_fields(self, monkeypatch):
-        import vulnclaw.web.services.config_service as config_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ConfigUpdateRequest
+        import cyberclaw.web.services.config_service as config_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ConfigUpdateRequest
 
-        saved = VulnClawConfig()
+        saved = CyberClawConfig()
 
         monkeypatch.setattr(config_service, "load_config", lambda: saved)
         monkeypatch.setattr(config_service, "save_config", lambda cfg: None)
@@ -903,11 +903,11 @@ class TestWebServices:
         """The settings dashboard must be able to read and set the report
         language; without this the report generator only ever sees the default
         (auto -> Chinese)."""
-        import vulnclaw.web.services.config_service as config_service
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.web.schemas import ConfigUpdateRequest
+        import cyberclaw.web.services.config_service as config_service
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.web.schemas import ConfigUpdateRequest
 
-        saved = VulnClawConfig()
+        saved = CyberClawConfig()
         saved.session.language = "zh"
         monkeypatch.setattr(config_service, "load_config", lambda: saved)
         monkeypatch.setattr(config_service, "save_config", lambda cfg: None)
@@ -922,10 +922,10 @@ class TestWebServices:
 
     def test_web_config_service_clamps_unknown_language(self, monkeypatch):
         """A hand-edited config value must not 500 the whole config endpoint."""
-        import vulnclaw.web.services.config_service as config_service
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.web.services.config_service as config_service
+        from cyberclaw.config.schema import CyberClawConfig
 
-        saved = VulnClawConfig()
+        saved = CyberClawConfig()
         saved.session.language = "fr"  # not one of auto/zh/en
         monkeypatch.setattr(config_service, "load_config", lambda: saved)
 
@@ -935,10 +935,10 @@ class TestWebServices:
         """The standalone report endpoint must initialize i18n from the saved
         config language — otherwise it ignores the setting and defaults to
         Chinese. Regression test for reports only generating in Chinese."""
-        import vulnclaw.web.services.report_service as report_service
-        from vulnclaw.config.schema import VulnClawConfig
+        import cyberclaw.web.services.report_service as report_service
+        from cyberclaw.config.schema import CyberClawConfig
 
-        config = VulnClawConfig()
+        config = CyberClawConfig()
         config.session.language = "en"
 
         captured = {}
@@ -964,8 +964,8 @@ class TestWebServices:
 
     @pytest.mark.asyncio
     async def test_orchestrator_shared_run_flow(self, monkeypatch):
-        import vulnclaw.orchestrator as orchestrator
-        from vulnclaw.agent.context import SessionState
+        import cyberclaw.orchestrator as orchestrator
+        from cyberclaw.agent.context import SessionState
 
         class DummyAgent:
             def __init__(self):
@@ -1034,16 +1034,16 @@ class TestWebServices:
         ]
 
     def test_validate_action_constraints(self):
-        from vulnclaw.agent.constraint_policy import validate_action_constraints
-        from vulnclaw.agent.context import TaskConstraints
+        from cyberclaw.agent.constraint_policy import validate_action_constraints
+        from cyberclaw.agent.context import TaskConstraints
 
         constraints = TaskConstraints(allowed_actions=["recon"], strict_mode=True)
         assert validate_action_constraints("run", constraints) is None  # composite command skips allowed check
         assert validate_action_constraints("recon", constraints) is None
 
     def test_web_stream_encode(self):
-        from vulnclaw.web.schemas import TaskEvent
-        from vulnclaw.web.stream import encode_sse
+        from cyberclaw.web.schemas import TaskEvent
+        from cyberclaw.web.stream import encode_sse
 
         encoded = encode_sse(
             TaskEvent(event="round_output", task_id="task_demo", payload={"round": 1})
@@ -1054,7 +1054,7 @@ class TestWebServices:
 
 class TestWebApp:
     def test_constraint_audit_route_works_without_fastapi(self, monkeypatch):
-        import vulnclaw.web.app as web_app
+        import cyberclaw.web.app as web_app
 
         monkeypatch.setattr(
             web_app,
@@ -1067,7 +1067,7 @@ class TestWebApp:
         assert callable(web_app.get_constraint_audit)
 
     def test_create_app_missing_fastapi_raises(self):
-        import vulnclaw.web.app as web_app
+        import cyberclaw.web.app as web_app
 
         if web_app.FASTAPI_AVAILABLE:
             pytest.skip("FastAPI is installed in this environment")
@@ -1076,7 +1076,7 @@ class TestWebApp:
             web_app.create_app()
 
     def test_resolve_web_index_prefers_dist(self, monkeypatch, tmp_path):
-        import vulnclaw.web.app as web_app
+        import cyberclaw.web.app as web_app
 
         dist_dir = tmp_path / "dist"
         static_dir = tmp_path / "static"
@@ -1092,7 +1092,7 @@ class TestWebApp:
         assert web_app.resolve_web_asset("assets/app.js") == dist_dir / "index.html"
 
     def test_resolve_web_asset_blocks_path_traversal(self, monkeypatch, tmp_path):
-        import vulnclaw.web.app as web_app
+        import cyberclaw.web.app as web_app
 
         project = tmp_path / "project"
         dist_dir = project / "frontend" / "dist"
@@ -1112,7 +1112,7 @@ class TestWebApp:
     def test_web_schema_rejects_unsafe_config_values(self):
         from pydantic import ValidationError
 
-        from vulnclaw.web.schemas import ConfigUpdateRequest, ProviderModelsRequest
+        from cyberclaw.web.schemas import ConfigUpdateRequest, ProviderModelsRequest
 
         with pytest.raises(ValidationError):
             ConfigUpdateRequest(base_url="file:///etc/passwd")
@@ -1128,7 +1128,7 @@ class TestWebApp:
         )
 
     def test_cli_web_allows_loopback_aliases_in_dry_run(self):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["web", "--host", "localhost", "--dry-run"])
@@ -1246,7 +1246,7 @@ class TestWebApp:
         assert "shell.backend_unavailable" in shell_source
         assert "shell.retry" in shell_source
         api_source = (root / "src" / "api" / "web.ts").read_text(encoding="utf-8")
-        assert "Unable to reach the VulnClaw backend API" in api_source
+        assert "Unable to reach the CyberClaw backend API" in api_source
         assert "Request failed" in api_source
         assert "getReportDownloadUrl" in api_source
         assert "The backend API returned non-JSON content" in api_source
@@ -1318,8 +1318,8 @@ class TestWebApp:
         assert "onOpenReports(generatedReport.path)" in risk_source
         assert "useQueryClient" in risk_source
         assert 'queryKey: ["reports"]' in risk_source
-        assert "原始 JSON" not in risk_source
-        assert "原始 Target State" not in risk_source
+        assert "originalJSON" not in risk_source
+        assert "Original Target State" not in risk_source
         assert "taskOptionsToConstraints" in boundary_source
         assert "boundary-empty-state" in boundary_source
         assert "boundary.set_scope_home" in boundary_source
@@ -1397,18 +1397,18 @@ class TestWebApp:
 
     def test_static_fallback_is_toc_shell(self):
         root = Path(__file__).resolve().parents[2]
-        source = (root / "vulnclaw" / "web" / "static" / "index.html").read_text(
+        source = (root / "cyberclaw" / "web" / "static" / "index.html").read_text(
             encoding="utf-8"
         )
 
         assert "Fallback Web Shell" in source
-        assert "授权安全测试助手" in source
-        assert "输入目标，确认边界，再开始安全检查" in source
-        assert "React 前端仍待后续阶段接入" not in source
-        assert "Phase 1 的最小占位控制台" not in source
+        assert "Authorize the Security Testing Assistant" in source
+        assert "Enter the target, confirm the boundaries, and then begin the security inspection." in source
+        assert "The React frontend still needs to be integrated in a subsequent phase." not in source
+        assert "The minimum footprint control console for Phase 1" not in source
 
     def test_cli_web_dry_run(self):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["web", "--dry-run"])
@@ -1416,7 +1416,7 @@ class TestWebApp:
         assert "Web UI" in result.output
 
     def test_cli_web_rejects_remote_host_without_allow_remote(self):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["web", "--host", "0.0.0.0", "--dry-run"])
@@ -1424,7 +1424,7 @@ class TestWebApp:
         assert "allow-remote" in result.output
 
     def test_cli_web_allows_remote_host_with_explicit_flag(self):
-        from vulnclaw.cli.main import app
+        from cyberclaw.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["web", "--host", "0.0.0.0", "--allow-remote", "--dry-run"])
@@ -1432,30 +1432,30 @@ class TestWebApp:
         assert "0.0.0.0" in result.output
 
     def test_cli_web_uses_valid_https_public_url(self, monkeypatch):
-        from vulnclaw.cli.main import _web_public_url
+        from cyberclaw.cli.main import _web_public_url
 
-        monkeypatch.setenv("VULNCLAW_WEB_PUBLIC_URL", "https://vulnclaw.example.com/")
-        assert _web_public_url() == "https://vulnclaw.example.com"
+        monkeypatch.setenv("CYBERCLAW_WEB_PUBLIC_URL", "https://cyberclaw.example.com/")
+        assert _web_public_url() == "https://cyberclaw.example.com"
 
     @pytest.mark.parametrize(
         "value",
         [
-            "http://vulnclaw.example.com",
-            "https://user@vulnclaw.example.com",
-            "https://vulnclaw.example.com/path",
-            "https://vulnclaw.example.com/?token=bad",
-            "https://vulnclaw.example.com/#fragment",
+            "http://cyberclaw.example.com",
+            "https://user@cyberclaw.example.com",
+            "https://cyberclaw.example.com/path",
+            "https://cyberclaw.example.com/?token=bad",
+            "https://cyberclaw.example.com/#fragment",
         ],
     )
     def test_cli_web_rejects_unsafe_public_url(self, monkeypatch, value):
-        from vulnclaw.cli.main import _web_public_url
+        from cyberclaw.cli.main import _web_public_url
 
-        monkeypatch.setenv("VULNCLAW_WEB_PUBLIC_URL", value)
+        monkeypatch.setenv("CYBERCLAW_WEB_PUBLIC_URL", value)
         assert _web_public_url() is None
 
     def test_web_target_preview_and_diff_endpoints(self, monkeypatch):
-        import vulnclaw.web.app as web_app
-        import vulnclaw.web.auth as web_auth
+        import cyberclaw.web.app as web_app
+        import cyberclaw.web.auth as web_auth
 
         if not web_app.FASTAPI_AVAILABLE:
             pytest.skip("FastAPI is not installed in this environment")
@@ -1508,7 +1508,7 @@ class TestWebAuthLoopback:
     while still enforcing tokens for non-loopback (--allow-remote) clients."""
 
     def test_client_is_loopback_helper(self):
-        from vulnclaw.web.auth import _client_is_loopback
+        from cyberclaw.web.auth import _client_is_loopback
 
         assert _client_is_loopback("127.0.0.1")
         assert _client_is_loopback("::1")
@@ -1519,12 +1519,12 @@ class TestWebAuthLoopback:
         assert not _client_is_loopback(None)
 
     async def test_middleware_exempts_loopback_and_enforces_remote(self):
-        import vulnclaw.web.app as web_app
+        import cyberclaw.web.app as web_app
 
         if not web_app.FASTAPI_AVAILABLE:
             pytest.skip("FastAPI is not installed in this environment")
 
-        from vulnclaw.web.auth import AuthMiddleware
+        from cyberclaw.web.auth import AuthMiddleware
 
         class _URL:
             def __init__(self, path):

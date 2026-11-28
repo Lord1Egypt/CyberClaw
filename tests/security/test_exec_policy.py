@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from vulnclaw.agent.command_classifier import classify_shell_command
-from vulnclaw.agent.exec_gate import (
+from cyberclaw.agent.command_classifier import classify_shell_command
+from cyberclaw.agent.exec_gate import (
     ExecutionGate,
     GateRequest,
     reset_execution_gate,
@@ -24,7 +24,7 @@ class TestAutoReviewClassifier:
     """auto_review = Codex-style command classification."""
 
     def _gate(self, trusted: list[str] | None = None) -> ExecutionGate:
-        from vulnclaw.agent.command_classifier import parse_trusted_commands
+        from cyberclaw.agent.command_classifier import parse_trusted_commands
 
         prefixes, warnings = parse_trusted_commands(trusted or [])
         return ExecutionGate(mode="auto_review", trusted_commands=prefixes)
@@ -135,7 +135,7 @@ class TestSingletonModeFromConfig:
     def test_config_mode_and_trusted_commands_applied(self):
         from types import SimpleNamespace
 
-        from vulnclaw.agent.exec_gate import get_execution_gate
+        from cyberclaw.agent.exec_gate import get_execution_gate
 
         cfg = SimpleNamespace(
             safety=SimpleNamespace(
@@ -151,7 +151,7 @@ class TestSingletonModeFromConfig:
     def test_config_mode_falls_back_to_ask_on_garbage(self):
         from types import SimpleNamespace
 
-        from vulnclaw.agent.exec_gate import get_execution_gate
+        from cyberclaw.agent.exec_gate import get_execution_gate
 
         cfg = SimpleNamespace(
             safety=SimpleNamespace(
@@ -166,29 +166,29 @@ class TestSingletonModeFromConfig:
 
 class TestEnvOverride:
     def test_env_permission_mode_override(self, monkeypatch):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import _overlay_env
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import _overlay_env
 
-        config = VulnClawConfig()
-        monkeypatch.setenv("VULNCLAW_SAFETY_PERMISSION_MODE", "auto_review")
+        config = CyberClawConfig()
+        monkeypatch.setenv("CYBERCLAW_SAFETY_PERMISSION_MODE", "auto_review")
         config = _overlay_env(config)
         assert config.safety.permission_mode == "auto_review"
 
     def test_env_invalid_mode_ignored(self, monkeypatch):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import _overlay_env
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import _overlay_env
 
-        config = VulnClawConfig()
-        monkeypatch.setenv("VULNCLAW_SAFETY_PERMISSION_MODE", "bogus")
+        config = CyberClawConfig()
+        monkeypatch.setenv("CYBERCLAW_SAFETY_PERMISSION_MODE", "bogus")
         config = _overlay_env(config)
         assert config.safety.permission_mode == "ask"
 
     def test_env_trusted_commands_csv(self, monkeypatch):
-        from vulnclaw.config.schema import VulnClawConfig
-        from vulnclaw.config.settings import _overlay_env
+        from cyberclaw.config.schema import CyberClawConfig
+        from cyberclaw.config.settings import _overlay_env
 
-        config = VulnClawConfig()
-        monkeypatch.setenv("VULNCLAW_SAFETY_TRUSTED_COMMANDS", "nmap, rustscan ,")
+        config = CyberClawConfig()
+        monkeypatch.setenv("CYBERCLAW_SAFETY_TRUSTED_COMMANDS", "nmap, rustscan ,")
         config = _overlay_env(config)
         assert config.safety.trusted_commands == ["nmap", "rustscan"]
 
@@ -282,7 +282,7 @@ class TestModelRiskSelfAssessment:
         assert len(hashes) == 3
 
     def test_schema_exposes_self_assessment_on_both_tools(self):
-        from vulnclaw.agent.tool_schemas import append_builtin_tool_schemas
+        from cyberclaw.agent.tool_schemas import append_builtin_tool_schemas
 
         tools: list[dict] = []
         append_builtin_tool_schemas(tools.append)

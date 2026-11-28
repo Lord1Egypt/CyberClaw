@@ -1,4 +1,4 @@
-// unsafe-ai-sample.ts — intentionally vulnerable sample for VulnClaw code scan
+// unsafe-ai-sample.ts — intentionally vulnerable sample for CyberClaw code scan
 import { OpenAI } from "openai";
 
 const openai = new OpenAI({

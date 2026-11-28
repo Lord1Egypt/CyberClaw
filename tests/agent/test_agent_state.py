@@ -1,4 +1,4 @@
-from vulnclaw.agent.agent_state import AgentState, extract_flags
+from cyberclaw.agent.agent_state import AgentState, extract_flags
 
 
 def test_agent_state_records_raw_evidence_and_preview():

@@ -1,4 +1,4 @@
-"""VulnClaw Knowledge Base Module Tests — store.py + retriever.py + updater.py"""
+"""CyberClaw Knowledge Base Module Tests — store.py + retriever.py + updater.py"""
 
 
 # ── store.py ─────────────────────────────────────────────────────────
@@ -16,14 +16,14 @@ class TestKnowledgeStore:
     """Test KnowledgeStore."""
 
     def test_init_creates_dirs(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         KnowledgeStore(store_dir=tmp_path)
         for category in ["cve", "techniques", "protocols", "tools", "payloads"]:
             assert (tmp_path / category).exists()
 
     def test_add_and_get_entry(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry(
@@ -41,14 +41,14 @@ class TestKnowledgeStore:
         assert entry["id"] == "CVE-2026-0001"
 
     def test_get_nonexistent_entry(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         entry = store.get_entry("cve", "CVE-9999-9999")
         assert entry is None
 
     def test_search_by_title(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry(
@@ -64,7 +64,7 @@ class TestKnowledgeStore:
         assert results[0]["title"] == "Nginx Buffer Overflow"
 
     def test_search_by_text_beyond_display_title_limit(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         title = f"{'a' * 81} searchable-suffix"
@@ -75,7 +75,7 @@ class TestKnowledgeStore:
         assert store.search("searchable-suffix", category="cve")[0]["title"] == title
 
     def test_search_by_tags(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry(
@@ -90,7 +90,7 @@ class TestKnowledgeStore:
         assert len(results) >= 1
 
     def test_search_by_category(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("cve", "CVE-2026-0001", {"title": "CVE Test", "tags": []})
@@ -99,7 +99,7 @@ class TestKnowledgeStore:
         assert all(r.get("_category") == "cve" for r in results)
 
     def test_list_categories(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("cve", "CVE-2026-0001", {"title": "Test", "tags": []})
@@ -109,7 +109,7 @@ class TestKnowledgeStore:
         assert "tools" in categories
 
     def test_list_entries(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("cve", "CVE-2026-0001", {"title": "Vuln 1", "tags": []})
@@ -118,7 +118,7 @@ class TestKnowledgeStore:
         assert len(entries) == 2
 
     def test_get_stats(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("cve", "CVE-2026-0001", {"title": "Test", "tags": []})
@@ -128,7 +128,7 @@ class TestKnowledgeStore:
         assert stats["cve"] >= 1
 
     def test_file_persistence(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store1 = KnowledgeStore(store_dir=tmp_path)
         store1.add_entry("cve", "CVE-2026-0001", {"title": "Persistent", "tags": []})
@@ -139,14 +139,14 @@ class TestKnowledgeStore:
         assert entry["title"] == "Persistent"
 
     def test_index_file_created(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("cve", "CVE-2026-0001", {"title": "Test", "tags": []})
         assert (tmp_path / "index.json").exists()
 
     def test_index_file_permissions_are_owner_only_after_every_write(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         if os.name == "nt":
             pytest.skip("Windows chmod does not expose POSIX owner/group mode bits")
@@ -161,7 +161,7 @@ class TestKnowledgeStore:
         assert stat.S_IMODE(index_path.stat().st_mode) == 0o600
 
     def test_add_entry_upserts_without_duplicate_index_rows(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("cve", "CVE-2026-dup", {"title": "First", "tags": ["a"]})
@@ -176,7 +176,7 @@ class TestKnowledgeStore:
     def test_concurrent_store_instances_preserve_all_index_mutations(self, tmp_path):
         import json
 
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         count = 8
         stores = [KnowledgeStore(store_dir=tmp_path) for _ in range(count)]
@@ -199,7 +199,7 @@ class TestKnowledgeStore:
         assert ids == {f"concurrent-{index}" for index in range(count)}
 
     def test_upsert_index_entry_is_idempotent(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         path = tmp_path / "experience" / "lesson-1.json"
@@ -230,7 +230,7 @@ class TestKnowledgeStore:
     def test_rebuild_index_picks_up_experience_lesson_shape(self, tmp_path):
         import json
 
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         experience_dir = tmp_path / "experience"
         experience_dir.mkdir(parents=True)
@@ -255,7 +255,7 @@ class TestKnowledgeStore:
         assert meta["status"] == "approved"
 
     def test_delete_entry_removes_file_and_index_row(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         store.add_entry("tools", "nmap", {"title": "Nmap", "tags": ["scan"]})
@@ -272,8 +272,8 @@ class TestKnowledgeRetriever:
     """Test KnowledgeRetriever."""
 
     def _make_retriever(self, tmp_path):
-        from vulnclaw.kb.retriever import KnowledgeRetriever
-        from vulnclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.retriever import KnowledgeRetriever
+        from cyberclaw.kb.store import KnowledgeStore
 
         store = KnowledgeStore(store_dir=tmp_path)
         return KnowledgeRetriever(store=store)
@@ -402,8 +402,8 @@ class TestKnowledgeUpdater:
     """Test Knowledge seed/updater functionality."""
 
     def test_seed_knowledge_base(self, tmp_path):
-        from vulnclaw.kb.store import KnowledgeStore
-        from vulnclaw.kb.updater import seed_knowledge_base
+        from cyberclaw.kb.store import KnowledgeStore
+        from cyberclaw.kb.updater import seed_knowledge_base
 
         store = KnowledgeStore(store_dir=tmp_path)
         result = seed_knowledge_base(store)

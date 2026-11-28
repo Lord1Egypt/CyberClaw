@@ -1,4 +1,4 @@
-"""Action-inference & phase-transition tests for vulnclaw.agent.constraint_policy.
+"""Action-inference & phase-transition tests for cyberclaw.agent.constraint_policy.
 
 Focused on ``infer_tool_action`` (the safety-critical recon/scan/exploit
 classifier) and ``validate_phase_transition``; the ``validate_tool_action``
@@ -7,12 +7,12 @@ happy/blocked paths live in test_constraint_tool_action.py.
 
 from __future__ import annotations
 
-from vulnclaw.agent.constraint_policy import (
+from cyberclaw.agent.constraint_policy import (
     infer_tool_action,
     validate_phase_transition,
     validate_tool_action,
 )
-from vulnclaw.config.domain_models import PentestPhase, TaskConstraints
+from cyberclaw.config.domain_models import PentestPhase, TaskConstraints
 
 
 class TestInferToolAction:
