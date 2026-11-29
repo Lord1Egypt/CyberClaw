@@ -334,23 +334,23 @@ cyberclaw tui --target 192.168.1.100 --mode continuous
 Operate the full pentest workflow through a browser.
 
 ```bash
-git clone https://github.com/Lord1Egypt/CyberClaw.git
-cd CyberClaw
-pip install -e '.[web]'       # install from a source checkout
-
-# First run: build the React frontend (Node.js 18+)
-cd frontend
-npm install
-npm run build
-cd ..
+pip install 'cyberclaw[web]'   # the wheel includes the built Web UI
 
 cyberclaw web                  # launch (default 127.0.0.1:7788)
 cyberclaw web --port 8080      # custom port
 ```
 
-The published wheel does not contain the React build or its source files. Use
-the source-checkout installation above for the full Web UI. If you see the
-**Fallback Web Shell** (no full scan UI),
+From a source checkout, build the React frontend once (Node.js 18+):
+
+```bash
+git clone https://github.com/Lord1Egypt/CyberClaw.git
+cd CyberClaw
+pip install -e '.[web]'
+cd frontend && npm ci && npm run build && cd ..
+cyberclaw web
+```
+
+If a source checkout shows the **Fallback Web Shell** (no full scan UI),
 `frontend/dist/index.html` is missing. Build as above, restart `cyberclaw web`,
 and hard-refresh. API endpoints such as `/api/health` still work while the SPA is unbuilt.
 

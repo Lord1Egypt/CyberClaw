@@ -86,7 +86,12 @@ gate-built files exactly (wheel `ebc42de0…bc59000`, sdist `d39928ec…a6993`),
 clean `pip install "cyberclaw[web]==0.1.1"` from PyPI runs `--version`,
 `web --dry-run` and includes the Web UI.
 
-## Release 0.1.2 artifacts (on GitHub and Gitea; PyPI upload pending)
+## Release 0.1.2 artifacts (GitHub, Gitea and PyPI)
+
+The owner uploaded 0.1.2 to PyPI with twine. The PyPI digests match the table
+below exactly, and a clean `pip install "cyberclaw[web]==0.1.2"` from PyPI
+reports 0.1.2, completes `web --dry-run`, and contains the Web UI,
+`LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
 Release gate at `11891af`: 2102 passed, 5 skipped; Rust 147 passed;
 `twine check` PASSED.

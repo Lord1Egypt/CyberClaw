@@ -199,8 +199,10 @@ docker compose exec cyberclaw \
 
 - The container binds the Web UI to `0.0.0.0` internally (required for the
   published port to be reachable); the host-side `127.0.0.1:7788` mapping keeps
-  it private to your machine. Change the mapping to expose it elsewhere — only
-  do so on networks you trust, as the UI has no authentication.
+  it private to your machine. To reach it from other machines, use the VPS
+  Compose file (HTTPS through Caddy) rather than publishing 7788. Remote
+  browsers must sign in with a single-use link, and API clients need the token
+  in `/data/web_token`; see "VPS deployment" above.
 - The `chrome-devtools` MCP server is disabled by default; enabling it requires
   a Chrome/Chromium browser which is not installed in this image to keep it
   lean.

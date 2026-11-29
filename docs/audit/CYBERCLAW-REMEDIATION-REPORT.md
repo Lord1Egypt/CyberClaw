@@ -102,7 +102,7 @@ servers are unchanged; two Web routes were added: `POST /api/logout` and
    and secknowledge-skill from https://github.com/Pa55w0rd/secknowledge-skill
    (MIT declared in its README only). Shipped in 0.1.2.
 2. **PyPI publication:** the owner published 0.1.1; its PyPI hashes match the gate build.
-   0.1.2 is released on GitHub and Gitea with identical, gate-built files; the PyPI upload is the owner's.
+   0.1.2 is released on GitHub, Gitea and PyPI (uploaded by the owner) with identical, gate-built files.
 3. **Credential binding (CC-007):** keep the key until confirmed. Implemented
    in `b766e7c`.
 4. **VPS egress (CC-025):** the owner chose to fix it, and later explicitly
