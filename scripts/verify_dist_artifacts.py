@@ -30,6 +30,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parent.parent
 DIST_DIR = ROOT / "dist"
 PYPROJECT = ROOT / "pyproject.toml"
+CONSTRAINTS = ROOT / "constraints" / "runtime.txt"
 
 REQUIRED_DEPENDENCIES = ("typer", "rich", "openai", "httpx", "pydantic", "mcp")
 REQUIRED_WHEEL_FILES = (
@@ -187,7 +188,10 @@ def smoke_install(wheel: Path, version: str) -> None:
         subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
         bindir = venv / ("Scripts" if os.name == "nt" else "bin")
         python = bindir / ("python.exe" if os.name == "nt" else "python")
-        subprocess.run([str(python), "-m", "pip", "install", "-q", str(wheel)], check=True)
+        install = [str(python), "-m", "pip", "install", "-q", str(wheel)]
+        if CONSTRAINTS.is_file():
+            install += ["-c", str(CONSTRAINTS)]  # the audited dependency set
+        subprocess.run(install, check=True)
         env = {
             key: value for key, value in os.environ.items()
             if not key.startswith(("CYBERCLAW_", "OPENAI_", "ANTHROPIC_", "PYTHONPATH"))
