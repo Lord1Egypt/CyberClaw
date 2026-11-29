@@ -66,6 +66,28 @@ def receiver():
         thread.join(timeout=5)
 
 
+def _native_curl() -> str | None:
+    """Resolve curl built for the running OS.
+
+    Under WSL the Windows ``curl.exe`` is on PATH through interop, but it runs
+    in the Windows network namespace and cannot reach the Linux loopback server.
+    """
+    if sys.platform == "win32":
+        return shutil.which("curl.exe") or shutil.which("curl")
+    return shutil.which("curl")
+
+
+@pytest.mark.parametrize(("platform", "expected"), [
+    ("linux", "/usr/bin/curl"),
+    ("win32", r"C:\Windows\System32\curl.exe"),
+])
+def test_native_curl_prefers_the_host_binary(monkeypatch, platform, expected):
+    found = {"curl": "/usr/bin/curl", "curl.exe": r"C:\Windows\System32\curl.exe"}
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(shutil, "which", found.get)
+    assert _native_curl() == expected
+
+
 @pytest.mark.parametrize("arguments", [
     {},
     {"headers": {"X-Repro": "O'Reilly"}},
@@ -82,7 +104,7 @@ def receiver():
     {"method": "POST", "json": {"chosen": True}, "form": {"ignored": "yes"}},
 ])
 async def test_fetch_report_replays_recorded_request(receiver, arguments, tmp_path):
-    curl = shutil.which("curl.exe") or shutil.which("curl")
+    curl = _native_curl()
     if curl is None:
         pytest.skip("curl is required for the report replay integration check")
     address, received = receiver
@@ -183,7 +205,7 @@ def test_report_marks_explicit_authentication_values_for_local_replacement():
 
 @pytest.mark.parametrize("replacement", ["a longer body", "x", "", "hello", "O'Reilly\r\nnext"])
 def test_edited_curl_body_uses_its_actual_length(receiver, replacement):
-    curl = shutil.which("curl.exe") or shutil.which("curl")
+    curl = _native_curl()
     if curl is None:
         pytest.skip("curl is required for the report replay integration check")
     address, received = receiver
