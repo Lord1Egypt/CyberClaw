@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Any, Optional
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Iterator, Optional
 
 
 class I18nLoader:
@@ -85,8 +87,28 @@ class I18nLoader:
         return "en"
 
 
-# Global translator instance
+# Global translator instance (CLI/TUI: one operator, one language).
 _translator: Optional[I18nLoader] = None
+# Per-context override for concurrent server work. asyncio tasks and
+# threadpool calls each run in a copy of the context, so a language chosen
+# inside one Web task or request never leaks into another.
+_context_translator: ContextVar[Optional[I18nLoader]] = ContextVar(
+    "cyberclaw_translator", default=None
+)
+_LOADERS: dict[str, I18nLoader] = {}
+
+
+def _resolve_lang(lang: Optional[str], config: Any) -> str:
+    if lang is None:
+        # Try config first
+        if config is not None and hasattr(config, "session"):
+            session_lang = getattr(config.session, "language", "auto")
+            if session_lang and session_lang != "auto":
+                lang = session_lang
+        # Fall back to auto-detection
+        if lang is None or lang == "auto":
+            lang = I18nLoader.detect_language()
+    return lang
 
 
 def init_i18n(lang: Optional[str] = None, config: Any = None) -> I18nLoader:
@@ -97,24 +119,47 @@ def init_i18n(lang: Optional[str] = None, config: Any = None) -> I18nLoader:
         config: CyberClaw config object with session.language setting
     """
     global _translator
-    if lang is None:
-        # Try config first
-        if config is not None and hasattr(config, "session"):
-            session_lang = getattr(config.session, "language", "auto")
-            if session_lang and session_lang != "auto":
-                lang = session_lang
-        # Fall back to auto-detection
-        if lang is None or lang == "auto":
-            lang = I18nLoader.detect_language()
-    _translator = I18nLoader(lang)
+    _translator = I18nLoader(_resolve_lang(lang, config))
+    return _translator
+
+
+def use_context_language(lang: Optional[str] = None, config: Any = None) -> I18nLoader:
+    """Select the language for the current task/request only.
+
+    Same resolution as :func:`init_i18n`, but scoped to the running context
+    instead of replacing the process-wide translator.
+    """
+    resolved = _resolve_lang(lang, config)
+    loader = _LOADERS.get(resolved)
+    if loader is None:
+        loader = _LOADERS[resolved] = I18nLoader(resolved)
+    _context_translator.set(loader)
+    return loader
+
+
+@contextmanager
+def language_scope(lang: Optional[str] = None, config: Any = None) -> Iterator[I18nLoader]:
+    """Use a language for the enclosed block only, then restore the previous one."""
+    previous = _context_translator.get()
+    loader = use_context_language(lang, config)
+    try:
+        yield loader
+    finally:
+        _context_translator.set(previous)
+
+
+def _active() -> I18nLoader:
+    loader = _context_translator.get()
+    if loader is not None:
+        return loader
+    if _translator is None:
+        init_i18n()
     return _translator
 
 
 def _(key: str, **kwargs: Any) -> str:
-    """Translate a key using the global translator."""
-    if _translator is None:
-        init_i18n()
-    return _translator.t(key, **kwargs)
+    """Translate a key using the context's or the global translator."""
+    return _active().t(key, **kwargs)
 
 
 def current_lang() -> str:
@@ -124,7 +169,5 @@ def current_lang() -> str:
     set up yet, so callers outside the CLI (report generation, prompt
     assembly) get a sensible language without an explicit init.
     """
-    if _translator is None:
-        init_i18n()
-    return _translator.lang
+    return _active().lang
 

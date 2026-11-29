@@ -945,19 +945,18 @@ class TestWebServices:
         config = CyberClawConfig()
         config.session.language = "en"
 
-        captured = {}
+        from cyberclaw.i18n import current_lang, init_i18n
 
-        def fake_init_i18n(*, config=None):
-            captured["language"] = getattr(config.session, "language", None)
+        captured = {}
+        init_i18n(lang="zh")  # the process default differs from the config
+
+        def fake_generate(raw, report_format, output_path):
+            captured["language"] = current_lang()
+            return output_path
 
         monkeypatch.setattr(report_service, "load_config", lambda: config)
-        monkeypatch.setattr(report_service, "init_i18n", fake_init_i18n)
         monkeypatch.setattr(report_service, "load_target_state", lambda target: {"target": target})
-        monkeypatch.setattr(
-            report_service,
-            "generate_report_from_target_state",
-            lambda raw, report_format, output_path: output_path,
-        )
+        monkeypatch.setattr(report_service, "generate_report_from_target_state", fake_generate)
 
         report_service.generate_target_report("https://example.com")
 
@@ -965,6 +964,8 @@ class TestWebServices:
             "generate_target_report must init i18n from config so the report "
             "honors the configured language"
         )
+        assert current_lang() == "zh"  # scoped to the report, not process-wide
+        init_i18n()
 
     @pytest.mark.asyncio
     async def test_orchestrator_shared_run_flow(self, monkeypatch):

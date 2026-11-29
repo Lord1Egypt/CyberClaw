@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from cyberclaw.config.settings import SESSIONS_DIR, ensure_dirs, load_config
-from cyberclaw.i18n import init_i18n
+from cyberclaw.i18n import language_scope
 from cyberclaw.report.generator import generate_report_from_target_state
 from cyberclaw.target_state.store import load_target_state
 from cyberclaw.web.schemas import ReportContentView
@@ -55,16 +55,16 @@ def generate_target_report(
     # the scan task path, this standalone endpoint has no ambient i18n state, so
     # initialize it from the saved config.session.language before generating —
     # otherwise the report always falls back to auto-detection (defaults to zh).
-    init_i18n(config=load_config())
     raw = load_target_state(target)
     if not raw:
         raise FileNotFoundError(f"Target state not found: {target}")
     normalized_format = "html" if report_format.lower() == "html" else "markdown"
-    path = generate_report_from_target_state(
-        raw,
-        report_format=normalized_format,
-        output_path=str(_default_report_path(target, normalized_format)),
-    )
+    with language_scope(config=load_config()):
+        path = generate_report_from_target_state(
+            raw,
+            report_format=normalized_format,
+            output_path=str(_default_report_path(target, normalized_format)),
+        )
     if output_path:
         destination = resolve_report_output_path(output_path, normalized_format)
         destination.write_text(Path(path).read_text(encoding="utf-8"), encoding="utf-8")

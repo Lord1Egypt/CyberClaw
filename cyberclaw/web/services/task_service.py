@@ -7,7 +7,7 @@ import logging
 
 from cyberclaw.agent.core import AgentCore
 from cyberclaw.config.settings import load_config
-from cyberclaw.i18n import init_i18n
+from cyberclaw.i18n import use_context_language
 from cyberclaw.mcp.lifecycle import MCPLifecycleManager
 from cyberclaw.task_service import execute_task, prepare_task
 from cyberclaw.web.schemas import TaskCreateRequest
@@ -35,7 +35,7 @@ async def _run_task(manager: WebTaskManager, task_id: str, request: TaskCreateRe
         # reports outside the CLI, so the configured language must be resolved
         # here before any of that code runs — the CLI does this at its own
         # entrypoints, but this background/orchestrated path has no CLI to do it.
-        init_i18n(config=config)
+        use_context_language(config=config)
         mcp_manager = MCPLifecycleManager(config)
         mcp_manager.start_enabled_servers()
         agent = AgentCore(config, mcp_manager)
