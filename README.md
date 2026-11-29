@@ -4,7 +4,7 @@
 
 > *AI-Powered Penetration Testing CLI — Speak plainly, find real bugs.*
 
-**License: MIT** · **Python 3.10+** · **PyPI: v0.1.1** · **Scope: Authorized Testing Only**
+**License: MIT** · **Python 3.10+** · **PyPI: v0.1.2** · **Scope: Authorized Testing Only**
 
 **This project is a standalone AI penetration testing Agent.**
 

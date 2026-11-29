@@ -1,4 +1,4 @@
-Source: `github.com`
+Source: https://github.com/chAng-L19/codex-redteam-mode/
 
 Imported content:
 

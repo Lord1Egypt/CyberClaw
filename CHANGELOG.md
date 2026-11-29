@@ -2,7 +2,16 @@
 
 All notable changes to CyberClaw are documented in this file.
 
-## [0.1.1] - unreleased
+## [0.1.2] - unreleased
+
+- Licensing: THIRD_PARTY_NOTICES.md now carries the verified source and MIT
+  notice for codex-redteam-mode (the red-team skill packs) and
+  secknowledge-skill; the red-team source URL lost in translation is
+  restored in `cyberclaw/skills/CODEX_REDTEAM_MODE_SOURCE.md`.
+- VPS Compose: the app container gets outbound access on a separate egress
+  network (no published ports).
+
+## [0.1.1] - 2026-11-29
 
 Engineering remediation from the independent audit; no change to skills,
 prompts or agent behavior beyond punctuation in skill documents.
@@ -22,6 +31,8 @@ prompts or agent behavior beyond punctuation in skill documents.
   the wheel bundles the production Web UI; the release gate builds and
   verifies the exact tree, checks every component version and clean-installs
   the wheel.
+- A saved API key is kept on provider switch but not sent until confirmed
+  (`cyberclaw config confirm-key`).
 - All Chinese characters removed from tracked files (escapes where Chinese
   input must still be recognized).
 

@@ -77,3 +77,18 @@ def test_cli_dependency_is_typer_not_type() -> None:
     names = {re.split(r"[<>=!~\[; ]", dep, maxsplit=1)[0].lower() for dep in deps}
     assert "typer" in names
     assert "type" not in names
+
+
+def test_third_party_notices_name_every_imported_source() -> None:
+    """CC-001: each bundled third-party source keeps its URL and MIT notice."""
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    for source in (
+        "https://github.com/Netw0rkNoob/VulnClaw",
+        "https://github.com/chAng-L19/codex-redteam-mode/",
+        "https://github.com/Pa55w0rd/secknowledge-skill",
+    ):
+        assert source in notices
+    assert notices.count("Permission is hereby granted, free of charge") >= 2
+    assert "Copyright (c) 2026 UncleC" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+    source_note = (ROOT / "cyberclaw/skills/CODEX_REDTEAM_MODE_SOURCE.md").read_text(encoding="utf-8")
+    assert "Source: https://github.com/chAng-L19/codex-redteam-mode/" in source_note
