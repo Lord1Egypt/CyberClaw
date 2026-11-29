@@ -37,7 +37,9 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     # Persist config, sessions, targets, reports here (mount a volume)
-    CYBERCLAW_CONFIG_DIR=/data
+    CYBERCLAW_CONFIG_DIR=/data \
+    # The relative default (./cyberclaw-output) would land in read-only /app.
+    CYBERCLAW_SESSION_OUTPUT_DIR=/data/output
 
 WORKDIR /app
 
@@ -62,10 +64,12 @@ RUN pip install -e ".[web,kb,pdf]"
 # bundled single-file fallback). resolve_web_index() looks for this path.
 COPY --from=frontend /frontend/dist ./frontend/dist
 
-# Run as an unprivileged user; /data holds all mutable state.
+# Run as an unprivileged user. Application code in /app stays owned by root
+# and is read-only to the service; /data holds all mutable state.
 RUN useradd --create-home --uid 1000 cyberclaw \
-    && mkdir -p /data \
-    && chown -R cyberclaw:cyberclaw /app /data
+    && mkdir -p /data/output \
+    && chown -R cyberclaw:cyberclaw /data \
+    && chmod -R go-w /app
 USER cyberclaw
 
 VOLUME ["/data"]

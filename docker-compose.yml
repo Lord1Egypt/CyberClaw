@@ -17,6 +17,10 @@ services:
     volumes:
       # Persist config, sessions, targets and reports across restarts.
       - cyberclaw-data:/data
+    # Conservative ceilings; override in .env for bigger hosts.
+    mem_limit: ${CYBERCLAW_MEM_LIMIT:-4g}
+    cpus: ${CYBERCLAW_CPUS:-2}
+    pids_limit: ${CYBERCLAW_PIDS_LIMIT:-512}
     restart: unless-stopped
 
 volumes:

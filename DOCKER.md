@@ -39,6 +39,14 @@ HTTPS, and marks the browser session cookie `Secure`.
    For a new link, run
    `docker compose -f docker-compose.vps.yml exec cyberclaw cyberclaw web --login-link`.
 
+> **Known limitation: no outbound access.** In `docker-compose.vps.yml` the
+> `cyberclaw` service is attached only to the `backend` network, which is
+> `internal: true`. Verified with a local dummy provider: the container cannot
+> open any outbound connection, so calls to a hosted LLM provider fail. Giving
+> it outbound access (a second, non-internal network, or an egress proxy with
+> an allowlist of provider hosts) is a deliberate network-policy decision and
+> is left to the operator.
+
 Only Caddy exposes ports 80/443; do not add a public `7788` mapping. The
 long-lived API token for scripted clients is never printed: it is stored in
 `/data/web_token` inside the persistent volume. Replace it (and end all browser
@@ -200,3 +208,16 @@ docker compose exec cyberclaw \
   lean.
 - The optional knowledge-base feature (`kb`, ChromaDB) is not installed by
   default. Add `kb` to the `pip install` extras in the Dockerfile if you need it.
+
+## Resource limits
+
+Both Compose files set `mem_limit` (default `4g`), `cpus` (`2`) and
+`pids_limit` (`512`), overridable with `CYBERCLAW_MEM_LIMIT`,
+`CYBERCLAW_CPUS` and `CYBERCLAW_PIDS_LIMIT` in `.env`. With plain
+`docker run`, pass `--memory`, `--cpus` and `--pids-limit` yourself.
+
+## File ownership
+
+The image runs as the unprivileged `cyberclaw` user (uid 1000). Application
+code under `/app` belongs to root and is read-only to that user; all state
+(config, Web token, runs, reports in `/data/output`) lives in `/data`.
