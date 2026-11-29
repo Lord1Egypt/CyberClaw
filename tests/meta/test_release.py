@@ -67,3 +67,13 @@ def test_web_app_reports_the_package_version() -> None:
     from cyberclaw.web.app import create_app
 
     assert create_app().version == cyberclaw.__version__
+
+
+def test_cli_dependency_is_typer_not_type() -> None:
+    """RT-002: the translation once turned the ``typer`` dependency into ``type``."""
+    import toml  # a runtime dependency; tomllib needs Python 3.11+
+
+    deps = toml.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+    names = {re.split(r"[<>=!~\[; ]", dep, maxsplit=1)[0].lower() for dep in deps}
+    assert "typer" in names
+    assert "type" not in names
