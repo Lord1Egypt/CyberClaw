@@ -3299,12 +3299,16 @@ def target_state_rollback_cmd(
 def target_state_clear_cmd(
     target: str = typer.Argument(..., help="Target host/IP/URL"),
 ) -> None:
-    """Clear target state."""
-    ok = clear_target_state(target)
+    """Clear target state (run history and reports are kept)."""
+    try:
+        ok = clear_target_state(target)
+    except OSError as exc:
+        err_console.print(f"[!] Could not fully clear target state for {target}: {exc}")
+        raise typer.Exit(1)
     if not ok:
         console.print(f"[-] No target state found: {target}")
         raise typer.Exit(1)
-    console.print(f"[+] Cleared target state: {target}")
+    console.print(f"[+] Cleared target state: {target} (run history kept)")
 
 
 # Default command (no sub-command -> REPL)

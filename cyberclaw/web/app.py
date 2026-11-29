@@ -289,9 +289,16 @@ def create_app():
 
     @app.delete("/api/targets/{target:path}")
     async def target_clear(target: str):
-        if not clear_target(target):
+        try:
+            cleared = clear_target(target)
+        except OSError as exc:
+            raise HTTPException(
+                status_code=500, detail=f"Target state could not be fully removed: {exc.strerror}"
+            ) from exc
+        if not cleared:
             raise HTTPException(status_code=404, detail="Target not found")
-        return {"status": "ok", "target": target}
+        # Only the target's current state and index are removed; runs are kept.
+        return {"status": "ok", "target": target, "run_history_preserved": True}
 
     @app.get("/api/reports")
     async def reports():

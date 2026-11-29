@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 from cyberclaw.agent.context import SessionState
-from cyberclaw.config.settings import TARGETS_DIR, ensure_dirs
+from cyberclaw.config.settings import TARGETS_DIR  # noqa: F401  (kept for callers that patch it)
 from cyberclaw.target_state.store import (
     clear_target_state,
     diff_target_state_snapshots,
     get_target_state_preview,
     list_target_snapshots,
+    list_target_state_sources,
     load_target_state,
     rollback_target_state,
 )
@@ -22,14 +24,20 @@ from cyberclaw.web.schemas import (
     TargetView,
 )
 
+logger = logging.getLogger(__name__)
+
 
 def list_targets(limit: int = 20) -> list[TargetView]:
-    """List recent targets from persisted target state."""
-    ensure_dirs()
+    """List recent targets from legacy and run-indexed target state."""
     items: list[tuple[float, TargetView]] = []
-    for state_path in TARGETS_DIR.glob("*/state.json"):
-        raw = json.loads(state_path.read_text(encoding="utf-8"))
-        items.append((_mtime(state_path), _build_target_view(raw)))
+    for _target, state_path in list_target_state_sources():
+        try:
+            raw = json.loads(state_path.read_text(encoding="utf-8"))
+            view = _build_target_view(raw)
+        except (OSError, ValueError, TypeError) as exc:
+            logger.warning("Skipping unreadable target state %s (%s)", state_path, type(exc).__name__)
+            continue
+        items.append((_mtime(state_path), view))
     items.sort(key=lambda item: item[0], reverse=True)
     return [view for _, view in items[:limit]]
 

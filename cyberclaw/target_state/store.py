@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -22,6 +23,8 @@ from cyberclaw.target_state.planner import (
     compute_recon_asset_confidence,
 )
 from cyberclaw.targets import Target, legacy_target_state_key, parse_target
+
+logger = logging.getLogger(__name__)
 
 TARGET_STATE_SCHEMA_VERSION = 2
 SNAPSHOT_ID_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{1,160}$")
@@ -543,22 +546,87 @@ def list_target_snapshots(target: str) -> list[dict[str, Any]]:
 
 
 def rollback_target_state(target: str, snapshot_id: str) -> Optional[Path]:
+    """Make *snapshot_id* the current state without losing the newer one.
+
+    The state being replaced is first saved as a ``*_pre_rollback`` snapshot
+    next to the others, so a rollback can itself be undone, and the index
+    mirror (when present) is pointed at the restored snapshot so list, detail
+    and resume all read the same state. Snapshots are never modified.
+    """
     raw = load_target_state(target, snapshot_id=snapshot_id)
     if not raw:
         return None
     indexed_current = _indexed_state_path(target)
     path = indexed_current if indexed_current is not None else _target_path(target)
     path.parent.mkdir(parents=True, exist_ok=True)
+    snapshots = path.parent / "snapshots"
+    if path.exists():
+        snapshots.mkdir(parents=True, exist_ok=True)
+        backup_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f") + "_pre_rollback"
+        atomic_write_json(snapshots / f"{backup_id}.json", json.loads(path.read_text(encoding="utf-8")))
+    meta = dict(raw.get("resume_meta") or {})
+    meta["rolled_back_to"] = snapshot_id
+    meta["rolled_back_at"] = datetime.now().isoformat()
+    raw["resume_meta"] = meta
     atomic_write_json(path, raw)
+    index_path = _index_path(target)
+    if indexed_current is not None and index_path.exists():
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        index["latest_snapshot_id"] = snapshot_id
+        index["updated_at"] = meta["rolled_back_at"]
+        atomic_write_json(index_path, index)
     return path
 
 
 def clear_target_state(target: str) -> bool:
-    target_dir = _target_dir(target)
-    if not target_dir.exists():
+    """Forget a target's current state and index; return False if none existed.
+
+    Only ``<targets dir>/<key>`` (state, snapshots, index mirror) is removed,
+    including a legacy-key directory for the same target. Run directories,
+    their evidence and reports are kept. Raises ``OSError`` if anything could
+    not be removed, instead of reporting success.
+    """
+    dirs = [d for d in _unique_paths([_target_dir(target), _legacy_target_dir(target)]) if d]
+    existing = [d for d in dirs if d.exists()]
+    if not existing:
         return False
-    shutil.rmtree(target_dir, ignore_errors=True)
+    for target_dir in existing:
+        shutil.rmtree(target_dir)
     return True
+
+
+def list_target_state_sources() -> list[tuple[str, Path]]:
+    """``(target, state path)`` for every known target, legacy or run-indexed.
+
+    The path is the one ``load_target_state(target)`` reads, so a list built
+    from this agrees with the detail view. Unreadable entries are skipped
+    with a warning rather than hiding every other target.
+    """
+    ensure_dirs()
+    found: dict[str, tuple[str, Path]] = {}
+    for target_dir in sorted(p for p in TARGETS_DIR.iterdir() if p.is_dir()):
+        target = ""
+        for name, key in (("state.json", "target"), ("index.json", "raw")):
+            path = target_dir / name
+            if not path.exists():
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                logger.warning("Skipping unreadable target file %s (%s)", path, type(exc).__name__)
+                continue
+            if isinstance(data, dict) and data.get(key):
+                target = str(data[key])
+                break
+        if not target:
+            continue
+        sources = _candidate_state_paths(target)
+        state_path = next((p for p in sources if p is not None and p.exists()), None)
+        if state_path is None:
+            logger.warning("Target %s has an index but no state file (stale index)", target_dir.name)
+            continue
+        found.setdefault(str(state_path.resolve()), (target, state_path))
+    return list(found.values())
 
 
 def legacy_target_state_exists(target: str, target_model: Target | None = None) -> bool:
