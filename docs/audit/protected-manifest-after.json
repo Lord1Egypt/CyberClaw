@@ -1,5 +1,5 @@
 {
-  "git_head": "12391e813b17b9058f5621d77998894c60ae265e",
+  "git_head": "8b5fb6d84b4172b00f14844ac477be05fb906437",
   "inventory": {
     "builtin_tools": [
       "brute_force_login",
@@ -154,6 +154,7 @@
       "GET,HEAD /openapi.json",
       "GET,HEAD /redoc",
       "POST /api/config",
+      "POST /api/config/confirm-key",
       "POST /api/logout",
       "POST /api/provider-models",
       "POST /api/reports/target",

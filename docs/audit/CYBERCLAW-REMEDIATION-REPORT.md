@@ -3,17 +3,17 @@
 ```text
 Audit baseline SHA:           1046e681301cfa5df19de01032a8b39a1d17e2b9
 Actual remediation base SHA:  57b23d24b29d7af79a35e2b2440de6d56de70717 (Gitea main == GitHub main)
-Final code SHA (candidate):   12391e813b17b9058f5621d77998894c60ae265e
+Final code SHA (candidate):   8b5fb6d84b4172b00f14844ac477be05fb906437
 Branch/worktree:              remediation/independent-audit (separate worktree)
 Working tree status:          clean after the report commit
 
 Finding counts (40 original):
-  FIXED: 32   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 6
-  OPEN: 0     BLOCKED_ENV: 0     BLOCKED_SCOPE: 0    NEEDS_OWNER_DECISION: 2   DEFERRED: 0
+  FIXED: 33   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 6
+  OPEN: 0     BLOCKED_ENV: 0     BLOCKED_SCOPE: 0    NEEDS_OWNER_DECISION: 1   DEFERRED: 0
 Supplemental RT-001..RT-007: FIXED 4, ALREADY_FIXED 2, PARTIAL 1
 
 Validation:
-  Python tests / coverage:      2087 passed, 5 skipped, 0 failed (3.13); 77.39% coverage
+  Python tests / coverage:      2101 passed, 5 skipped, 0 failed (3.13, final gate); 77.39% coverage
                                 3.10 and 3.12 (containers): 2086 passed, 6 skipped
   Rust tests / fmt / clippy:    147 passed / clean / clean (--locked)
   Frontend typecheck / build:   pass / pass (vite 6.4.6)
@@ -49,6 +49,7 @@ Commands, versions, results and hashes: [`TEST-EVIDENCE.md`](TEST-EVIDENCE.md).
 | Web auth | CC-004, 008, 022 | Loopback trust needs a loopback Host and no proxy headers; cross-origin writes refused; optional Host allowlist; expiring server-side sessions; single-use sign-in links; the token is never printed and lives in `CYBERCLAW_CONFIG_DIR` |
 | Web tasks and SSE | CC-009..015, 020, 028, 029, 039 | Ordered per-subscriber events with resume; immutable terminal states; restart reconciliation; active-task limit (429); crash-safe throttled persistence; init failures cleaned up; route shadowing fixed; non-blocking provider lookup; the frontend closes finished streams |
 | Target state, memory | CC-016..018, 021 | Run-indexed targets listed; recoverable rollback; honest deletion; no lost updates in shared memory |
+| Credential binding | CC-007 | Saved key kept on provider switch but withheld until `cyberclaw config confirm-key` or the Web Settings button (owner decision) |
 | Provider and i18n | CC-030, 031 | Categorized, credential-free model-listing errors; per-task language |
 | Runtime fixes | RT-003, RT-004 | `/help` works; no key: immediate local error, no provider call; rejected keys are not retried |
 | Translation regressions | OBS-013 | Doubled regex escapes and literal `\n` restored (evidence detection, report filter, tool output) |
@@ -73,7 +74,8 @@ to remove Chinese characters:
 No prompt text, skill instructions or role definitions were edited.
 `ai-model-jailbreak.md` contained no Chinese and is unchanged. Inventory
 comparison: skills, built-in tools, providers, CLI commands and default MCP
-servers are unchanged; the one added Web route is `POST /api/logout`.
+servers are unchanged; two Web routes were added: `POST /api/logout` and
+`POST /api/config/confirm-key`.
 
 ## Residual risks
 
@@ -90,21 +92,23 @@ servers are unchanged; the one added Web route is `POST /api/logout`.
 - OBS-014: protected prompt files contain literal `\n` from the translation
   (not edited).
 
-## Decisions for the maintainer
+## Maintainer decisions (2026-11-29)
 
-1. **Third-party licensing (CC-001), release blocker for the affected
-   material.** Identify the upstream repository and license of the imported
-   `redteam-*` skill packs (`cyberclaw/skills/CODEX_REDTEAM_MODE_SOURCE.md`
-   names only `github.com`), and copy the upstream copyright line for
-   `secknowledge-skill` into `THIRD_PARTY_NOTICES.md`.
-2. **Credential binding (CC-007):** clear stored keys when the provider
-   endpoint changes, or add a credential-origin field with confirmation.
-3. **VPS egress (CC-025):** open egress for the app container, or an egress
-   proxy with an allowlist of provider hosts.
-4. **README "Sandbox Mode Prompting" (OBS-015):** this advertises
-   prompt-based "unlocking". It relates to protected prompt content and
-   was not reviewed or changed.
-5. **Frontend tests (OBS-006):** approve a test dependency such as Vitest.
+1. **Third-party licensing (CC-001):** left as is for now, no material
+   removed. The source and license of the `redteam-*` packs and the
+   `secknowledge-skill` copyright line remain open and are a condition for
+   redistribution.
+2. **PyPI publication:** deferred. The verified 0.1.1 artifacts stay local.
+3. **Credential binding (CC-007):** keep the key until confirmed. Implemented
+   in `b766e7c`.
+4. **VPS egress (CC-025):** the owner chose to fix it. The agent's permission
+   policy refused the edit, so it is still pending. The prepared change to
+   `docker-compose.vps.yml`: add `- egress` under the `cyberclaw` service's
+   `networks:` and a top-level `egress:` network (not internal, no ports),
+   keeping `backend` internal. Optionally route outbound traffic through an
+   allowlisting proxy with `HTTPS_PROXY`.
+5. **Still open:** README "Sandbox Mode Prompting" (OBS-015) and frontend
+   test tooling (OBS-006).
 
 ## Release recommendation
 
@@ -113,5 +117,5 @@ exact candidate commit, every P1 item is fixed or has an explicit owner
 decision, and the artifacts are verified and hash-pinned. The condition is
 decision 1: the provenance and license of the imported red-team skill packs
 must be confirmed, or those packs excluded, before the package is
-redistributed. Decisions 2 and 3 are not release blockers for a CLI package
-but should be recorded in the release notes.
+redistributed. The VPS egress change (decision 4) is a deployment fix and does
+not block the Python package.

@@ -1,7 +1,7 @@
 {
   "audit_baseline_sha": "1046e681301cfa5df19de01032a8b39a1d17e2b9",
   "remediation_base_sha": "57b23d24b29d7af79a35e2b2440de6d56de70717",
-  "final_sha": "12391e813b17b9058f5621d77998894c60ae265e",
+  "final_sha": "8b5fb6d84b4172b00f14844ac477be05fb906437",
   "findings": [
     {
       "id": "CC-001",
@@ -186,19 +186,35 @@
       "original_priority": "P1",
       "current_priority": "P1",
       "evidence_type": "RISK",
-      "status": "NEEDS_OWNER_DECISION",
+      "status": "FIXED",
       "baseline_evidence": [
         "cyberclaw/config/settings.py:485-534"
       ],
       "current_evidence": [],
-      "root_cause": "Switching provider/base_url keeps the stored key, which is then sent to the new endpoint.",
-      "remediation_summary": "Not changed. Web model listing already refuses to send the saved key to a different provider/URL. Proposed: store the key's origin (scheme://host:port) with it and require re-entry or explicit confirmation when the endpoint origin changes, across CLI/TUI/wizard/config panel/Web.",
-      "changed_paths": [],
-      "regression_tests": [],
-      "validation_results": [],
-      "commit_shas": [],
-      "residual_risk": "A user who switches provider without re-entering a key sends the old key to the new endpoint.",
-      "blocker": "Owner to choose: clear keys on endpoint change, or add a credential-origin field with confirmation."
+      "root_cause": "Switching provider/base_url kept the stored key and sent it to the new endpoint.",
+      "remediation_summary": "Owner decision: keep the key until confirmed. Saved keys record their endpoint origin; after a change the key is kept but the agent and all model-listing paths refuse to send it until 'cyberclaw config confirm-key' or the Web Settings confirm button. Existing configs bind to their saved endpoint; env keys are not bound.",
+      "changed_paths": [
+        "cyberclaw/config/settings.py",
+        "cyberclaw/config/schema.py",
+        "cyberclaw/config/token_provider.py",
+        "cyberclaw/agent/core.py",
+        "cyberclaw/cli/main.py",
+        "cyberclaw/web/app.py",
+        "cyberclaw/web/services/config_service.py",
+        "cyberclaw/web/schemas.py",
+        "frontend/src/pages/SettingsPage.tsx"
+      ],
+      "regression_tests": [
+        "tests/config/test_key_endpoint_binding.py"
+      ],
+      "validation_results": [
+        "pass; real CLI run: switch withholds, confirm-key re-binds"
+      ],
+      "commit_shas": [
+        "b766e7c"
+      ],
+      "residual_risk": "The distiller (protected file) resolves keys itself and is not covered by the check; it only runs after a completed run.",
+      "blocker": ""
     },
     {
       "id": "CC-008",
@@ -708,7 +724,7 @@
       ],
       "current_evidence": [],
       "root_cause": "App attached only to an internal network.",
-      "remediation_summary": "Confirmed with a dummy provider on isolated Docker networks: internal-only blocked, adding an egress network reachable. Documented in DOCKER.md; layout unchanged.",
+      "remediation_summary": "Confirmed with a dummy provider: internal-only blocked, with an egress network reachable. Owner chose to fix it (add a non-internal egress network to the app service); the edit was refused by the agent's permission policy and is left for the owner to apply or approve.",
       "changed_paths": [
         "DOCKER.md"
       ],
@@ -720,7 +736,7 @@
         "99d3bfa"
       ],
       "residual_risk": "VPS deployment cannot reach hosted LLM providers as shipped.",
-      "blocker": "Owner to choose open egress or an allowlisting egress proxy."
+      "blocker": "Apply the egress-network change (prepared in the report) or approve the agent to make it."
     },
     {
       "id": "CC-026",

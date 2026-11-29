@@ -19,7 +19,7 @@ was used. Logs stay in the operator's scratch area and are not committed.
 ## Commits
 
 - Remediation base: `57b23d24b29d7af79a35e2b2440de6d56de70717` (Gitea `main` == GitHub `main`).
-- Candidate code commit: `12391e813b17b9058f5621d77998894c60ae265e`. The
+- Candidate commit (the gate built from it on a clean tree): `8b5fb6d84b4172b00f14844ac477be05fb906437`. The
   report commit that follows changes only `docs/audit/`, which is not part of
   either artifact.
 
@@ -28,7 +28,7 @@ was used. Logs stay in the operator's scratch area and are not committed.
 | Check | Command | Result |
 |---|---|---|
 | Python baseline (before changes) | `pytest -q` | 1905 passed, 5 skipped, **14 failed** (all `test_fetch_reproduction.py`, WSL curl) |
-| Python suite, 3.13 + coverage | `pytest -q --cov=cyberclaw` | **2087 passed, 5 skipped, 0 failed; coverage 77.39%** (floor 70%) |
+| Python suite, 3.13 + coverage | `pytest -q --cov=cyberclaw` | **2087 passed, 5 skipped, 0 failed; coverage 77.39%** (floor 70%), measured before CC-007; the final gate run at `8b5fb6d` passed 2101 tests, 5 skipped |
 | Python suite, 3.10 (container) | `pytest -q` | 2086 passed, 6 skipped, 0 failed |
 | Python suite, 3.12 (container) | `pytest -q` | 2086 passed, 6 skipped, 0 failed |
 | WSL curl replay (CC-038) | `pytest tests/report/test_fetch_reproduction.py` | 14 failed before, 34 passed after (real WSL2) |
@@ -36,25 +36,25 @@ was used. Logs stay in the operator's scratch area and are not committed.
 | Execution boundary | `scripts/verify_execution_boundary.py` | OK, 25 reviewed spawn sites (3 line keys moved with unchanged calls) |
 | Rust | `cargo fmt --check`, `cargo clippy --locked --all-targets -D warnings`, `cargo test --locked` | clean, clean, 147 passed |
 | Frontend | `npm ci && npm run build` (tsc -b + vite 6.4.6) | passed |
-| Release gate | `scripts/release_preflight.py --build` | **all checks passed** at `12391e8` |
+| Release gate | `scripts/release_preflight.py --build` | **all checks passed** at `8b5fb6d` |
 | Artifact verification | `verify_dist_artifacts.py --require-web-ui --smoke` | passed (metadata, deps incl. typer, licenses, package data, path safety, clean install outside checkout) |
 | PyPI metadata | `twine check dist/*` | PASSED (wheel, sdist) |
 | Dependency audit | `pip-audit -r constraints/runtime.txt` | no known vulnerabilities |
 | | `npm audit` | 0 vulnerabilities (after `npm audit fix` and vite 6.4.6) |
 | | `cargo audit` | 0 vulnerabilities; 3 warnings: `paste` unmaintained, `lru` unsound x2, all via ratatui 0.29 |
-| Protected manifest | `protected_manifest.py --compare` | 300 files checked; 25 changed (punctuation only, see the report); inventory: only `POST /api/logout` added |
+| Protected manifest | `protected_manifest.py --compare` | 300 files checked; 25 changed (punctuation only, see the report); inventory: only `POST /api/logout` and `POST /api/config/confirm-key` added |
 
 The 4 Python warnings are pre-existing: one pydantic serializer warning in a
 config-panel test, and three httpx deprecation warnings in the replay test.
 
 ## Candidate artifacts (not published)
 
-From `dist/SHA256SUMS.json`, built by the gate from a clean tree at `12391e8`:
+From `dist/SHA256SUMS.json`, built by the gate from a clean tree at `8b5fb6d`:
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `cyberclaw-0.1.1-py3-none-any.whl` | `a65456a181c64d43b8fa7b85b6dcec53ef0b7c7153106980a06cdbdaa9833cfc` | 1838546 |
-| `cyberclaw-0.1.1.tar.gz` | `65c638e335c6fb95724f053c715d97b067534411e6589d1082c097a6d891668f` | 1893385 |
+| `cyberclaw-0.1.1-py3-none-any.whl` | `ebc42de06a19138100be3c4ea9f23d795ae3d90c4264d9f47cd1dada6bc59000` | 1840379 |
+| `cyberclaw-0.1.1.tar.gz` | `d39928ec0f661e06f004ce0d917c13af3f233981c8b3e4845eb3a49ef84a6993` | 1896348 |
 
 GitHub's published `v0.1.0` assets (metadata only, not downloaded) were
 recorded in the audit as wheel `9eb3ec59…c4f029` and sdist `330da207…7a45063c`.
@@ -68,6 +68,7 @@ The tag had been moved from `572fe93e` to `57b23d24`. Neither was changed.
 | No credentials (RT-004) | PTY REPL, network blocked | immediate "No LLM API key is configured…" message, no provider call |
 | Rejected key (RT-004) | local mock provider returning 401 | one request, immediate `Agent error … 401` |
 | Mock-provider lifecycle (RT-005) | `tests/run/test_mock_provider_lifecycle.py` | chat, failure, Web task create/run/complete/persist/restart, cancellation: pass |
+| Key bound to endpoint (CC-007) | real CLI: `config provider deepseek` keeps the key and withholds it; `config confirm-key` re-binds | pass |
 | Native TUI (RT-006) | built binary in a PTY: start, resize 140x40 to 100x30, Ctrl+C | exit 0; alternate screen left, mouse capture off, bracketed paste off, cursor shown, ECHO+ICANON restored |
 | Missing TUI binary | `cyberclaw tui` from the installed wheel | accurate build instructions, exit 1 |
 | Installed wheel Web UI (CC-033) | `cyberclaw web` from a venv outside the checkout | React UI served (`<title>CyberClaw Web UI`), JS asset 200, no fallback page |
