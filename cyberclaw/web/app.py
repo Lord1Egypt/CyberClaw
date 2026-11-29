@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 from cyberclaw.web.auth import AuthMiddleware, attach_session_cookie, verify_token
@@ -34,7 +34,7 @@ from cyberclaw.web.services.target_service import (
 )
 from cyberclaw.web.services.task_service import start_task
 from cyberclaw.web.stream import encode_sse
-from cyberclaw.web.task_manager import WebTaskManager
+from cyberclaw.web.task_manager import TERMINAL_STATUSES, TaskCapacityError, WebTaskManager
 
 try:
     from fastapi import FastAPI, HTTPException, Request
@@ -117,6 +117,12 @@ def _report_fs_errors():
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
+def _package_version() -> str:
+    from cyberclaw import __version__
+
+    return __version__
+
+
 def create_app():
     """Create the Web UI backend app."""
     if not FASTAPI_AVAILABLE:
@@ -124,7 +130,12 @@ def create_app():
             "FastAPI is not installed. Install the web extra first: pip install cyberclaw[web]"
         )
 
-    app = FastAPI(title="CyberClaw Web UI", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(_app):
+        yield
+        await task_manager.shutdown()
+
+    app = FastAPI(title="CyberClaw Web UI", version=_package_version(), lifespan=lifespan)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(AuthMiddleware)
 
@@ -152,8 +163,10 @@ def create_app():
     async def providers_view():
         return get_provider_presets().model_dump(mode="json")
 
+    # A plain ``def`` so FastAPI runs the blocking provider request in its
+    # threadpool instead of stalling the event loop for every other client.
     @app.post("/api/provider-models")
-    async def provider_models_view(request: ProviderModelsRequest):
+    def provider_models_view(request: ProviderModelsRequest):
         return fetch_models(request).model_dump(mode="json")
 
     @app.get("/api/tasks")
@@ -162,7 +175,10 @@ def create_app():
 
     @app.post("/api/tasks/run")
     async def create_task(request: TaskCreateRequest):
-        task_id = start_task(task_manager, request)
+        try:
+            task_id = start_task(task_manager, request)
+        except TaskCapacityError as exc:
+            raise HTTPException(status_code=429, detail=str(exc)) from exc
         record = task_manager.get_task(task_id)
         return record.model_dump(mode="json") if record else {"task_id": task_id}
 
@@ -175,18 +191,27 @@ def create_app():
 
     @app.post("/api/tasks/{task_id}/stop")
     async def stop_task(task_id: str):
+        record = task_manager.get_task(task_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Task not found")
+        if record.status in TERMINAL_STATUSES:
+            raise HTTPException(status_code=409, detail=f"Task already {record.status}")
         ok = await task_manager.stop_task(task_id)
         if not ok:
             raise HTTPException(status_code=404, detail="Task not running")
         return {"status": "stopped", "task_id": task_id}
 
     @app.get("/api/tasks/{task_id}/stream")
-    async def stream_task(task_id: str):
+    async def stream_task(task_id: str, request: Request, after: int = 0):
         if not task_manager.get_task(task_id):
             raise HTTPException(status_code=404, detail="Task not found")
+        # EventSource resends the last ``id:`` it saw when it reconnects.
+        last_event_id = request.headers.get("last-event-id", "")
+        if last_event_id.isdigit():
+            after = max(after, int(last_event_id))
 
         async def event_iter():
-            async for item in task_manager.stream_events(task_id):
+            async for item in task_manager.stream_events(task_id, after_seq=after):
                 yield encode_sse(item)
 
         return StreamingResponse(event_iter(), media_type="text/event-stream")
@@ -195,12 +220,12 @@ def create_app():
     async def targets():
         return [item.model_dump(mode="json") for item in list_targets()]
 
-    @app.get("/api/targets/{target:path}")
-    async def target_detail(target: str):
-        item = get_target(target)
-        if not item:
-            raise HTTPException(status_code=404, detail="Target not found")
-        return item.model_dump(mode="json")
+    # Sub-resource routes come before the catch-all detail route below:
+    # Starlette matches in registration order and {target:path} also
+    # matches "<target>/raw" and "<target>/snapshots".
+    @app.get("/api/targets/{target:path}/snapshots")
+    async def target_snapshots(target: str):
+        return [item.model_dump(mode="json") for item in get_snapshots(target)]
 
     @app.get("/api/targets/{target:path}/raw")
     async def target_raw(target: str):
@@ -209,16 +234,19 @@ def create_app():
             raise HTTPException(status_code=404, detail="Target not found")
         return JSONResponse(raw)
 
+    @app.get("/api/targets/{target:path}")
+    async def target_detail(target: str):
+        item = get_target(target)
+        if not item:
+            raise HTTPException(status_code=404, detail="Target not found")
+        return item.model_dump(mode="json")
+
     @app.get("/api/target-preview/{target:path}")
     async def target_preview(target: str, snapshot_id: str | None = None):
         item = get_preview(target, snapshot_id=snapshot_id)
         if not item:
             raise HTTPException(status_code=404, detail="Target or snapshot not found")
         return item.model_dump(mode="json")
-
-    @app.get("/api/targets/{target:path}/snapshots")
-    async def target_snapshots(target: str):
-        return [item.model_dump(mode="json") for item in get_snapshots(target)]
 
     @app.get("/api/target-diff/{target:path}")
     async def target_diff(target: str, from_snapshot_id: str, to_snapshot_id: str | None = None):

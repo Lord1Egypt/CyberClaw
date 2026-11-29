@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 
 from cyberclaw.agent.core import AgentCore
 from cyberclaw.config.settings import load_config
@@ -11,6 +12,8 @@ from cyberclaw.mcp.lifecycle import MCPLifecycleManager
 from cyberclaw.task_service import execute_task, prepare_task
 from cyberclaw.web.schemas import TaskCreateRequest
 from cyberclaw.web.task_manager import WebTaskManager
+
+logger = logging.getLogger(__name__)
 
 
 def start_task(manager: WebTaskManager, request: TaskCreateRequest) -> str:
@@ -22,17 +25,20 @@ def start_task(manager: WebTaskManager, request: TaskCreateRequest) -> str:
 
 
 async def _run_task(manager: WebTaskManager, task_id: str, request: TaskCreateRequest) -> None:
-    config = load_config()
-    # Web-triggered tasks (including persistent-cycle runs) build prompts and
-    # reports outside the CLI, so the configured language must be resolved
-    # here before any of that code runs — the CLI does this at its own
-    # entrypoints, but this background/orchestrated path has no CLI to do it.
-    init_i18n(config=config)
-    mcp_manager = MCPLifecycleManager(config)
-    mcp_manager.start_enabled_servers()
-    agent = AgentCore(config, mcp_manager)
-
+    # Initialization runs inside the same try as execution so a failure while
+    # loading config, starting MCP servers or building the agent still ends the
+    # task in a terminal state and stops whatever had already started.
+    mcp_manager = None
     try:
+        config = load_config()
+        # Web-triggered tasks (including persistent-cycle runs) build prompts and
+        # reports outside the CLI, so the configured language must be resolved
+        # here before any of that code runs — the CLI does this at its own
+        # entrypoints, but this background/orchestrated path has no CLI to do it.
+        init_i18n(config=config)
+        mcp_manager = MCPLifecycleManager(config)
+        mcp_manager.start_enabled_servers()
+        agent = AgentCore(config, mcp_manager)
 
         def before_restore(_restore_result) -> None:
             if request.resume:
@@ -78,9 +84,13 @@ async def _run_task(manager: WebTaskManager, task_id: str, request: TaskCreateRe
         manager.set_stopped(task_id)
         raise
     except Exception as exc:
-        manager.set_failed(task_id, str(exc))
+        manager.set_failed(task_id, str(exc) or type(exc).__name__)
     finally:
-        mcp_manager.stop_all()
+        if mcp_manager is not None:
+            try:
+                mcp_manager.stop_all()
+            except Exception:
+                logger.exception("Failed to stop MCP servers for Web task %s", task_id)
 
 
 def _build_cycle_step_callback(manager: WebTaskManager, task_id: str):

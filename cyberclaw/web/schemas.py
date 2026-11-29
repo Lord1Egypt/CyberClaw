@@ -53,6 +53,8 @@ def _validate_http_base_url(value: str | None) -> str | None:
 class TaskEvent(BaseModel):
     event: str
     task_id: str
+    # Per-task, strictly increasing; 0 only on events loaded from old files.
+    seq: int = 0
     timestamp: str = Field(default_factory=lambda: datetime.now().isoformat())
     payload: dict[str, Any] = Field(default_factory=dict)
 
