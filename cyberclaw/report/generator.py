@@ -1192,7 +1192,7 @@ def _build_repro_summary_clean(finding: VulnerabilityFinding) -> str:
         )
     if finding.verified_at:
         parts.append(_rl(f"Verification date: {finding.verified_at}", f"Verified at: {finding.verified_at}"))
-    sep = _rl("；", "; ")
+    sep = _rl("\uff1b", "; ")
     return sep.join(parts) if parts else _rl("No reproducible instructions are currently available.", "No reproduction notes available.")
 
 
@@ -1298,7 +1298,7 @@ def _build_repro_summary(finding: VulnerabilityFinding) -> str:
         parts.append(f"Reproduction based on the verified evidence: {finding.evidence[:160]}")
     if finding.verified_at:
         parts.append(f"Verification date: {finding.verified_at}")
-    return "；".join(parts) if parts else "No reproducible instructions are currently available."
+    return "; ".join(parts) if parts else "No reproducible instructions are currently available."
 
 
 def _format_task_constraints_summary(session: SessionState) -> str:
@@ -1325,7 +1325,7 @@ def _format_task_constraints_summary(session: SessionState) -> str:
     if constraints.blocked_actions:
         joined = ",".join(constraints.blocked_actions)
         parts.append(_rl(f"Forbidden action {joined}", f"Blocked actions: {joined}"))
-    sep = _rl("；", "; ")
+    sep = _rl("\uff1b", "; ")
     return sep.join(parts) if parts else _rl("The constraint has been enabled.", "Constraints enabled")
 
 

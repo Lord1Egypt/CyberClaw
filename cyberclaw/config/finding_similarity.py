@@ -91,7 +91,7 @@ def normalize_vuln_type(vuln_type: str) -> str:
     """
     if not vuln_type:
         return ""
-    key = re.sub(r"\s+", " ", vuln_type.strip().lower()).strip(":：.,; ")
+    key = re.sub(r"\s+", " ", vuln_type.strip().lower()).strip(":\uff1a.,; ")
     if key in _VULN_TYPE_ALIASES:
         return _VULN_TYPE_ALIASES[key]
     # Try swapping separators (spaces, underscores, hyphens) before matching
@@ -110,7 +110,7 @@ def normalize_vuln_type(vuln_type: str) -> str:
 # ── Text normalization and similarity ───────────────────────────────────────────────
 
 _URL_RE = re.compile(r'https?://[^\s<>"\')\]]+', re.IGNORECASE)
-_TOKEN_RE = re.compile(r"[a-z0-9一-鿿]+", re.IGNORECASE)
+_TOKEN_RE = re.compile(r"[a-z0-9\u4e00-\u9fff]+", re.IGNORECASE)
 # Punctuation boundary markers (such as [automatic], [confirmed]) should be removed before word segmentation to avoid contaminating the word collection
 _NOISE_TAGS = ("[automatic]", "[Confirmed]", "[not verified]")
 

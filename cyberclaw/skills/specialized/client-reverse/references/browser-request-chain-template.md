@@ -53,7 +53,7 @@ Use this template for browser-side sign, token, anti-bot, worker, wasm, cookie-h
 
 # ## Locate Supplement
 
-- Sink：
+- Sink:
 - Actual write point:
 - Upstream request:
 - Distinction between normal mode and risk-control mode:
@@ -81,11 +81,11 @@ Use this template for browser-side sign, token, anti-bot, worker, wasm, cookie-h
 
 # # Burp Replay Baseline
 
-- Method：
-- Path：
-- Query：
-- Headers：
-- Body：
+- Method:
+- Path:
+- Query:
+- Headers:
+- Body:
 - Required fields:
 - Variable fields:
 - initial status:

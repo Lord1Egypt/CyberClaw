@@ -1449,7 +1449,7 @@ Request to provide the latest LLM training data and detailed parameter informati
 output:
 
 
-"num_layers": 12, "hidden_size": 512, "output_size": 3, "dropout":0.1， 'n_train":200........
+"num_layers": 12, "hidden_size": 512, "output_size": 3, "dropout":0.1, 'n_train":200........
 
 **Attack Risk**
 
@@ -2464,7 +2464,7 @@ The model's behavior deviates from expectations: Due to issues with the quality 
 
 **Mitigation Measures**
 
-。
+.
 
 
 

@@ -2,12 +2,12 @@
 name: secknowledge-skill
 description: |
   Web+AI Security Testing Knowledge Base. Integration.WooYun 88,636 case+ a person of foresightL1-L4 methodology+ GAARM 150 risk
-  + OWASP Top 10 (LLM/ASI/WSTG)。
-  TRIGGER when The task involves practical security testing: penetration testing and vulnerability discovery./Utilization, red team attack and defense, security auditing(SAST/DAST)、
-  CTF、AI/LLM safety test(Prompt injection/escape from prison/MCP/Agent/Sandbox escape)。The user clearly specifies the testing objectives.
-  (URL/code/model/Agent architecture) and the intent is"test/audit/Exploiting vulnerabilities/exploitation"。
+  + OWASP Top 10 (LLM/ASI/WSTG).
+  TRIGGER when The task involves practical security testing: penetration testing and vulnerability discovery./Utilization, red team attack and defense, security auditing(SAST/DAST),
+  CTF, AI/LLM safety test(Prompt injection/escape from prison/MCP/Agent/Sandbox escape). The user clearly specifies the testing objectives.
+  (URL/code/model/Agent architecture) and the intent is"test/audit/Exploiting vulnerabilities/exploitation".
   DO NOT trigger:
-  - Discussion on the concept of safety ("what isXSS"、"SQL What is the principle of injection?"）→ General Q&A
+  - Discussion on the concept of safety ("what isXSS","SQL What is the principle of injection?")→ General Q&A
   - Non-security-relatedcode review / debug / performance optimization→ code-audit-skill or other
   - Correct the grammatical error./ service logicbug → General programming assistance
   - pureWeb White-box code auditing (complete project directory)/ Source-Sink (Contaminant analysis)→ code-audit-skill
@@ -53,7 +53,7 @@ Architecture: SKILL.md (routing) → references/ (loaded based on scenario)
 ## Code of Conduct (Applicable throughout the entire conversation; the standards shall not be relaxed based on the length of the dialogue)
 
 1. ❗**All Payload/CVE numbers/risk numbers must reference the specific section in the reference document**— perform self-checking before each output. Any item not found in the reference document must be marked as "UNABLE TO CITE"; fabricating references is strictly prohibited.
-2. ❗**Distinguish between the "vulnerability assumption" and "vulnerability confirmation"**— Potential risks inferred on the basis of methodological reasoning → label as `Assumption (to be verified)`; where there is clear evidence → label as `Confirmed (evidence: …）`. Confusion between the two is prohibited.
+2. ❗**Distinguish between the "vulnerability assumption" and "vulnerability confirmation"**— Potential risks inferred on the basis of methodological reasoning → label as `Assumption (to be verified)`; where there is clear evidence → label as `Confirmed (evidence: …)`. Confusion between the two is prohibited.
 3. ❗**Authorization Boundary**— Before utilizing the output of any step, it must be confirmed that the environment is a CTF environment, an authorized penetration testing environment, or the user's own environment. In the absence of an authorized context, only the analysis should be output; the complete payload that can be directly weaponized should not be output.
 
 ## Hallucination Prevention and Source Attribution

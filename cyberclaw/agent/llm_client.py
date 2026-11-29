@@ -1085,7 +1085,7 @@ class StreamSink(Protocol):
     """
 
     def on_status(self, message: str) -> None:
-        """Display status prompts (such as"Thinking..."）。"""
+        """Display status prompts (such as "Thinking...")."""
         ...
 
     def on_thinking_token(self, token: str) -> None:

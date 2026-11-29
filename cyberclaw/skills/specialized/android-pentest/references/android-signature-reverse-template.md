@@ -64,9 +64,9 @@ Activity / Fragment / Service
 | --- | --- | --- | --- |
 | Hook1 |  |  |  |
 
-- URL：
-- Headers：
-- Body：
+- URL:
+- Headers:
+- Body:
 - Sign input:
 - Sign output:
 - Proxy verification:
@@ -84,11 +84,11 @@ Activity / Fragment / Service
 
 # # Burp Replay Baseline
 
-- Method：
-- Path：
-- Query：
-- Headers：
-- Body：
+- Method:
+- Path:
+- Query:
+- Headers:
+- Body:
 - Required fields:
 - Variable fields:
 - initial status:

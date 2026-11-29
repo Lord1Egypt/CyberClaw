@@ -9,7 +9,7 @@ class TestBigramTokenize:
         from cyberclaw.kb.ranking import bigram_tokenize
 
         # The old [a-z0-9]+ tokenizer returned only ["sql"], dropping all CJK.
-        assert bigram_tokenize("SQL 注入绕过") == ["sql", "注入", "入绕", "绕过"]
+        assert bigram_tokenize("SQL \u6ce8\u5165\u7ed5\u8fc7") == ["sql", "\u6ce8\u5165", "\u5165\u7ed5", "\u7ed5\u8fc7"]
 
     def test_latin_runs_stay_whole(self):
         from cyberclaw.kb.ranking import bigram_tokenize
@@ -24,12 +24,12 @@ class TestBigramTokenize:
     def test_cjk_run_overlaps(self):
         from cyberclaw.kb.ranking import bigram_tokenize
 
-        assert bigram_tokenize("注入绕过") == ["注入", "入绕", "绕过"]
+        assert bigram_tokenize("\u6ce8\u5165\u7ed5\u8fc7") == ["\u6ce8\u5165", "\u5165\u7ed5", "\u7ed5\u8fc7"]
 
     def test_single_cjk_char_emitted_alone(self):
         from cyberclaw.kb.ranking import bigram_tokenize
 
-        assert bigram_tokenize("中") == ["中"]
+        assert bigram_tokenize("\u4e2d") == ["\u4e2d"]
 
     def test_empty_string(self):
         from cyberclaw.kb.ranking import bigram_tokenize
@@ -39,7 +39,7 @@ class TestBigramTokenize:
     def test_punctuation_acts_as_separator(self):
         from cyberclaw.kb.ranking import bigram_tokenize
 
-        assert bigram_tokenize("WAF;注入,绕过") == ["waf", "注入", "绕过"]
+        assert bigram_tokenize("WAF;\u6ce8\u5165,\u7ed5\u8fc7") == ["waf", "\u6ce8\u5165", "\u7ed5\u8fc7"]
 
 
 # ── BM25 ─────────────────────────────────────────────────────────────
@@ -47,22 +47,22 @@ class TestBigramTokenize:
 
 class TestBM25:
     DOCS = [
-        "SQL 注入绕过 WAF 技巧",
-        "PHP 命令执行绕过技巧",
-        "Nmap 端口扫描速查",
+        "SQL \u6ce8\u5165\u7ed5\u8fc7 WAF \u6280\u5de7",
+        "PHP \u547d\u4ee4\u6267\u884c\u7ed5\u8fc7\u6280\u5de7",
+        "Nmap \u7aef\u53e3\u626b\u63cf\u901f\u67e5",
     ]
 
     def test_chinese_query_ranks_relevant_first(self):
         from cyberclaw.kb.ranking import BM25
 
-        ranked = BM25(self.DOCS).search("注入绕过", top_k=3)
-        assert ranked and ranked[0][0] == 0  # "SQL 注入绕过 WAF 技巧"
+        ranked = BM25(self.DOCS).search("\u6ce8\u5165\u7ed5\u8fc7", top_k=3)
+        assert ranked and ranked[0][0] == 0  # the "SQL injection WAF bypass tips" document
 
     def test_english_query_matches_latin_tokens(self):
         from cyberclaw.kb.ranking import BM25
 
-        ranked = BM25(self.DOCS).search("nmap 端口扫描", top_k=3)
-        assert ranked and ranked[0][0] == 2  # "Nmap 端口扫描速查"
+        ranked = BM25(self.DOCS).search("nmap \u7aef\u53e3\u626b\u63cf", top_k=3)
+        assert ranked and ranked[0][0] == 2  # the "Nmap port-scan cheat sheet" document
 
     def test_empty_query_returns_empty(self):
         from cyberclaw.kb.ranking import BM25
@@ -77,7 +77,7 @@ class TestBM25:
     def test_top_k_truncation(self):
         from cyberclaw.kb.ranking import BM25
 
-        ranked = BM25(self.DOCS).search("绕过", top_k=1)
+        ranked = BM25(self.DOCS).search("\u7ed5\u8fc7", top_k=1)
         assert len(ranked) == 1
 
 

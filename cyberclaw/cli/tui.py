@@ -84,7 +84,7 @@ C_BORDER_SUBTLE = "#3c3c3c"   # dark-gray   – inner / subtle borders
 # ── @ skill reference boundary detection ──
 # [New] 2026-07-08 Nyaecho – The @ symbol has been added for referencing skill data; autocomplete can now be triggered at any location.
 # Boundary characters: spaces, Chinese and English punctuation marks, end-of-line markers, and special symbols.
-SKILL_BOUNDARY_RE = re.compile(r'[\s，。；：、！？）】》,.:;!?)]}@/]')
+SKILL_BOUNDARY_RE = re.compile(r'[\s\uff0c\u3002\uff1b\uff1a\u3001\uff01\uff1f\uff09\u3011\u300b,.:;!?)]}@/]')
 
 
 def _is_skill_boundary(ch: str) -> bool:
@@ -1829,7 +1829,7 @@ def _format_constraints_summary(raw: object) -> str:
     if raw.get("strict_mode"):
         parts.append(_("tui.strict_mode"))
 
-    return "；".join(parts) if parts else _("tui.constraints_not_recorded")
+    return "; ".join(parts) if parts else _("tui.constraints_not_recorded")
 
 
 def _effective_allow_actions(state: TuiState) -> tuple[str, ...]:

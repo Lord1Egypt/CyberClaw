@@ -480,7 +480,7 @@ fn composer_cursor_advances_by_display_cells_not_characters() {
 
     // A CJK glyph is one character but two terminal cells. Counting characters
     // would advance the caret by one and leave it trailing the text.
-    app.insert_text("中");
+    app.insert_text("\u{4e2d}"); // a double-width CJK character
     terminal.draw(|frame| render(frame, &app)).unwrap();
     let wide = terminal.get_cursor_position().unwrap();
     assert_eq!(
@@ -489,7 +489,7 @@ fn composer_cursor_advances_by_display_cells_not_characters() {
         "one CJK glyph must advance the caret by two cells"
     );
 
-    app.insert_text("文");
+    app.insert_text("\u{6587}");
     terminal.draw(|frame| render(frame, &app)).unwrap();
     let wider = terminal.get_cursor_position().unwrap();
     assert_eq!(wider.x - ascii.x, 4, "two CJK glyphs advance four cells");

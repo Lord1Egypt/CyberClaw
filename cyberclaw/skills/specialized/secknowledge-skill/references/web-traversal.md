@@ -8,7 +8,7 @@ II. File Traversal and File Inclusion
 
 ```
 User input space-> [Trust boundary failure] -> File system space
-core: The developer believes that"User input = file name"，The attacker exploited"User input = path command"
+core: The developer believes that"User input = file name", The attacker exploited"User input = path command"
 ```
 
 ### 2.2 Vulnerability Parameter Identification

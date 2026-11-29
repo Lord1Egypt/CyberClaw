@@ -68,10 +68,10 @@ Save to the path specified by the user or to the desktop.
 # # 3. Content Reconnaissance
 
 # ## 3.1 Page Metadata
-- **Title**：{title}
-- **Description**：{desc}
-- **Keywords**：{keywords}
-- **Author**：{author}
+- **Title**: {title}
+- **Description**: {desc}
+- **Keywords**: {keywords}
+- **Author**: {author}
 
 # ## 3.2 External Links
 | Link | Type | Description |
@@ -104,10 +104,10 @@ Save to the path specified by the user or to the desktop.
 | Location | {location} | {source} | 🟡 |
 
 # ## 4.2 Technical Profile
-- **Primary language**：{languages}
-- **Technology Stack**：{stack}
-- **Open-source projects**：{repos}
-- **Areas of Focus**：{interests}
+- **Primary language**: {languages}
+- **Technology Stack**: {stack}
+- **Open-source projects**: {repos}
+- **Areas of Focus**: {interests}
 
 # ## 4.3 Cross-Platform Association
 | Platform | Username/ID | Match Score | Notes |

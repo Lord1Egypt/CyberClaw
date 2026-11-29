@@ -479,7 +479,7 @@ class TestStandardReportI18n:
     """generate_report / REPORT_TEMPLATE and its helpers render English under
     language=en (zero Chinese characters), while zh output stays unchanged."""
 
-    _CJK_RE = __import__("re").compile(r"[一-鿿]")
+    _CJK_RE = __import__("re").compile(r"[\u4e00-\u9fff]")
 
     def _session_with_full_context(self):
         from cyberclaw.agent.context import SessionState, TaskConstraints, VulnerabilityFinding

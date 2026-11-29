@@ -9,7 +9,7 @@
 | `X-Powered-By` | Backend language/framework | `PHP/7.4.3`, `Express`, `Next.js` |
 | `X-AspNet-Version` |.NET Version | `4.0.30319` |
 | `Set-Cookie` | Framework features | `PHPSESSID`→PHP, `JSESSIONID`→Java, `csrf_token`→Django |
-| `X-Generator` | CMS | `Hugo`、`WordPress`、`Ghost` |
+| `X-Generator` | CMS | `Hugo`,`WordPress`,`Ghost` |
 | `X-DRupal-Cache` | CMS | Drupal |
 | `Via` | Proxy/CDN | `1.1 varnish`→Varnish CDN |
 

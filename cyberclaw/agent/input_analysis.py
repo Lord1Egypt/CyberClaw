@@ -215,7 +215,7 @@ def extract_task_constraints(user_input: str) -> TaskConstraints:
         if not path_match:
             path_match = re.search(r"(/[A-Za-z0-9._/\-]+)", text)
         if path_match:
-            path = path_match.group(1).rstrip(".,;:。").rstrip("/")
+            path = path_match.group(1).rstrip(".,;:\u3002").rstrip("/")
             if path and path not in constraints.allowed_paths:
                 constraints.allowed_paths.append(path)
 
@@ -235,13 +235,13 @@ def extract_task_constraints(user_input: str) -> TaskConstraints:
 
     allowed_path_match = re.search(r"(?:only test path|allowed path)\s+(/[^\s]+)", lowered)
     if allowed_path_match:
-        path = allowed_path_match.group(1).rstrip(".,;。").rstrip("/") or "/"
+        path = allowed_path_match.group(1).rstrip(".,;\u3002").rstrip("/") or "/"
         if path not in constraints.allowed_paths:
             constraints.allowed_paths.append(path)
 
     blocked_path_match = re.search(r"blocked path\s+(/[^\s]+)", lowered)
     if blocked_path_match:
-        path = blocked_path_match.group(1).rstrip(".,;。").rstrip("/")
+        path = blocked_path_match.group(1).rstrip(".,;\u3002").rstrip("/")
         if path and path not in constraints.blocked_paths:
             constraints.blocked_paths.append(path)
 

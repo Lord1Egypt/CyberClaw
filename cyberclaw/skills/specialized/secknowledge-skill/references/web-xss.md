@@ -32,7 +32,7 @@ User input(data) -> Uncoded output → Browser parses it as code → Script exec
 ```
 Output at<script> Inside? -> JS context (check the quote type)
 Is the output within the attribute value?-> Attribute context (check the attribute type)
-Is the output within the tag content?-> HTMLContext (check for special tags)textarea/title）
+Is the output within the tag content?-> HTMLContext (check for special tags)textarea/title)
 Output atURLIn China?-> URLContext (check protocol restrictions)
 Output atCSSIn China?-> CSSContext (check)expressionsupport)
 ```

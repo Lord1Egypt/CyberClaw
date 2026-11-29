@@ -123,7 +123,7 @@ def test_standard_and_cycle_report_phase_headings_follow_explicit_language(
 
 
 def _has_chinese(text: str) -> bool:
-    return any("一" <= ch <= "鿿" for ch in text)
+    return any("\u4e00" <= ch <= "\u9fff" for ch in text)
 
 
 @pytest.mark.parametrize(

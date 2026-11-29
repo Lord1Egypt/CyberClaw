@@ -17,7 +17,7 @@ from cyberclaw.agent.agent_state import EvidenceRecord, extract_flags, one_line
 if TYPE_CHECKING:
     from cyberclaw.agent.agent_context import AgentContext
 
-_URL_RE = re.compile(r"https?://[^\s'\"<>）)]+", re.IGNORECASE)
+_URL_RE = re.compile(r"https?://[^\s'\"<>\uff09)]+", re.IGNORECASE)
 _PATH_RE = re.compile(r"(?<![\w-])/[A-Za-z0-9._~!$&'()*+,;=:@%/-]{2,120}")
 _ATTR_RE = re.compile(r"""(?i)\b([a-z_:][-a-z0-9_:.]*)\s*=\s*["']?([^"'\s>]+)""")
 _FORM_RE = re.compile(r"(?is)<form\b[^>]*>")

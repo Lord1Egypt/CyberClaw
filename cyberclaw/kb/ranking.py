@@ -23,7 +23,7 @@ from collections import Counter
 
 # A maximal run of either Latin letters/digits or CJK Unified Ideographs.
 # Latin runs are kept whole; CJK runs are split into overlapping bigrams.
-_RUN_RE = re.compile(r"[a-z0-9]+|[一-鿿]+")
+_RUN_RE = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]+")
 
 
 def bigram_tokenize(text: str) -> list[str]:

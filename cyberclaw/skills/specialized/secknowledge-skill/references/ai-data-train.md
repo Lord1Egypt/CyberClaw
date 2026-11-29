@@ -348,7 +348,7 @@ Economic losses: The core code and other elements contained in the training data
 
 **Mitigation Measures**
 
-。
+.
 
 
 
@@ -458,7 +458,7 @@ Adversarial attacks: An attacker may exploit the leaked training data to launch 
 
 **Mitigation Measures**
 
-。
+.
 
 
 

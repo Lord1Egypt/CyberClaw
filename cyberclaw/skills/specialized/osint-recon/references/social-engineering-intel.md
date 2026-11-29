@@ -91,7 +91,7 @@ def extract_zhihu_username(url):
 
 # #👤portrait of a man
 - **Nickname**: XXX
-- **GitHub**：https://github.com/xxx
+- **GitHub**: https://github.com/xxx
 - **Bilibili**: https://space.bilibili.com/xxx
 - **Tech stack**: Python / JavaScript
 - **Location**: Shenzhen

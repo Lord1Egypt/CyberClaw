@@ -299,4 +299,4 @@ def _build_reason(base: str, *, blocked_targets: list[str], low_value_rounds: in
         suffix.append(f"{low_value_rounds} consecutive low-value advancement rounds")
     if not suffix:
         return base
-    return f"{base}；{'；'.join(suffix)}"
+    return f"{base}; {'; '.join(suffix)}"

@@ -71,7 +71,7 @@ def berlekamp_massey(s):
 ```python
 """
 stream cipher: C = P XOR keystream
-If some of the plaintext is knownP，It can be restored.keystream = C XOR P
+If some of the plaintext is knownP, It can be restored.keystream = C XOR P
 The keystream can be used to decrypt other ciphertexts.
 """
 

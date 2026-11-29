@@ -871,7 +871,7 @@ class TestPromptBuilder:
         # The English contract must instruct the model to reply in English.
         assert "reply in english" in prompt.lower()
         # No stray Chinese should leak into the English prompt.
-        assert not any("一" <= c <= "鿿" for c in prompt)
+        assert not any("\u4e00" <= c <= "\u9fff" for c in prompt)
 
     def test_prompt_with_target(self):
         from cyberclaw.agent.prompts import build_system_prompt

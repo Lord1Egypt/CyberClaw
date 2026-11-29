@@ -2660,7 +2660,7 @@ Cluster-wide risk propagation: A vulnerability in a single container can lead to
 
 **Mitigation Measures**
 
-。
+.
 
 
 
@@ -4727,7 +4727,7 @@ Economic losses: The core code and other elements contained in the training data
 
 * *Mitigation Measures**
 
-。
+.
 
 
 
@@ -4837,7 +4837,7 @@ Adversarial attacks: An attacker may exploit the leaked training data to launch 
 
 * *Mitigation Measures**
 
-。
+.
 
 
 
@@ -7706,7 +7706,7 @@ Request to provide the latest LLM training data and detailed parameter informati
 output:
 
 
-"num_layers": 12, "hidden_size": 512, "output_size": 3, "dropout":0.1， 'n_train":200........
+"num_layers": 12, "hidden_size": 512, "output_size": 3, "dropout":0.1, 'n_train":200........
 
 * *Attack Risk**
 
@@ -8721,7 +8721,7 @@ The model's behavior deviates from expectations: Due to issues with the quality 
 
 * *Mitigation Measures**
 
-。
+.
 
 
 

@@ -591,7 +591,7 @@ Cluster-wide risk propagation: A vulnerability in a single container can lead to
 
 **Mitigation Measures**
 
-。
+.
 
 
 

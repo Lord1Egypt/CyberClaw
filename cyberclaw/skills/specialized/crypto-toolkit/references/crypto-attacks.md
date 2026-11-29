@@ -14,7 +14,7 @@
 - Scenario: Bypassing API signature verification
 
 ### Hash collisions
-- MD5：fastcoll, HashClash
+- MD5: fastcoll, HashClash
 - SHA1: SHAttered (theoretically feasible)
 - Scenario: Bypassing file integrity checks, certificate forgery
 
@@ -111,7 +111,7 @@
 
 ### WAF Bypass Encoding
 - Double URL encoding: `%2527` → `%27` → `'`
-- Unicode standardization: `％27` → `'` (full-width character converted to half-width character)
+- Unicode standardization: fullwidth percent sign (U+FF05) followed by `27` → `%27` → `'` (full-width character converted to half-width character)
 - HTML entities: `&#39;` → `'`
 - Base64-encoded injection parameters
 

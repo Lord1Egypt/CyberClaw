@@ -91,7 +91,7 @@ def is_conversational_checkin(user_input: str) -> bool:
     if _READINESS_RE.search(text):
         return True
 
-    is_question = "?" in text or text.endswith("？") or text.endswith("what") or text.endswith("What?")
+    is_question = "?" in text or text.endswith("\uff1f") or text.endswith("what") or text.endswith("What?")
     if not is_question:
         return False
 

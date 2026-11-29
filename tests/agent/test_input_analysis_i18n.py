@@ -19,7 +19,7 @@ from cyberclaw.agent.input_analysis import (
     get_payload_examples,
 )
 
-_CJK_RE = re.compile(r"[一-鿿]")
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
 def test_extract_user_vuln_hint_localizes_directive_text_in_english(i18n_language):

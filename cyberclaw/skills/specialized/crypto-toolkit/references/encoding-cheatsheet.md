@@ -79,6 +79,6 @@ Original: password
 After decoding, check whether the result is:
 - [] Readable ASCII/UTF-8 text
 - [] Appears to look like a path (/xxx/yyy.php)
-- [] Looks like a URL (`...）`
+- [] Looks like a URL (`...)`
 - [] Includes flag format (flag{...}, NSSCTF{...})
 - [] Still encoded (requires further decoding)

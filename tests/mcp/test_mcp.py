@@ -203,7 +203,7 @@ class TestMCPRouter:
         en_tools = router.suggest_tools_for_phase("information gathering")
         assert len(en_tools) == len(zh_tools)
         assert en_tools[0]["reason"] == "HTTP request to probe the target"
-        assert not any(re.search(r"[一-鿿]", t["reason"]) for t in en_tools)
+        assert not any(re.search(r"[\u4e00-\u9fff]", t["reason"]) for t in en_tools)
         # The phase lookup key is unaffected by language — still matches.
         assert router.suggest_tools_for_phase("exploit")
         assert router.suggest_tools_for_phase("Vulnerability Discovery")
