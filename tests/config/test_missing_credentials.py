@@ -69,3 +69,24 @@ async def test_retry_loop_does_not_retry_missing_credentials():
         await asyncio.wait_for(_call_with_persistent_retries_unbudgeted(agent, request, "test"), 5)
     assert calls == [1]
     assert time.monotonic() - started < 2
+
+
+@pytest.mark.parametrize("status", [401, 403])
+async def test_rejected_key_is_not_retried_whatever_the_wording(status):
+    import httpx
+    import openai
+
+    from cyberclaw.agent.llm_client import _call_with_persistent_retries_unbudgeted
+
+    calls = []
+    cls = openai.AuthenticationError if status == 401 else openai.PermissionDeniedError
+
+    def request():
+        calls.append(1)
+        response = httpx.Response(status, request=httpx.Request("POST", "http://127.0.0.1:1/v1"))
+        raise cls(message="Error code: %d - mock failure" % status, response=response, body=None)
+
+    agent = type("A", (), {"_key_pool": []})()
+    with pytest.raises(cls):
+        await asyncio.wait_for(_call_with_persistent_retries_unbudgeted(agent, request, "test"), 5)
+    assert calls == [1]

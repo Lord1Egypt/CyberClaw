@@ -258,6 +258,19 @@ No-args startup opens the 🦞 interactive shell for natural-language use:
 
 Optional terminal UI workbench showing authorized target, check mode, runtime overview, and safety boundary — confirm scope before launching.
 
+The workbench is a separate Rust binary, `cyberclaw-tui-native`. The Python
+package (PyPI wheel or sdist) does **not** include it, and CyberClaw never
+downloads one. Build it from a source checkout with Rust installed:
+
+```bash
+cd tui && cargo build --release --locked
+# then either put tui/target/release/cyberclaw-tui-native on PATH,
+# or: export CYBERCLAW_TUI_BINARY=/path/to/cyberclaw-tui-native
+```
+
+Without the binary, `cyberclaw tui` prints these instructions and exits; the
+REPL (`cyberclaw`) and Web UI (`cyberclaw web`) need no extra build.
+
 ```bash
 cyberclaw tui
 cyberclaw tui --target https://target.example --mode quick --only-port 443

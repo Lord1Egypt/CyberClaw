@@ -471,8 +471,8 @@ def run_tui(
     binary = _find_tui_binary()
     if binary is None:
         print(
-            "[!] CyberClaw TUI binary was not found. Build `tui/` (cargo build --release) "
-            "or set CYBERCLAW_TUI_BINARY.",
+            "[!] Native TUI binary (cyberclaw-tui-native) not found; pip packages do not include it. "
+            "Build it from a source checkout (cd tui && cargo build --release), put it on PATH or set CYBERCLAW_TUI_BINARY, or use `cyberclaw repl`.",
             file=sys.stderr,
         )
         sys.exit(1)

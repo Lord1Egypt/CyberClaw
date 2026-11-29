@@ -461,7 +461,11 @@ async def _call_with_persistent_retries_unbudgeted(
         except Exception as exc:
             error_text = str(exc).lower()
             is_exhausted = _is_key_exhausted_error(error_text)
-            is_auth = _is_non_retriable_llm_error(error_text)
+            # 401/403 mean the key is rejected whatever the provider's wording;
+            # retrying them only keeps the user at "Thinking..." for minutes.
+            is_auth = _is_non_retriable_llm_error(error_text) or (
+                getattr(exc, "status_code", None) in (401, 403)
+            )
 
             # Multi-key failover: rotate past a rate-limited / quota-drained /
             # invalid key to the next one before falling back to plain retry.
