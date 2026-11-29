@@ -312,11 +312,12 @@ class SafetyConfig(BaseModel):
     )
     python_execute_restricted: bool = Field(
         default=False,
-        description="Restricted mode: block file I/O and network in python_execute",
+        description="Deprecated, no effect: the old static blacklist is not a security boundary",
     )
     python_execute_mode: str = Field(
         default="trusted-local",
-        description="Execution mode for python_execute: safe, lab, trusted-local",
+        description="Legacy python_execute mode (safe/lab/trusted-local); none of them isolates "
+        "execution. Approvals are controlled by safety.permission_mode",
     )
     python_execute_max_lines: int = Field(
         default=50,

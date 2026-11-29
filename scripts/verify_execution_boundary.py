@@ -12,6 +12,17 @@ freezes the current attack surface. The model-reachable sites listed here
 (shell_command / python_execute / PHP diff probe / generated-PoC verifier)
 are the exact paths the ExecutionGate must cover.
 
+What a green result does NOT show (it is static, AST-based):
+- spawns reached through dynamic dispatch (getattr, importlib, eval), or
+  inside third-party packages and MCP servers, which run as separate
+  processes outside this scan;
+- anything the code given to python_execute or shell_command does at
+  runtime: those are approval-gated, not sandboxed;
+- that the ExecutionGate is actually consulted on each path; that is covered
+  by the runtime tests in tests/security/.
+Entries are keyed by file and line, so a moved call site must be re-checked
+and its key updated in the same change.
+
 Usage:
     python scripts/verify_execution_boundary.py            # scan cyberclaw/
     python scripts/verify_execution_boundary.py --json     # machine output
