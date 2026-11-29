@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from cyberclaw.config.settings import apply_provider_preset, load_config, save_config
+from cyberclaw.config.settings import apply_provider_preset, config_lock, load_config, save_config
 from cyberclaw.web.schemas import ConfigUpdateRequest, ConfigView
 
 
@@ -43,52 +43,53 @@ def get_public_config() -> ConfigView:
 
 def update_public_config(payload: ConfigUpdateRequest) -> ConfigView:
     """Update a safe subset of config values and return the latest public config."""
-    config = load_config()
+    with config_lock():
+        config = load_config()
 
-    if payload.provider is not None:
-        config = apply_provider_preset(config, payload.provider)
-    if payload.model is not None:
-        config.llm.model = payload.model
-    if payload.base_url is not None:
-        config.llm.base_url = payload.base_url
-    if payload.language is not None:
-        config.session.language = payload.language
-    if payload.output_dir is not None:
-        config.session.output_dir = Path(payload.output_dir)
-    if payload.max_rounds is not None:
-        config.session.max_rounds = payload.max_rounds
-    if payload.max_context_tokens is not None:
-        config.llm.max_context_tokens = payload.max_context_tokens
-    if payload.context_auto_compact is not None:
-        config.session.context_auto_compact = payload.context_auto_compact
-    if payload.context_compact_trigger_ratio is not None:
-        config.session.context_compact_trigger_ratio = payload.context_compact_trigger_ratio
-    if payload.context_compact_target_ratio is not None:
-        config.session.context_compact_target_ratio = payload.context_compact_target_ratio
-    if payload.context_recent_message_groups is not None:
-        config.session.context_recent_message_groups = payload.context_recent_message_groups
-    if payload.context_summary_max_tokens is not None:
-        config.session.context_summary_max_tokens = payload.context_summary_max_tokens
-    if payload.context_output_reserve_tokens is not None:
-        config.session.context_output_reserve_tokens = payload.context_output_reserve_tokens
-    if payload.context_compaction_mode is not None:
-        config.session.context_compaction_mode = payload.context_compaction_mode
-    if payload.context_compaction_audit_enabled is not None:
-        config.session.context_compaction_audit_enabled = payload.context_compaction_audit_enabled
-    if payload.persistent_rounds_per_cycle is not None:
-        config.session.persistent_rounds_per_cycle = payload.persistent_rounds_per_cycle
-    if payload.persistent_max_cycles is not None:
-        config.session.persistent_max_cycles = payload.persistent_max_cycles
-    if payload.show_thinking is not None:
-        config.session.show_thinking = payload.show_thinking
-    if payload.python_execute_enabled is not None:
-        config.safety.enable_python_execute = payload.python_execute_enabled
-    if payload.python_execute_mode is not None:
-        config.safety.python_execute_mode = payload.python_execute_mode
-    if payload.python_execute_max_lines is not None:
-        config.safety.python_execute_max_lines = payload.python_execute_max_lines
-    if payload.python_execute_audit_enabled is not None:
-        config.safety.python_execute_audit_enabled = payload.python_execute_audit_enabled
+        if payload.provider is not None:
+            apply_provider_preset(config, payload.provider)
+        if payload.model is not None:
+            config.llm.model = payload.model
+        if payload.base_url is not None:
+            config.llm.base_url = payload.base_url
+        if payload.language is not None:
+            config.session.language = payload.language
+        if payload.output_dir is not None:
+            config.session.output_dir = Path(payload.output_dir)
+        if payload.max_rounds is not None:
+            config.session.max_rounds = payload.max_rounds
+        if payload.max_context_tokens is not None:
+            config.llm.max_context_tokens = payload.max_context_tokens
+        if payload.context_auto_compact is not None:
+            config.session.context_auto_compact = payload.context_auto_compact
+        if payload.context_compact_trigger_ratio is not None:
+            config.session.context_compact_trigger_ratio = payload.context_compact_trigger_ratio
+        if payload.context_compact_target_ratio is not None:
+            config.session.context_compact_target_ratio = payload.context_compact_target_ratio
+        if payload.context_recent_message_groups is not None:
+            config.session.context_recent_message_groups = payload.context_recent_message_groups
+        if payload.context_summary_max_tokens is not None:
+            config.session.context_summary_max_tokens = payload.context_summary_max_tokens
+        if payload.context_output_reserve_tokens is not None:
+            config.session.context_output_reserve_tokens = payload.context_output_reserve_tokens
+        if payload.context_compaction_mode is not None:
+            config.session.context_compaction_mode = payload.context_compaction_mode
+        if payload.context_compaction_audit_enabled is not None:
+            config.session.context_compaction_audit_enabled = payload.context_compaction_audit_enabled
+        if payload.persistent_rounds_per_cycle is not None:
+            config.session.persistent_rounds_per_cycle = payload.persistent_rounds_per_cycle
+        if payload.persistent_max_cycles is not None:
+            config.session.persistent_max_cycles = payload.persistent_max_cycles
+        if payload.show_thinking is not None:
+            config.session.show_thinking = payload.show_thinking
+        if payload.python_execute_enabled is not None:
+            config.safety.enable_python_execute = payload.python_execute_enabled
+        if payload.python_execute_mode is not None:
+            config.safety.python_execute_mode = payload.python_execute_mode
+        if payload.python_execute_max_lines is not None:
+            config.safety.python_execute_max_lines = payload.python_execute_max_lines
+        if payload.python_execute_audit_enabled is not None:
+            config.safety.python_execute_audit_enabled = payload.python_execute_audit_enabled
 
-    save_config(config)
+        save_config(config)
     return get_public_config()

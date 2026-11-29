@@ -6,7 +6,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 # ── LLM Provider Presets ────────────────────────────────────────────
 
@@ -623,6 +623,11 @@ class CyberClawConfig(BaseModel):
     safety: SafetyConfig = Field(default_factory=SafetyConfig)
     subagent: SubagentConfig = Field(default_factory=SubagentConfig)
     recon: ReconConfig = Field(default_factory=ReconConfig)
+
+    # Set by load_config(): leaf paths changed by environment overrides, mapped
+    # to (file value, env value), and whether the config file failed to parse.
+    _env_overrides: dict = PrivateAttr(default_factory=dict)
+    _file_invalid: bool = PrivateAttr(default=False)
 
     model_config = ConfigDict(
         env_prefix="CYBERCLAW_",

@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import logging
 import os
-from contextlib import suppress
+import secrets
+import shutil
+import threading
+from contextlib import contextmanager, suppress
+from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 from urllib.parse import urlsplit
 
 import yaml
@@ -80,9 +84,13 @@ DEFAULT_OPENAI_USER_AGENT = "Mozilla/5.0"
 
 
 def ensure_dirs() -> None:
-    """Create CyberClaw config directories if they don't exist."""
+    """Create CyberClaw config directories if they don't exist.
+
+    New directories are private to the owner (POSIX mode 0700); existing
+    directories keep the permissions the operator gave them.
+    """
     for d in [CONFIG_DIR, SESSIONS_DIR, TARGETS_DIR, RUNS_DIR, KB_DIR, SKILLS_DIR]:
-        d.mkdir(parents=True, exist_ok=True)
+        d.mkdir(mode=0o700, parents=True, exist_ok=True)
 
 
 def openai_default_headers() -> dict[str, str]:
@@ -131,31 +139,173 @@ def load_config() -> CyberClawConfig:
         servers[name] = _parse_mcp_server(name, cfg)
 
     config = CyberClawConfig(mcp=MCPServersConfig(servers=servers))
+    file_invalid = False
 
     # Overlay from config file
     if CONFIG_FILE.exists():
         try:
             with open(CONFIG_FILE, "r", encoding="utf-8") as f:
                 raw = yaml.safe_load(f) or {}
+            if not isinstance(raw, dict):
+                raise ValueError("top-level value is not a mapping")
             config = _merge_config(config, raw)
-        except (yaml.YAMLError, ValidationError) as e:
-            # Log warning but don't crash
-            logger.warning("Failed to parse config file %s: %s", CONFIG_FILE, e)
+        except (yaml.YAMLError, ValidationError, ValueError) as e:
+            # Keep running on defaults, but never echo file contents: YAML and
+            # validation errors quote the offending values, which may be keys.
+            file_invalid = True
+            logger.warning(
+                "Ignoring invalid config file %s (%s); it will be backed up before "
+                "the next save.",
+                CONFIG_FILE,
+                _describe_config_error(e),
+            )
 
-    # Overlay from env vars
+    persisted = config.model_dump(mode="json")
     config = _overlay_env(config)
+    config._env_overrides = _leaf_differences(persisted, config.model_dump(mode="json"))
+    config._file_invalid = file_invalid
 
     return config
 
 
 def save_config(config: CyberClawConfig) -> None:
-    """Save configuration to YAML file."""
+    """Atomically save configuration to a private YAML file.
+
+    Values that came only from ``CYBERCLAW_*`` environment variables are not
+    written: an untouched override is replaced by the value the file had, so
+    editing an unrelated setting cannot persist a transient credential. A file
+    that failed to parse is kept as a timestamped backup instead of being lost.
+    """
     ensure_dirs()
     raw = config.model_dump(mode="json")
+    for path, (file_value, env_value) in config._env_overrides.items():
+        if _get_path(raw, path) == env_value:
+            _set_path(raw, path, file_value)
     # Remove default values to keep config clean
     _strip_defaults(raw)
-    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-        yaml.dump(raw, f, default_flow_style=False, allow_unicode=True)
+    text = yaml.dump(raw, default_flow_style=False, allow_unicode=True)
+    if config._file_invalid and CONFIG_FILE.exists():
+        backup = CONFIG_FILE.with_name(
+            f"{CONFIG_FILE.name}.invalid-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+            f"-{secrets.token_hex(4)}"
+        )
+        shutil.copyfile(CONFIG_FILE, backup)
+        _restrict_file(backup)
+        logger.warning("Backed up the unparseable config file to %s", backup)
+        config._file_invalid = False
+    write_private_text(CONFIG_FILE, text)
+
+
+@contextmanager
+def config_transaction() -> Iterator[CyberClawConfig]:
+    """Load, let the caller modify, and save the config as one locked step.
+
+    Concurrent writers (CLI, TUI and Web in separate processes) otherwise each
+    save a stale full copy and silently drop each other's changes.
+    """
+    with config_lock():
+        config = load_config()
+        yield config
+        save_config(config)
+
+
+def write_private_text(path: Path, text: str) -> None:
+    """Replace *path* with *text* atomically, created owner-only from the start.
+
+    The temporary file lives in the destination directory so ``os.replace`` is
+    atomic, and is opened with mode 0600 so the content is never readable by
+    others even briefly. On Windows the mode only controls the read-only bit;
+    access is governed by the ACL inherited from the user profile directory.
+    """
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    fd = os.open(tmp_path, flags, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        _restrict_file(tmp_path)
+        os.replace(tmp_path, path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _restrict_file(path: Path) -> None:
+    if os.name != "nt":
+        os.chmod(path, 0o600)
+
+
+_CONFIG_THREAD_LOCK = threading.RLock()
+
+
+@contextmanager
+def config_lock() -> Iterator[None]:
+    """Hold the cross-process config lock around a load-modify-save."""
+    ensure_dirs()
+    with _CONFIG_THREAD_LOCK, open(CONFIG_DIR / ".config.lock", "a+b") as handle:
+        handle.seek(0, os.SEEK_END)
+        if handle.tell() == 0:
+            handle.write(b"0")
+            handle.flush()
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _describe_config_error(exc: Exception) -> str:
+    if isinstance(exc, ValidationError):
+        locations = sorted({".".join(str(p) for p in err["loc"]) for err in exc.errors()})
+        return "invalid values at: " + ", ".join(locations[:10])
+    mark = getattr(exc, "problem_mark", None)
+    if mark is not None:
+        return f"YAML syntax error at line {mark.line + 1}, column {mark.column + 1}"
+    return type(exc).__name__ if isinstance(exc, yaml.YAMLError) else str(exc)
+
+
+def _leaf_differences(before: dict, after: dict, prefix: tuple = ()) -> dict:
+    """Map each leaf path whose value differs to ``(before_value, after_value)``."""
+    changed: dict[tuple, tuple[Any, Any]] = {}
+    for key in set(before) | set(after):
+        old, new = before.get(key), after.get(key)
+        if isinstance(old, dict) and isinstance(new, dict):
+            changed.update(_leaf_differences(old, new, prefix + (key,)))
+        elif old != new:
+            changed[prefix + (key,)] = (old, new)
+    return changed
+
+
+def _get_path(data: dict, path: tuple) -> Any:
+    for key in path:
+        if not isinstance(data, dict):
+            return None
+        data = data.get(key)
+    return data
+
+
+def _set_path(data: dict, path: tuple, value: Any) -> None:
+    for key in path[:-1]:
+        data = data.setdefault(key, {})
+    if value is None:
+        data.pop(path[-1], None)
+    else:
+        data[path[-1]] = value
 
 
 def set_config_value(key: str, value: str) -> None:
@@ -166,7 +316,11 @@ def set_config_value(key: str, value: str) -> None:
     Supports traversal through both Pydantic model attributes *and* plain dict
     nodes (e.g. ``mcp.servers.chrome-devtools.enabled``).
     """
-    config = load_config()
+    with config_transaction() as config:
+        _assign_config_value(config, key, value)
+
+
+def _assign_config_value(config: CyberClawConfig, key: str, value: Any) -> None:
     parts = key.split(".")
     obj: Any = config
     for part in parts[:-1]:
@@ -202,7 +356,6 @@ def set_config_value(key: str, value: str) -> None:
                 else:
                     value = list(value)
         setattr(obj, field_name, value)
-    save_config(config)
 
 
 # ── Helpers ─────────────────────────────────────────────────────────
@@ -251,11 +404,7 @@ def _merge_config(base: CyberClawConfig, raw: dict[str, Any]) -> CyberClawConfig
     # Deep merge
     _deep_merge(data, raw)
 
-    try:
-        return CyberClawConfig(**data)
-    except ValidationError:
-        # If merged data is invalid, return base
-        return base
+    return CyberClawConfig(**data)
 
 
 def _deep_merge(base: dict, override: dict) -> None:

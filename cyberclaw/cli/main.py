@@ -127,7 +127,7 @@ def _emit_solve_report_if_completed(agent: Any, config: Any) -> str:
         console.print(Text(report_text), soft_wrap=True)
     return str(report_path)
 
-# Beryllium€Beryllium REPLBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── REPL ──────────────────────────────────────────────────────────────────
 
 
 def _prepare_repl_target(
@@ -1168,7 +1168,7 @@ def _print_run_completion_summary(summary: dict[str, Any]) -> None:
     )
 
 
-# Sub-commandsBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── Sub-commands ──────────────────────────────────────────────────────────
 
 
 app = typer.Typer(
@@ -2473,7 +2473,7 @@ def man_command(
     _print_cli_manual(topic, output_format)
 
 
-# Beryllium€Beryllium€ Config sub-command groupBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── Config sub-command group ──────────────────────────────────────────────
 
 config_app = typer.Typer(help="Manage configuration")
 app.add_typer(config_app, name="config")
@@ -2555,6 +2555,7 @@ def config_provider(
 
     # Switch provider
     from cyberclaw.config.schema import PROVIDER_PRESETS, LLMProvider
+    from cyberclaw.config.settings import config_lock
 
     # Validate provider name
     try:
@@ -2565,9 +2566,9 @@ def config_provider(
         console.print("    Tip: use [bold]custom[/] for a manual base_url and model.")
         raise typer.Exit(1)
 
-    config = load_config()
-    config = apply_provider_preset(config, name.lower())
-    save_config(config)
+    with config_lock():
+        config = apply_provider_preset(load_config(), name.lower())
+        save_config(config)
 
     preset = PROVIDER_PRESETS.get(provider_enum, {})
     label = preset.get("label", name)
@@ -2583,7 +2584,7 @@ def config_provider(
         )
 
 
-# €€€€ Init commandBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── Init command ──────────────────────────────────────────────────────────
 
 
 @app.command()
@@ -2608,7 +2609,7 @@ def init() -> None:
     console.print(_("cli.init.step_tui"))
 
 
-# Login / Logout commandsBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── Login / Logout commands ───────────────────────────────────────────────
 
 
 @app.command()
@@ -2703,7 +2704,7 @@ def logout() -> None:
         console.print("[yellow]No stored OAuth tokens to remove.[/]")
 
 
-# €€ Doctor command €€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── Doctor command ────────────────────────────────────────────────────────
 
 
 @app.command()
@@ -2848,7 +2849,7 @@ def doctor(
         )
 
 
-# Beryllium KB commandBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── KB command ────────────────────────────────────────────────────────────
 
 kb_app = typer.Typer(help="Security knowledge base commands")
 app.add_typer(kb_app, name="kb")
@@ -3308,7 +3309,7 @@ def target_state_clear_cmd(
 
 # Default command (no sub-command -> REPL)
 
-# Auto-pentest detectionBeryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€Beryllium€
+# ── Auto-pentest detection ────────────────────────────────────────────────
 
 
 def _should_auto_pentest(user_input: str, current_target: Optional[str]) -> bool:
