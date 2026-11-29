@@ -322,7 +322,7 @@ def perform_chatgpt_login(*, open_browser: bool = True) -> dict[str, Any]:
             with suppress(Exception):
                 opened = webbrowser.open(full_authorize_url)
         if not opened:
-            print(f"[i] Open in browser to sign in ChatGPT / Open to sign in:\\n{full_authorize_url}")
+            print(f"[i] Open in browser to sign in ChatGPT / Open to sign in:\n{full_authorize_url}")
         else:
             print("[i] ChatGPT login page has been opened, waiting for authorization... / Browser opened, waiting for consent...")
         if not _CallbackHandler.done.wait(timeout=_CALLBACK_TIMEOUT_SECONDS):

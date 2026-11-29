@@ -10,12 +10,12 @@ from cyberclaw.agent.think_filter import strip_think_tags
 from cyberclaw.i18n import _
 
 PROOF_PATTERNS: list[str] = [
-    r"Difference[::]*\\d+",
-    r"\\d+\\s*bytes|\\d+\\s*bytes",
-    r"(?:Status code|Response code)?[：: ]*5\\d{2}",
+    r"Difference[\uff1a: ]*\d+",
+    r"\d+\s*bytes|\d+\s*bytes",
+    r"(?:Status code|Response code)?[\uff1a: ]*5\d{2}",
     r"SQL.*error|mysql.*error|sql.*error",
     r"SLEEP\(|BENCHMARK\(|EXTRACTVALUE\(|UPDATEXML\(",
-    r"Command execution successful |whoami|id\\s+",
+    r"Command execution successful |whoami|id\s+",
     r"root[:\s]|administrator",
     r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}",
     r"CVE-\d{4}-\d{4,}",
@@ -38,7 +38,7 @@ NATURAL_LANG_PATTERNS: list[tuple[str, str, str]] = [
 ]
 
 ELEVATION_KEYWORDS: list[tuple[str, str, str]] = [
-    (r"leak|sensitive information|data leakage|personal information|\\d+ pieces of data|leak|leaked|sensitive information|data breach|personal data|records exposed", "High", "data breach"),
+    (r"leak|sensitive information|data leakage|personal information|\d+ pieces of data|leak|leaked|sensitive information|data breach|personal data|records exposed", "High", "data breach"),
     (r"Unauthorized|Unauthenticated|Authentication bypass|No authentication required|unauthorized|unauthenticated|auth bypass|authentication bypass|no auth", "High", "Unauthorized access"),
     (r"RCE|Command execution|Remote code|remote code|arbitrary code|code execution", "Critical", "remote code execution"),
     (r"SQL injection|SQLi|injection|sql injection|injection", "High", "injection vulnerability"),
@@ -254,7 +254,7 @@ class FindingParser:
         clean_response = strip_think_tags(response)
         discovery_markers = [
             r"\[\+\]\s*(.+?)(?:\n|$)",
-            r"Found [:: ]\\s*(.+?)(?:\\n|$)",
+            r"Found [\uff1a: ]\s*(.+?)(?:\n|$)",
             r"(flag\{[^}]+\})",
             r"(NSSCTF\{[^}]+\})",
             r"(CTF\{[^}]+\})",
@@ -266,20 +266,20 @@ class FindingParser:
                     self.context.state.add_note(note)
 
         confirmed_markers = [
-            r"Confirmed[:: ]\\s*(.+?)(?:\\n|$)",
-            r"Confirm[:: ]\\s*(.+?)(?:\\n|$)",
-            r"Verification successful [:: ]\\s*(.+?)(?:\\n|$)",
+            r"Confirmed[\uff1a: ]\s*(.+?)(?:\n|$)",
+            r"Confirm[\uff1a: ]\s*(.+?)(?:\n|$)",
+            r"Verification successful [\uff1a: ]\s*(.+?)(?:\n|$)",
             r"\[✅\]\s*(.+?)(?:\n|$)",
             r"Confirm that .* exists",
             r"Vulnerability.*Confirmed",
             r"Already.*Verified.*Successful",
-            r"payload.*difference[:: ]*\\s*\\d+",
-            r"Difference[::]*\\s*\\d+.*success",
-            r"SLEEP\\([^)]+\\).*Time consuming",
-            r"Successfully extracted [:: ]*\\s*\\S+",
-            r"Extract to [:: ]*\\s*\\S+",
+            r"payload.*difference[\uff1a: ]*\s*\d+",
+            r"Difference[\uff1a:]*\s*\d+.*success",
+            r"SLEEP\([^)]+\).*Time consuming",
+            r"Successfully extracted [\uff1a: ]*\s*\S+",
+            r"Extract to [\uff1a: ]*\s*\S+",
             r"Command execution successful",
-            r"Can be extracted to [:: ]*\\s*\\S+",
+            r"Can be extracted to [\uff1a: ]*\s*\S+",
             r"Boolean.*Success|Boolean.*Valid",
             r"Report error.*Success|Report error.*Valid",
             r"UNION.*Success|UNION.*Valid",
@@ -292,8 +292,8 @@ class FindingParser:
                     self.context.state.add_confirmed_fact(fact)
 
         assumption_markers = [
-            r"Assume [:: ]\\s*(.+?)(?:\\n|$)",
-            r"Speculation[:: ]\\s*(.+?)(?:\\n|$)",
+            r"Assume [\uff1a: ]\s*(.+?)(?:\n|$)",
+            r"Speculation[\uff1a: ]\s*(.+?)(?:\n|$)",
         ]
         for pattern in assumption_markers:
             for match in re.findall(pattern, response, re.IGNORECASE):

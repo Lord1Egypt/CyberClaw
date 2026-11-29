@@ -45,7 +45,7 @@ class ReportContentFilter:
         re.compile(r"──\s*Round\s*\d+\s*──", re.DOTALL),
         re.compile(r"Cycle\s*\d+\s*\|\s*Round\s*\d+", re.IGNORECASE),
         re.compile(r"Round\s+\d+:", re.IGNORECASE),
-        re.compile(r"Round \\s*\\d+\\s*", re.IGNORECASE),
+        re.compile(r"Round \s*\d+\s*", re.IGNORECASE),
     ]
 
     # "think" tag (LLM reasoning process)
@@ -60,8 +60,8 @@ class ReportContentFilter:
         re.compile(r"<reasoning>[\s\S]*?</reasoning>?", re.IGNORECASE),
         re.compile(r"<reasoning>?[\s\S]*", re.IGNORECASE),
         re.compile(r"\[think\]", re.IGNORECASE),
-        re.compile(r"##\\s*Reflection\\s*", re.IGNORECASE),
-        re.compile(r"###\\s*Reasoning\\s*", re.IGNORECASE),
+        re.compile(r"##\s*Reflection\s*", re.IGNORECASE),
+        re.compile(r"###\s*Reasoning\s*", re.IGNORECASE),
     ]
 
     # Python code blocks (in various formats)
@@ -98,9 +98,9 @@ class ReportContentFilter:
 
     # Stage-transition marker
     PHASE_PATTERNS = [
-        re.compile(r"Stage transition\\s*[→\\-]>\\s*\\w+", re.IGNORECASE),
-        re.compile(r"Enter the \\s*\\w+\\s* stage", re.IGNORECASE),
-        re.compile(r"Current stage: \\s*\\w+", re.IGNORECASE),
+        re.compile(r"Stage transition\s*[→\-]>\s*\w+", re.IGNORECASE),
+        re.compile(r"Enter the \s*\w+\s* stage", re.IGNORECASE),
+        re.compile(r"Current stage: \s*\w+", re.IGNORECASE),
         re.compile(r"Phase transition\s*[→\-]>\s*[\w\s-]+", re.IGNORECASE),
         re.compile(r"Entered the\s+[\w\s-]+?\s+phase", re.IGNORECASE),
         re.compile(r"Current Phase:\s*[\w\s-]+", re.IGNORECASE),
@@ -238,8 +238,8 @@ class ReportContentFilter:
             result = pattern.sub("", result)
 
         # Remove tool result markers
-        result = re.sub(r"\\[Result\\]\\s*:?\\s*", "", result)
-        result = re.sub(r"\\[output \\]\\s*:?\\s*", "", result)
+        result = re.sub(r"\[Result\]\s*:?\s*", "", result)
+        result = re.sub(r"\[output \]\s*:?\s*", "", result)
 
         return result
 
@@ -328,8 +328,8 @@ def extract_findings_section(content: str) -> Optional[str]:
     If no dedicated vulnerability list can be found, return None.
     """
     patterns = [
-        r"(##\\s*Vulnerability list\\s*\\n[\\s\\S]*?)(?=##|\\Z)",
-        r"(##\\s*Detailed findings\\s*\\n[\\s\\S]*?)(?=##|\\Z)",
+        r"(##\s*Vulnerability list\s*\n[\s\S]*?)(?=##|\\Z)",
+        r"(##\s*Detailed findings\s*\n[\s\S]*?)(?=##|\\Z)",
         r"(##\s*Findings\s*\n[\s\S]*?)(?=##|\Z)",
     ]
 
@@ -348,7 +348,7 @@ def remove_unverified_findings(content: str) -> str:
     """
     # Remove the vulnerability chapter marked [Not verified].
     pattern = re.compile(
-        r"(###\\s*\\[[^\\]]*\\]\\s*[^\\n]*unverified[^\\n]*\\n[\\s\\S]*?)(?=###|\\Z)",
+        r"(###\s*\[[^\]]*\]\s*[^\n]*unverified[^\n]*\n[\s\S]*?)(?=###|\\Z)",
         re.IGNORECASE,
     )
     result = pattern.sub("", content)

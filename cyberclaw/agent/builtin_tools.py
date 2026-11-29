@@ -1313,7 +1313,7 @@ async def execute_mcp_tool(agent: AgentContext, tool_name: str, args: dict[str, 
                         kwargs[key] = int(args[key])
             result = crypto_execute(operation=operation, input_str=input_str, **kwargs)
             if result.get("success"):
-                return f"[✓] {operation} result:\\n{result['result']}"
+                return f"[✓] {operation} result:\n{result['result']}"
             return f"[!] {operation} failed: {result.get('error', 'Unknown error')}"
         except Exception as e:
             return f"[!] Encryption tool execution error: {e}"
@@ -1597,7 +1597,7 @@ async def execute_nmap(agent: AgentContext, args: dict[str, Any]) -> str:
             is_reserved, reason = is_reserved_ip(ip)
             if is_reserved and not target_is_private_literal(target):
                 return (
-                    f"[SKIP] Target {target} resolves to reserved/intranet address ({reason}, IP: {ip})\\n"
+                    f"[SKIP] Target {target} resolves to reserved/intranet address ({reason}, IP: {ip})\n"
                     f"Skip nmap scanning. It is recommended to collect information directly through methods such as Web fingerprinting and directory enumeration."
                     f"Don't waste turns on reserved addresses."
                 )
@@ -1635,7 +1635,7 @@ async def execute_nmap(agent: AgentContext, args: dict[str, Any]) -> str:
         deescalated_note = (
             ""
             if privileged or plan.args == without_privileged_nmap_args(plan.args)
-            else "[i] Running without administrator privileges: OS fingerprinting has been skipped (-O), and SYN scans have been downgraded to connect scans (-sT). \\n"
+            else "[i] Running without administrator privileges: OS fingerprinting has been skipped (-O), and SYN scans have been downgraded to connect scans (-sT).\n"
         )
     else:
         plan = None
@@ -1647,7 +1647,7 @@ async def execute_nmap(agent: AgentContext, args: dict[str, Any]) -> str:
         elif scan_type == "syn":
             cmd.extend(["-sS" if privileged else "-sT", "-oX", "-"])
             if not privileged:
-                deescalated_note = "[i] Running without administrator privileges: Use connect scan (-sT) instead of SYN scan (-sS). \\n"
+                deescalated_note = "[i] Running without administrator privileges: Use connect scan (-sT) instead of SYN scan (-sS).\n"
         elif scan_type == "tcp":
             cmd.extend(["-sT", "-oX", "-"])
         elif scan_type == "service":
@@ -1658,7 +1658,7 @@ async def execute_nmap(agent: AgentContext, args: dict[str, Any]) -> str:
             else:
                 cmd.extend(["-sV", "-oX", "-"])
                 deescalated_note = (
-                    "[i] Running without administrator privileges: Operating system fingerprinting (-O) is not available, use service detection (-sV) instead. \\n"
+                    "[i] Running without administrator privileges: Operating system fingerprinting (-O) is not available, use service detection (-sV) instead.\n"
                 )
         elif scan_type == "vuln":
             cmd.extend(["--script", "vuln", "-oX", "-"])
@@ -1669,7 +1669,7 @@ async def execute_nmap(agent: AgentContext, args: dict[str, Any]) -> str:
                 cmd.extend(["-sT", "-sV", "--script", "default,safe", "-oX", "-"])
                 deescalated_note = (
                     "[i] Running without administrator privileges: OS fingerprinting has been skipped (-O),"
-                    "SYN scans are downgraded to connect scans (-sT). \\n"
+                    "SYN scans are downgraded to connect scans (-sT).\n"
                 )
         else:
             cmd.extend(["-sV", "-oX", "-"])
@@ -1702,7 +1702,7 @@ async def execute_nmap(agent: AgentContext, args: dict[str, Any]) -> str:
                 fallback = subprocess.run(fallback_cmd, **kwargs)
                 if fallback.returncode == 0 or fallback.stdout:
                     result = fallback
-                    deescalated_note = "[i] Retried with non-privileged nmap parameters after permission error. \\n"
+                    deescalated_note = "[i] Retried with non-privileged nmap parameters after permission error.\n"
     except subprocess.TimeoutExpired:
         return "[!] nmap scan timeout (120 seconds), please reduce the scan range or use faster timing"
     except PermissionError:
@@ -1750,9 +1750,9 @@ def validate_scan_target(target: str) -> str:
         is_reserved, reason = is_reserved_ip(ip)
         if is_reserved:
             return (
-                f"\\n\\n⚠️ **Warning: Target {target} resolves to a reserved/intranet address ({reason})\\n"
+                f"\n\n⚠️ **Warning: Target {target} resolves to a reserved/intranet address ({reason})\n"
                 f"   IP: {ip}\n"
-                f"The results obtained by scanning this address do not represent the security status of the real system. \\n"
+                f"The results obtained by scanning this address do not represent the security status of the real system.\n"
                 f"The port information in nmap scan results may not be relevant to the real target. **"
             )
     except Exception:
@@ -1763,13 +1763,13 @@ def validate_scan_target(target: str) -> str:
 def parse_nmap_xml(xml_output: str, target: str) -> str:
     if not xml_output or "<nmaprun" not in xml_output:
         lines = xml_output.strip().splitlines()[:80]
-        return "nmap raw output:\\n" + "\n".join(lines)
+        return "nmap raw output:\n" + "\n".join(lines)
 
     try:
         root = ET.fromstring(xml_output)
     except ET.ParseError:
         lines = xml_output.strip().splitlines()[:80]
-        return "nmap raw output:\\n" + "\n".join(lines)
+        return "nmap raw output:\n" + "\n".join(lines)
 
     lines = [f"nmap scan results — {target}", "=" * 60]
     for host in root.findall(".//host"):
@@ -1781,10 +1781,10 @@ def parse_nmap_xml(xml_output: str, target: str) -> str:
         reserved, reason = is_reserved_ip(host_ip)
         if reserved:
             host_str = (
-                f"\\n[Host] {host_ip} ⚠️ **Reserved address ({reason}), test network results do not represent the real target security status**"
+                f"\n[Host] {host_ip} ⚠️ **Reserved address ({reason}), test network results do not represent the real target security status**"
             )
         else:
-            host_str = f"\\n[Host] {host_ip}"
+            host_str = f"\n[Host] {host_ip}"
         if hostname is not None:
             host_str += f" ({hostname.get('name', '')})"
         host_str += f" — {status_val}"
@@ -1812,7 +1812,7 @@ def parse_nmap_xml(xml_output: str, target: str) -> str:
         if finished is not None:
             elapsed = finished.get("elapsed", "")
             summary = finished.get("summary", "")
-            lines.append(f"\\nCompletion time: {elapsed}s | {summary}")
+            lines.append(f"\nCompletion time: {elapsed}s | {summary}")
     return "\n".join(lines) or f"nmap scan completed (no output): {target}"
 
 

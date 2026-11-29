@@ -2186,16 +2186,16 @@ def network_scan(
 
     console.print(
         Panel(
-            f"Target: [bold]{scan_target}[/]\\n"
+            f"Target: [bold]{scan_target}[/]\n"
             + (
-                f"Wi-Fi interface: [bold]{detected_wifi.interface}[/] ({detected_wifi.address})\\n"
+                f"Wi-Fi interface: [bold]{detected_wifi.interface}[/] ({detected_wifi.address})\n"
                 if detected_wifi
                 else ""
             )
             +
-            f"Image: [bold]{normalized_profile}[/]\\n"
-            f"Ports: [bold]{ports or 'image default'}[/]\\n"
-            f"Follow-up strategy: [bold]{'Security probing' if safe_probes else 'Only summary'}[/]\\n"
+            f"Image: [bold]{normalized_profile}[/]\n"
+            f"Ports: [bold]{ports or 'image default'}[/]\n"
+            f"Follow-up strategy: [bold]{'Security probing' if safe_probes else 'Only summary'}[/]\n"
             f"Number of parallel agents: [bold]{parallel_agents}[/]"
             + (
                 f"(Depth {parallel_depth}, with each worker performing {worker_rounds} rounds)"
@@ -3559,7 +3559,7 @@ def _auto_save_recon_report(agent, user_input: str, config) -> None:
         # Determine output path
         # Check if user specified a path
         path_match = re.search(
-            r"(?:save to|write to|output to|export to|save to|write to|output to|export to)\\s*([^\\s,,]+)",
+            r"(?:save to|write to|output to|export to|save to|write to|output to|export to)\s*([^\s,,]+)",
             user_input,
             re.IGNORECASE,
         )

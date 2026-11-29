@@ -206,7 +206,7 @@ class VulnerabilityFinding(BaseModel):
         is_bare = not self.evidence and not self.vuln_type and not self.remediation
         is_terminal = self.verified or self.verification_status in ("verified", "rejected")
         if is_bare and not is_terminal:
-            if not self.title.startswith("[not verified]"):
+            if not self.title.lower().startswith("[not verified]"):
                 self.title = f"[Not verified] {self.title}"
             if "lack of verification evidence" not in self.description:
                 self.description = (
@@ -287,7 +287,7 @@ class VulnerabilityFinding(BaseModel):
             return self.vuln_type[:50]
         # Bare finding (no vuln_type, no location): fall back to a title-derived key
         # so distinct placeholders stay distinct in state / findings.json audit.
-        base_title = re.sub(r"^\\[Not verified\\]\\s*", "", self.title).strip()
+        base_title = re.sub(r"^\[Not verified\]\s*", "", self.title).strip()
         return base_title[:50]
 
     def mark_verified(self, note: str = "", evidence_level: str = "L4") -> None:

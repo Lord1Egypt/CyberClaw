@@ -1351,7 +1351,7 @@ class ContextManager:
         # Limit total summary size to avoid context bloat
         summary = "\n".join(key_parts)
         if len(summary) > 3000:
-            summary = summary[:3000] + "\\n...(More historical records have been omitted)"
+            summary = summary[:3000] + "\n...(More historical records have been omitted)"
 
         return summary
 
