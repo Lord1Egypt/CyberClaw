@@ -32,13 +32,18 @@ HTTPS, and marks the browser session cookie `Secure`.
    docker compose -f docker-compose.vps.yml logs -f cyberclaw
    ```
 
-   The logs print a one-time `https://<domain>/?token=...` sign-in URL. Open it
-   on the mobile browser once; it immediately removes the token from the URL
-   and stores an HttpOnly, SameSite=Strict, Secure session cookie.
+   The logs print a sign-in link, `https://<domain>/?login=...`, that works
+   once and expires after 10 minutes. Open it on the browser; it removes the
+   code from the URL and stores an HttpOnly, SameSite=Strict, Secure session
+   cookie that expires after 12 hours (`CYBERCLAW_WEB_SESSION_HOURS`).
+   For a new link, run
+   `docker compose -f docker-compose.vps.yml exec cyberclaw cyberclaw web --login-link`.
 
-Only Caddy exposes ports 80/443; do not add a public `7788` mapping. Keep the
-printed token private, and rotate it by replacing `/data/.cyberclaw/web_token`
-inside the persistent volume if it is exposed.
+Only Caddy exposes ports 80/443; do not add a public `7788` mapping. The
+long-lived API token for scripted clients is never printed: it is stored in
+`/data/web_token` inside the persistent volume. Replace it (and end all browser
+sessions after a restart) with `cyberclaw web --rotate-token`. Set
+`CYBERCLAW_WEB_ALLOWED_HOSTS=<domain>` to refuse requests for any other host.
 
 ## Quick start (plain docker)
 

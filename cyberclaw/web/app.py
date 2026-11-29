@@ -5,7 +5,15 @@ from __future__ import annotations
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
-from cyberclaw.web.auth import AuthMiddleware, attach_session_cookie, verify_token
+from cyberclaw.web.auth import (
+    SESSION_COOKIE,
+    AuthMiddleware,
+    attach_session_cookie,
+    consume_login_code,
+    create_session,
+    revoke_session,
+    verify_token,
+)
 from cyberclaw.web.schemas import (
     ConfigUpdateRequest,
     ProviderModelsRequest,
@@ -89,20 +97,25 @@ def resolve_web_asset(path: str) -> Path:
 
 
 def _serve_spa(request, file_path: Path):  # type: ignore[no-untyped-def]
-    """Serve a frontend file, trading a ``?token=`` query for a session cookie.
+    """Serve a frontend file, trading a sign-in code or token for a session.
 
     The browser UI cannot send a bearer header (see :mod:`cyberclaw.web.auth`),
-    so opening the printed ``/?token=<token>`` URL once is what authenticates
-    the session. The token is redirected straight back out of the address bar
-    so it does not linger in history or leak through ``Referer``.
+    so opening a printed ``/?login=<code>`` link (single use, short-lived) or
+    ``/?token=<api token>`` starts a browser session. The credential is
+    redirected straight back out of the address bar so it does not linger in
+    history or leak through ``Referer``; the cookie holds only a session id.
     """
+    code = request.query_params.get("login", "")
     token = request.query_params.get("token", "")
-    if token and verify_token(token):
-        response = RedirectResponse(
-            str(request.url.remove_query_params("token")), status_code=303
+    if code or token:
+        if (code and consume_login_code(code)) or (token and verify_token(token)):
+            clean = request.url.remove_query_params(["login", "token"])
+            response = RedirectResponse(str(clean), status_code=303)
+            attach_session_cookie(response, create_session())
+            return response
+        return JSONResponse(
+            {"detail": "Sign-in link is invalid, expired or already used"}, status_code=401
         )
-        attach_session_cookie(response, token)
-        return response
     return FileResponse(file_path)
 
 
@@ -142,6 +155,13 @@ def create_app():
     @app.get("/api/health")
     async def health():
         return {"status": "ok", "service": "cyberclaw-web"}
+
+    @app.post("/api/logout")
+    async def logout(request: Request):
+        revoke_session(request.cookies.get(SESSION_COOKIE, ""))
+        response = JSONResponse({"status": "signed_out"})
+        response.delete_cookie(SESSION_COOKIE, path="/")
+        return response
 
     @app.get("/api/config")
     async def config_view():

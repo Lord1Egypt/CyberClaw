@@ -70,9 +70,14 @@ class TestSessionCookie:
 
     def test_valid_cookie_is_accepted(self, monkeypatch, tmp_path):
         _redirect_token_dir(monkeypatch, tmp_path)
+        request = _FakeRequest(cookies={auth.SESSION_COOKIE: auth.create_session()})
+        assert auth.request_has_valid_session(request) is True
+
+    def test_api_token_is_not_a_session_cookie(self, monkeypatch, tmp_path):
+        _redirect_token_dir(monkeypatch, tmp_path)
         token = auth.generate_token()
         request = _FakeRequest(cookies={auth.SESSION_COOKIE: token})
-        assert auth.request_has_valid_session(request) is True
+        assert auth.request_has_valid_session(request) is False
 
     def test_wrong_or_absent_cookie_is_rejected(self, monkeypatch, tmp_path):
         _redirect_token_dir(monkeypatch, tmp_path)
@@ -97,7 +102,8 @@ class TestSessionCookie:
             pytest.skip("FastAPI is not installed in this environment")
 
         _redirect_token_dir(monkeypatch, tmp_path)
-        token = auth.generate_token()
+        auth.generate_token()
+        session = auth.create_session()
         mw = auth.AuthMiddleware(None)
 
         async def call_next(_req):
@@ -108,7 +114,7 @@ class TestSessionCookie:
         assert getattr(no_cookie, "status_code", None) == 401
 
         with_cookie = _FakeRequest(
-            path="/api/config", cookies={auth.SESSION_COOKIE: token}
+            path="/api/config", cookies={auth.SESSION_COOKIE: session}
         )
         assert await mw.dispatch(with_cookie, call_next) == "PASSED"
 

@@ -1,24 +1,48 @@
-"""Token-based authentication for the CyberClaw Web UI.
+"""Authentication for the CyberClaw Web UI.
 
-The token is generated once and persisted to ``~/.cyberclaw/web_token``.
-All ``/api/`` routes (except ``/api/health``) require a valid
-``Authorization: Bearer <token>`` header, a session cookie carrying the same
-token, or a loopback peer address.
+Credentials
+    * **API token** — long-lived bearer token stored owner-only in
+      ``<CYBERCLAW_CONFIG_DIR>/web_token`` (``~/.cyberclaw`` by default,
+      ``/data`` in the container). It is never printed; API clients read it
+      from the file and send ``Authorization: Bearer <token>``.
+    * **Sign-in links** — single-use codes that expire after
+      ``LOGIN_CODE_TTL_SECONDS``. ``cyberclaw web`` prints one at startup and
+      ``cyberclaw web --login-link`` issues another for a running server. Only
+      a hash of each code is stored, in ``web_login_codes.json``.
+    * **Browser sessions** — opening ``/?login=<code>`` (or ``/?token=<token>``)
+      creates a random server-side session that expires after
+      ``CYBERCLAW_WEB_SESSION_HOURS`` (default 12). The cookie holds only the
+      session id, ``HttpOnly`` and ``SameSite=Strict``, never the API token.
+      Sessions end on logout, token rotation or server restart.
 
-The cookie exists because the shipped browser UI cannot send a bearer header:
-``fetch`` here adds none and an SSE ``EventSource`` cannot attach one at all.
-Opening the UI once at ``/?token=<token>`` exchanges the token for an
-``HttpOnly``/``SameSite=Strict`` session cookie, which the browser then sends
-on every subsequent request including the event stream.
+A session cookie exists because the shipped browser UI cannot send a bearer
+header: ``fetch`` here adds none and an SSE ``EventSource`` cannot attach one.
+
+Local trust
+    A loopback client is treated as the local operator only when the request
+    also names a loopback host (defeats DNS rebinding), carries no proxy
+    forwarding headers (a reverse proxy on localhost makes every remote client
+    look local) and ``CYBERCLAW_WEB_TRUST_LOOPBACK`` is not disabled. State-
+    changing requests whose ``Origin`` differs from their ``Host`` are refused
+    regardless, so another web page cannot drive the local API from the
+    operator's browser. ``CYBERCLAW_WEB_ALLOWED_HOSTS`` (comma-separated)
+    restricts the accepted ``Host`` values for remote deployments.
 """
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import ipaddress
+import json
 import os
 import secrets
+import threading
+import time
 from pathlib import Path
+from urllib.parse import urlsplit
+
+from cyberclaw.config.settings import CONFIG_DIR, write_private_text
 
 try:
     from starlette.middleware.base import BaseHTTPMiddleware
@@ -29,53 +53,153 @@ try:
 except ImportError:  # pragma: no cover
     _HAS_STARLETTE = False
 
-TOKEN_DIR = Path.home() / ".cyberclaw"
+TOKEN_DIR = CONFIG_DIR
 TOKEN_FILE = TOKEN_DIR / "web_token"
+LOGIN_CODES_FILE = TOKEN_DIR / "web_login_codes.json"
 
-#: Name of the session cookie that carries the bearer token for browser clients.
+#: Name of the session cookie that carries the browser session id.
 SESSION_COOKIE = "cyberclaw_session"
+LOGIN_CODE_TTL_SECONDS = 600
+MAX_SESSIONS = 256
+_LOOPBACK_HOST_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
+_PROXY_HEADERS = ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-real-ip")
+_UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+_LOCK = threading.RLock()
+_SESSIONS: dict[str, float] = {}
+
+
+def _truthy(name: str, default: bool) -> bool:
+    value = os.environ.get(name, "").strip().lower()
+    if not value:
+        return default
+    return value in {"1", "true", "yes", "on"}
 
 
 def _token_path() -> Path:
     """Return the token file path, ensuring the parent directory exists."""
-    TOKEN_DIR.mkdir(parents=True, exist_ok=True)
+    TOKEN_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     return TOKEN_FILE
 
 
-def generate_token() -> str:
-    """Return a persisted bearer token.
-
-    If a token file already exists its content is reused.  Otherwise a new
-    32-byte URL-safe token is generated, written to disk and returned.
-    """
+def _read_token() -> str:
     path = _token_path()
-    if path.exists():
-        existing = path.read_text(encoding="utf-8").strip()
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+
+
+def generate_token() -> str:
+    """Return the persisted API token, creating it owner-only if missing."""
+    with _LOCK:
+        existing = _read_token()
         if existing:
             return existing
+        token = secrets.token_urlsafe(32)
+        write_private_text(_token_path(), token)
+        return token
 
-    token = secrets.token_urlsafe(32)
-    path.write_text(token, encoding="utf-8")
-    # Restrict file permissions on POSIX (best-effort on Windows).
-    try:
-        import os
 
-        os.chmod(path, 0o600)
-    except OSError:
-        pass
-    return token
+def rotate_token() -> str:
+    """Replace the API token and end every browser session."""
+    with _LOCK:
+        token = secrets.token_urlsafe(32)
+        write_private_text(_token_path(), token)
+        _SESSIONS.clear()
+        return token
 
 
 def verify_token(token: str) -> bool:
-    """Return *True* if *token* matches the stored bearer token.
-
-    Uses :func:`hmac.compare_digest` for timing-safe comparison.
-    """
-    path = _token_path()
-    if not path.exists():
+    """Return *True* if *token* matches the stored API token (timing-safe)."""
+    stored = _read_token()
+    if not stored or not token:
         return False
-    stored = path.read_text(encoding="utf-8").strip()
-    return hmac.compare_digest(stored, token)
+    return hmac.compare_digest(stored.encode("utf-8"), token.encode("utf-8"))
+
+
+def session_ttl_seconds() -> int:
+    try:
+        hours = float(os.environ.get("CYBERCLAW_WEB_SESSION_HOURS", "12"))
+    except ValueError:
+        hours = 12.0
+    return int(min(max(hours, 0.25), 24 * 30) * 3600)
+
+
+def create_session() -> str:
+    """Start a browser session and return its id."""
+    now = time.time()
+    with _LOCK:
+        for sid, expiry in list(_SESSIONS.items()):
+            if expiry <= now:
+                del _SESSIONS[sid]
+        while len(_SESSIONS) >= MAX_SESSIONS:
+            del _SESSIONS[min(_SESSIONS, key=_SESSIONS.__getitem__)]
+        session_id = secrets.token_urlsafe(32)
+        _SESSIONS[session_id] = now + session_ttl_seconds()
+        return session_id
+
+
+def revoke_session(session_id: str) -> None:
+    with _LOCK:
+        _SESSIONS.pop(session_id, None)
+
+
+def session_is_valid(session_id: str) -> bool:
+    if not session_id:
+        return False
+    with _LOCK:
+        expiry = _SESSIONS.get(session_id)
+        if expiry is None:
+            return False
+        if expiry <= time.time():
+            del _SESSIONS[session_id]
+            return False
+        return True
+
+
+def _code_digest(code: str) -> str:
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def _read_login_codes() -> dict[str, float]:
+    try:
+        data = json.loads(LOGIN_CODES_FILE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    now = time.time()
+    return {k: float(v) for k, v in data.items() if isinstance(v, (int, float)) and v > now}
+
+
+def issue_login_code(ttl_seconds: int = LOGIN_CODE_TTL_SECONDS) -> str:
+    """Create a single-use sign-in code; only its hash is written to disk.
+
+    Stored on disk rather than in memory so ``cyberclaw web --login-link`` can
+    issue a code for a server already running in another process.
+    """
+    code = secrets.token_urlsafe(24)
+    with _LOCK:
+        codes = _read_login_codes()
+        codes[_code_digest(code)] = time.time() + ttl_seconds
+        write_private_text(LOGIN_CODES_FILE, json.dumps(codes))
+    return code
+
+
+def consume_login_code(code: str) -> bool:
+    """Return True once for a valid, unexpired code and invalidate it."""
+    if not code:
+        return False
+    digest = _code_digest(code)
+    with _LOCK:
+        codes = _read_login_codes()
+        match = next((k for k in codes if hmac.compare_digest(k, digest)), None)
+        if match is None:
+            return False
+        del codes[match]
+        write_private_text(LOGIN_CODES_FILE, json.dumps(codes))
+        return True
 
 
 def web_cookie_secure() -> bool:
@@ -85,25 +209,19 @@ def web_cookie_secure() -> bool:
     deployment sets ``CYBERCLAW_WEB_COOKIE_SECURE=true`` so a copied session
     cookie cannot be replayed over HTTP.
     """
-    return os.environ.get("CYBERCLAW_WEB_COOKIE_SECURE", "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    return _truthy("CYBERCLAW_WEB_COOKIE_SECURE", False)
 
 
-def attach_session_cookie(response, token: str, *, secure: bool | None = None) -> None:  # type: ignore[no-untyped-def]
-    """Store *token* on the browser as an HttpOnly session cookie.
+def attach_session_cookie(response, session_id: str, *, secure: bool | None = None) -> None:  # type: ignore[no-untyped-def]
+    """Store *session_id* on the browser as an HttpOnly session cookie.
 
-    ``secure`` defaults from ``CYBERCLAW_WEB_COOKIE_SECURE``.  Local HTTP keeps
-    working by default; the VPS Compose profile enables it after TLS is
-    terminated by Caddy. ``SameSite=Strict`` keeps the cookie off cross-site
-    requests, guarding state-changing ``/api/`` routes against CSRF.
+    ``SameSite=Strict`` keeps the cookie off cross-site requests, guarding
+    state-changing ``/api/`` routes against CSRF.
     """
     response.set_cookie(
         SESSION_COOKIE,
-        token,
+        session_id,
+        max_age=session_ttl_seconds(),
         httponly=True,
         samesite="strict",
         path="/",
@@ -112,26 +230,12 @@ def attach_session_cookie(response, token: str, *, secure: bool | None = None) -
 
 
 def request_has_valid_session(request) -> bool:  # type: ignore[no-untyped-def]
-    """Whether *request* carries a session cookie holding a valid token."""
-    cookie = request.cookies.get(SESSION_COOKIE, "")
-    return bool(cookie) and verify_token(cookie)
+    """Whether *request* carries a live browser session cookie."""
+    return session_is_valid(request.cookies.get(SESSION_COOKIE, ""))
 
 
 def _client_is_loopback(client_host: str | None) -> bool:
-    """Whether a request originates from a loopback (local) client.
-
-    The ``web`` command binds to 127.0.0.1 by default and refuses non-loopback
-    binds without ``--allow-remote``, so a loopback client is the trusted local
-    operator. Bearer-token auth is therefore enforced only for **non-loopback**
-    clients (the explicit ``--allow-remote`` case). This is what lets the
-    same-origin browser UI work locally: native ``fetch`` here sends no bearer
-    header and an SSE ``EventSource`` cannot attach one at all, so requiring a
-    token on loopback would 401 the entire shipped frontend.
-
-    Note: this trusts the peer address, so a reverse proxy on localhost would
-    appear loopback. Defending a localhost bind against DNS-rebinding wants a
-    ``Host`` header allowlist, which is a separate hardening step.
-    """
+    """Whether a peer address is a loopback (same-machine) client."""
     if not client_host:
         return False  # unknown origin — require auth
     try:
@@ -140,10 +244,44 @@ def _client_is_loopback(client_host: str | None) -> bool:
         return client_host == "localhost"
 
 
+def _hostname(host_header: str) -> str:
+    """Hostname part of a Host header or URL netloc, lower-cased, no port."""
+    parsed = urlsplit(f"//{host_header.strip()}")
+    return (parsed.hostname or "").lower()
+
+
+def _allowed_hosts() -> set[str]:
+    raw = os.environ.get("CYBERCLAW_WEB_ALLOWED_HOSTS", "")
+    return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
+
+def _is_trusted_local(request) -> bool:  # type: ignore[no-untyped-def]
+    if not _truthy("CYBERCLAW_WEB_TRUST_LOOPBACK", True):
+        return False
+    if not _client_is_loopback(request.client.host if request.client else None):
+        return False
+    headers = request.headers
+    if any(headers.get(name) for name in _PROXY_HEADERS):
+        return False
+    host = headers.get("host", "")
+    return not host or _hostname(host) in _LOOPBACK_HOST_NAMES
+
+
+def _cross_origin_write(request) -> bool:  # type: ignore[no-untyped-def]
+    if getattr(request, "method", "GET").upper() not in _UNSAFE_METHODS:
+        return False
+    origin = request.headers.get("origin", "")
+    if not origin:
+        return False  # non-browser clients send no Origin
+    host = request.headers.get("host", "")
+    origin_netloc = urlsplit(origin).netloc.lower()
+    return origin == "null" or not host or origin_netloc != host.strip().lower()
+
+
 if _HAS_STARLETTE:
 
     class AuthMiddleware(BaseHTTPMiddleware):  # type: ignore[no-redef]
-        """ASGI middleware that enforces bearer-token auth on ``/api/`` routes.
+        """Enforce host, origin and credential checks on ``/api/`` routes.
 
         ``/api/health`` is always exempt so that uptime probes work without
         credentials.
@@ -154,26 +292,27 @@ if _HAS_STARLETTE:
         _EXEMPT_PATHS: frozenset[str] = frozenset({"/api/health"})
 
         async def dispatch(self, request: Request, call_next):  # type: ignore[override]
+            allowed = _allowed_hosts()
+            host = request.headers.get("host", "")
+            if allowed and host and _hostname(host) not in allowed | _LOOPBACK_HOST_NAMES:
+                return JSONResponse({"detail": "Host not allowed"}, status_code=400)
+
             path = request.url.path
-            client_host = request.client.host if request.client else None
-            if (
-                path.startswith("/api/")
-                and path not in self._EXEMPT_PATHS
-                and not _client_is_loopback(client_host)
-                and not request_has_valid_session(request)
-            ):
-                auth_header = request.headers.get("Authorization", "")
-                if not auth_header.startswith("Bearer "):
-                    return JSONResponse(
-                        {"detail": "Missing or malformed Authorization header"},
-                        status_code=401,
-                    )
-                bearer = auth_header[len("Bearer ") :]
-                if not verify_token(bearer):
-                    return JSONResponse(
-                        {"detail": "Invalid token"},
-                        status_code=403,
-                    )
+            if not path.startswith("/api/") or path in self._EXEMPT_PATHS:
+                return await call_next(request)
+            if _cross_origin_write(request):
+                return JSONResponse({"detail": "Cross-origin request refused"}, status_code=403)
+            if _is_trusted_local(request) or request_has_valid_session(request):
+                return await call_next(request)
+
+            auth_header = request.headers.get("Authorization", "")
+            if not auth_header.startswith("Bearer "):
+                return JSONResponse(
+                    {"detail": "Missing or malformed Authorization header"},
+                    status_code=401,
+                )
+            if not verify_token(auth_header[len("Bearer ") :]):
+                return JSONResponse({"detail": "Invalid token"}, status_code=403)
             return await call_next(request)
 
 else:  # pragma: no cover

@@ -3702,8 +3702,30 @@ def web(
     allow_remote: bool = typer.Option(
         False, "--allow-remote", help="Explicitly allow binding the Web UI to a non-local address"
     ),
+    login_link: bool = typer.Option(
+        False,
+        "--login-link",
+        help="Print a fresh single-use browser sign-in link for a running server and exit",
+    ),
+    rotate_token: bool = typer.Option(
+        False, "--rotate-token", help="Replace the Web API token and exit"
+    ),
 ) -> None:
     """Run the local Web UI."""
+    if login_link or rotate_token:
+        from cyberclaw.web import auth as web_auth
+
+        if rotate_token:
+            web_auth.rotate_token()
+            console.print(
+                f"Web API token replaced in [bold]{web_auth.TOKEN_FILE}[/]. "
+                "Restart a running server to end its existing browser sessions."
+            )
+        if login_link:
+            web_auth.generate_token()
+            console.print(_web_login_panel(host, port, web_auth.issue_login_code()))
+        return
+
     if not _is_loopback_bind_host(host):
         if not allow_remote:
             err_console.print(
@@ -3746,29 +3768,34 @@ def web(
         raise typer.Exit(1)
 
     from cyberclaw.web.app import create_app
-    from cyberclaw.web.auth import generate_token
+    from cyberclaw.web.auth import generate_token, issue_login_code
 
-    token = generate_token()
+    generate_token()
     if allow_remote:
         # Non-loopback clients (which includes every browser reaching a
         # container through Docker's port NAT) must authenticate. The UI cannot
-        # send a bearer header, so opening this URL once swaps the token for a
-        # session cookie; the browser carries it from then on.
-        public_url = _web_public_url()
-        browser_host = "127.0.0.1" if host in {"0.0.0.0", "::", "[::]"} else host
-        browser_url = public_url or f"http://{browser_host}:{port}"
-        console.print(
-            Panel(
-                f"Open this URL once to sign the browser in:\n"
-                f"[bold]{browser_url}/?token={token}[/]\n\n"
-                f"Token: [bold]{token}[/]\n"
-                f"[dim]For API clients: Authorization: Bearer {token}[/]",
-                title="Web UI Auth Token",
-                border_style="yellow",
-            )
-        )
+        # send a bearer header, so a single-use, short-lived sign-in link starts
+        # a browser session. The long-lived API token is never printed, so it
+        # cannot end up in persistent container or terminal logs.
+        console.print(_web_login_panel(host, port, issue_login_code()))
 
     uvicorn.run(create_app(), host=host, port=port, log_level="info")
+
+
+def _web_login_panel(host: str, port: int, code: str) -> Panel:
+    from cyberclaw.web.auth import LOGIN_CODE_TTL_SECONDS, TOKEN_FILE
+
+    browser_host = "127.0.0.1" if host in {"0.0.0.0", "::", "[::]"} else host
+    browser_url = _web_public_url() or f"http://{browser_host}:{port}"
+    return Panel(
+        f"Open this link to sign the browser in (single use, expires in "
+        f"{LOGIN_CODE_TTL_SECONDS // 60} minutes):\n"
+        f"[bold]{browser_url}/?login={code}[/]\n\n"
+        f"[dim]New link: cyberclaw web --login-link\n"
+        f"API clients: Authorization: Bearer <token from {TOKEN_FILE}>[/]",
+        title="Web UI Sign-in",
+        border_style="yellow",
+    )
 
 
 def _is_loopback_bind_host(host: str) -> bool:

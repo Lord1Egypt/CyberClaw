@@ -343,6 +343,22 @@ and hard-refresh. API endpoints such as `/api/health` still work while the SPA i
 
 > ⚠️ By default binds to localhost only. For remote access pass `--host 0.0.0.0 --allow-remote`.
 
+Web authentication:
+
+- A browser on the same machine (`127.0.0.1`, `localhost`, `[::1]`) is trusted
+  as the local operator. Requests that name another host, arrive through a
+  proxy (`X-Forwarded-For`/`Forwarded`), or come from another web page's origin
+  are not. Set `CYBERCLAW_WEB_TRUST_LOOPBACK=false` to require sign-in locally too.
+- Remote browsers sign in through a single-use link that expires after 10
+  minutes. `cyberclaw web --allow-remote` prints one at startup, and
+  `cyberclaw web --login-link` issues another. Sessions last 12 hours
+  (`CYBERCLAW_WEB_SESSION_HOURS`) and end on restart or `POST /api/logout`.
+- API clients send `Authorization: Bearer <token>`. The token is stored owner-only in
+  `<config dir>/web_token` and is never printed; `cyberclaw web --rotate-token`
+  replaces it.
+- `CYBERCLAW_WEB_ALLOWED_HOSTS` restricts the accepted `Host` names, and
+  `CYBERCLAW_WEB_MAX_ACTIVE_TASKS` (default 3) limits concurrent Web tasks.
+
 ---
 
 ## Architecture
