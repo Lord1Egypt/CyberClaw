@@ -317,7 +317,11 @@ class AgentCore:
         rotated or just-minted access tokens are picked up without rebuilding the
         client; ``client.api_key`` becomes the ``Authorization: Bearer`` value.
         """
-        from cyberclaw.config.token_provider import load_oauth_tokens, resolve_llm_token
+        from cyberclaw.config.token_provider import (
+            client_api_key,
+            load_oauth_tokens,
+            resolve_llm_token,
+        )
 
         llm = self.config.llm
 
@@ -352,7 +356,7 @@ class AgentCore:
         if self._client is None:
             try:
                 self._client = make_openai_client(
-                    api_key=token or "placeholder",
+                    api_key=client_api_key(token, llm.base_url),
                     base_url=llm.base_url,
                 )
             except ImportError:

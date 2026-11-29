@@ -96,13 +96,13 @@ ALLOWED_SPAWN_SITES: dict[str, str] = {
     "cyberclaw/cli/tui.py:499:subprocess.call": (
         "operator control plane: native TUI binary launcher"
     ),
-    "cyberclaw/cli/tui.py:1748:subprocess.run": (
+    "cyberclaw/cli/tui.py:1761:subprocess.run": (
         "operator control plane: fixed version diagnostic"
     ),
-    "cyberclaw/cli/tui.py:2634:subprocess.run": (
+    "cyberclaw/cli/tui.py:2647:subprocess.run": (
         "operator control plane: Windows Get-Clipboard via powershell for /config paste"
     ),
-    "cyberclaw/cli/tui.py:2670:subprocess.run": (
+    "cyberclaw/cli/tui.py:2683:subprocess.run": (
         "operator control plane: Unix pbpaste/wl-paste/xclip/xsel for /config paste"
     ),
     "cyberclaw/cli/main.py:2738:subprocess.run": (

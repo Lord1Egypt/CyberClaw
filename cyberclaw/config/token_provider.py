@@ -47,6 +47,46 @@ class OAuthError(TokenResolutionError):
     """Raised when the OAuth sign-in / refresh flow fails."""
 
 
+class MissingCredentialsError(TokenResolutionError):
+    """No LLM credential is configured for a non-local endpoint."""
+
+
+# Stand-in bearer value for local OpenAI-compatible servers that need no key.
+LOCAL_ENDPOINT_PLACEHOLDER_KEY = "placeholder"
+
+
+def client_api_key(token: str | None, base_url: str | None) -> str:
+    """Return the bearer value to build an LLM client with, or refuse.
+
+    A missing key is only replaced by a placeholder for loopback endpoints
+    (Ollama, llama.cpp and similar local servers). For anything else the
+    request would just be rejected remotely, and the retry loop would sit at
+    "Thinking..." first, so fail immediately without any network call.
+    """
+    if token:
+        return token
+    from urllib.parse import urlsplit
+
+    host = (urlsplit(base_url or "").hostname or "").lower()
+    if host == "localhost" or _is_loopback_ip(host):
+        return LOCAL_ENDPOINT_PLACEHOLDER_KEY
+    raise MissingCredentialsError(
+        f"No LLM API key is configured for {base_url or 'the selected provider'}. "
+        "Set one with `cyberclaw config set llm.api_key <key>`, the "
+        "CYBERCLAW_LLM_API_KEY environment variable, `cyberclaw login`, or "
+        "run `cyberclaw config` to choose a provider."
+    )
+
+
+def _is_loopback_ip(host: str) -> bool:
+    import ipaddress
+
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def _get(llm: Any, name: str, default: Any = "") -> Any:
     return getattr(llm, name, default)
 

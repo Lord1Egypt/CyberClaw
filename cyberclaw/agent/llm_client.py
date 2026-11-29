@@ -46,6 +46,7 @@ from cyberclaw.agent.tool_call_manager import (  # noqa: E402
     handle_tool_calls,
     handle_tool_calls_with_results,
 )
+from cyberclaw.config.token_provider import MissingCredentialsError  # noqa: E402
 
 _CONTEXT_USABLE_RATIO = 0.9
 _DEFAULT_AUTO_TOOL_ROUNDS = 6
@@ -455,7 +456,7 @@ async def _call_with_persistent_retries_unbudgeted(
             await asyncio.sleep(5)
         except asyncio.CancelledError:
             raise
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, MissingCredentialsError):
             raise
         except Exception as exc:
             error_text = str(exc).lower()

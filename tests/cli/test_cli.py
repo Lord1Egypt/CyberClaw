@@ -2025,3 +2025,39 @@ class TestCLISubCommands:
         # Should not be a usage error (exit code 2)
         assert result.exit_code != 2
         # The command will fail for other reasons (no config, etc.), but that's okay
+
+
+class TestReplSlashBuiltins:
+    """RT-003: ``/help`` and friends behave like their bare forms."""
+
+    @pytest.mark.parametrize("line,expected", [
+        ("/help", "help"), ("/HELP", "help"), ("/status", "status"),
+        ("/tools", "tools"), ("/clear", "clear"), ("/exit", "exit"), ("/quit", "quit"),
+    ])
+    def test_slash_builtin_resolves_to_bare_command(self, line, expected):
+        from cyberclaw.cli.tui import dispatch_repl_slash
+
+        result = dispatch_repl_slash(line)
+        assert result.kind == "run"
+        assert result.text == expected
+
+    def test_unknown_name_still_reports_unknown_and_points_to_help(self):
+        from cyberclaw.cli.tui import dispatch_repl_slash
+
+        result = dispatch_repl_slash("/definitely-not-a-skill")
+        assert result.kind == "message"
+        assert "Unknown skill" in result.text and "help" in result.text
+
+    def test_builtin_word_with_arguments_is_not_swallowed(self):
+        from cyberclaw.cli.tui import dispatch_repl_slash
+
+        result = dispatch_repl_slash("/help me with recon")
+        assert result.kind == "message"
+        assert "Unknown skill: /help" in result.text
+
+    def test_registered_commands_and_skills_still_resolve(self):
+        from cyberclaw.cli.tui import dispatch_repl_slash
+
+        assert dispatch_repl_slash("/config").kind == "command"
+        assert dispatch_repl_slash("/lang en").value == "language"
+        assert dispatch_repl_slash("/recon scan").text == "Use CyberClaw skill recon. scan"

@@ -916,6 +916,13 @@ _REPL_COMMAND_ALIASES: dict[str, str] = {
 }
 
 
+# Words the classic REPL loop handles itself when typed without a slash. With a
+# slash they are resolved to the same word, so ``/help`` behaves like ``help``.
+_REPL_BARE_BUILTINS: frozenset[str] = frozenset(
+    {"help", "status", "tools", "clear", "exit", "quit"}
+)
+
+
 def _resolve_repl_command(name: str) -> str:
     """Return the canonical REPL command for ``name`` (or an alias), else ``""``."""
     key = name.strip().lower()
@@ -1160,7 +1167,9 @@ class ReplSlashResult:
     """Outcome of dispatching a ``/`` line in the classic REPL.
 
     ``kind`` is one of:
-    - ``"run"``     — feed ``text`` to the agent as a natural-language prompt.
+    - ``"run"``     — continue with ``text`` as the REPL input: the loop's bare
+                      built-ins (``help``, ``status``, ...) are matched first,
+                      anything else goes to the agent as a prompt.
     - ``"message"`` — print ``text`` and keep looping.
     - ``"target"``  — set the REPL target to ``value`` (restore behaviour), then loop.
     - ``"command"`` — run built-in command ``value`` with arguments ``text``.
@@ -1194,10 +1203,14 @@ def dispatch_repl_slash(text: str) -> ReplSlashResult:
     command = _resolve_repl_command(name)
     if command:
         return ReplSlashResult("command", value=command, text=task)
+    if name.lower() in _REPL_BARE_BUILTINS and not task:
+        return ReplSlashResult("run", name.lower())
 
     skill = load_skill_by_name(name)
     if skill is None:
-        return ReplSlashResult("message", f"Unknown skill: /{name}")
+        return ReplSlashResult(
+            "message", f"Unknown skill: /{name}. Type 'help' for REPL commands."
+        )
 
     if task:
         return ReplSlashResult("run", f"Use CyberClaw skill {skill['name']}. {task}")
