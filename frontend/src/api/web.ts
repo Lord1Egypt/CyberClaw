@@ -111,6 +111,10 @@ export function updateConfig(payload: ConfigUpdateRequest): Promise<ConfigView> 
   });
 }
 
+export function confirmSavedKey(): Promise<ConfigView> {
+  return requestJson<ConfigView>("/api/config/confirm-key", { method: "POST" });
+}
+
 export function getProviders(): Promise<ProvidersView> {
   return requestJson<ProvidersView>("/api/providers");
 }

@@ -9,6 +9,7 @@ export interface ConfigView {
   model: string;
   base_url: string;
   api_key_configured: boolean;
+  api_key_needs_confirmation?: boolean;
   language: ReportLanguage;
   output_dir: string;
   max_rounds: number;

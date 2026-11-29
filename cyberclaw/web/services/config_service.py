@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from cyberclaw.config.settings import apply_provider_preset, config_lock, load_config, save_config
+from cyberclaw.config.settings import (
+    apply_provider_preset,
+    config_lock,
+    confirm_api_key_endpoint,
+    load_config,
+    save_config,
+    unconfirmed_key_message,
+)
 from cyberclaw.web.schemas import ConfigUpdateRequest, ConfigView
 
 
@@ -18,7 +25,8 @@ def get_public_config() -> ConfigView:
         provider=config.llm.provider,
         model=config.llm.model,
         base_url=config.llm.base_url,
-        api_key_configured=bool(config.llm.api_key),
+        api_key_configured=bool(config.llm.primary_key()),
+        api_key_needs_confirmation=bool(unconfirmed_key_message(config)),
         language=language,
         output_dir=str(config.session.output_dir),
         max_rounds=config.session.max_rounds,
@@ -39,6 +47,12 @@ def get_public_config() -> ConfigView:
         python_execute_max_lines=config.safety.python_execute_max_lines,
         python_execute_audit_enabled=config.safety.python_execute_audit_enabled,
     )
+
+
+def confirm_saved_key() -> ConfigView:
+    """Allow the saved API key to be used with the currently configured endpoint."""
+    confirm_api_key_endpoint()
+    return get_public_config()
 
 
 def update_public_config(payload: ConfigUpdateRequest) -> ConfigView:

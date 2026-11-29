@@ -20,7 +20,11 @@ from cyberclaw.web.schemas import (
     ReportGenerateRequest,
     TaskCreateRequest,
 )
-from cyberclaw.web.services.config_service import get_public_config, update_public_config
+from cyberclaw.web.services.config_service import (
+    confirm_saved_key,
+    get_public_config,
+    update_public_config,
+)
 from cyberclaw.web.services.constraint_audit_service import get_constraint_audit
 from cyberclaw.web.services.mcp_service import get_mcp_diagnostics
 from cyberclaw.web.services.provider_service import fetch_models, get_provider_presets
@@ -181,6 +185,10 @@ def create_app():
     @app.post("/api/config")
     async def config_update(request: ConfigUpdateRequest):
         return update_public_config(request).model_dump(mode="json")
+
+    @app.post("/api/config/confirm-key")
+    async def config_confirm_key():
+        return confirm_saved_key().model_dump(mode="json")
 
     @app.get("/api/providers")
     async def providers_view():

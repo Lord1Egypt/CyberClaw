@@ -160,6 +160,10 @@ def load_config() -> CyberClawConfig:
                 _describe_config_error(e),
             )
 
+    config._persisted_keys = (config.llm.api_key, list(config.llm.api_keys))
+    if any(config._persisted_keys) and not config.llm.api_key_origin:
+        # Configs from before key binding: bind to the endpoint saved with them.
+        config.llm.api_key_origin = endpoint_origin(config.llm.base_url)
     persisted = config.model_dump(mode="json")
     config = _overlay_env(config)
     config._env_overrides = _leaf_differences(persisted, config.model_dump(mode="json"))
@@ -181,6 +185,7 @@ def save_config(config: CyberClawConfig) -> None:
     for path, (file_value, env_value) in config._env_overrides.items():
         if _get_path(raw, path) == env_value:
             _set_path(raw, path, file_value)
+    _bind_saved_key(config, raw)
     # Remove default values to keep config clean
     _strip_defaults(raw)
     text = yaml.dump(raw, default_flow_style=False, allow_unicode=True)
@@ -231,6 +236,76 @@ def write_private_text(path: Path, text: str) -> None:
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
+
+
+def endpoint_origin(url: str | None) -> str:
+    """``scheme://host[:port]`` of *url* (default ports dropped), or ``""``."""
+    parts = urlsplit((url or "").strip())
+    scheme = parts.scheme.lower()
+    try:
+        port = parts.port
+    except ValueError:
+        return ""
+    if not scheme or not parts.hostname:
+        return ""
+    host = parts.hostname.lower()
+    if ":" in host:
+        host = f"[{host}]"
+    default = {"http": 80, "https": 443}.get(scheme)
+    return f"{scheme}://{host}" + (f":{port}" if port and port != default else "")
+
+
+def _bind_saved_key(config: CyberClawConfig, raw: dict) -> None:
+    """Record which endpoint a newly saved static key belongs to.
+
+    A key that is new or changed in this save is bound to the base URL saved
+    with it. A key that is kept while the provider or base URL changes keeps
+    its old binding, so it is not sent to the new endpoint until confirmed.
+    """
+    llm = raw.setdefault("llm", {})
+    keys = (llm.get("api_key", "") or "", llm.get("api_keys", []) or [])
+    if not any(keys):
+        llm["api_key_origin"] = ""
+    elif keys != config._persisted_keys or not llm.get("api_key_origin"):
+        llm["api_key_origin"] = endpoint_origin(llm.get("base_url"))
+    config.llm.api_key_origin = llm["api_key_origin"]
+    config._persisted_keys = keys
+
+
+def _keys_from_env(config: CyberClawConfig) -> bool:
+    return any(path[:2] in (("llm", "api_key"), ("llm", "api_keys")) for path in config._env_overrides)
+
+
+def unconfirmed_key_message(config: CyberClawConfig) -> str:
+    """Why the saved static key may not be sent to the current endpoint, or ``""``."""
+    llm = config.llm
+    if str(llm.auth_mode or "static").strip().lower() not in ("", "static"):
+        return ""
+    if not llm.primary_key() or _keys_from_env(config):
+        return ""
+    bound, current = llm.api_key_origin, endpoint_origin(llm.base_url)
+    if not bound or bound == current:
+        return ""
+    return (
+        f"The saved API key was confirmed for {bound}, but the endpoint is now "
+        f"{current or 'not set'}. It will not be sent there until you confirm it: run "
+        "`cyberclaw config confirm-key` (or use Confirm in Web Settings), or set a new key."
+    )
+
+
+def confirm_api_key_endpoint() -> CyberClawConfig:
+    """Bind the saved static key to the currently configured endpoint."""
+    with config_transaction() as config:
+        config.llm.api_key_origin = endpoint_origin(config.llm.base_url)
+    return config
+
+
+def _saved_key_unconfirmed_for(api_key: str, base_url: str) -> bool:
+    saved = load_config()
+    if _keys_from_env(saved) or api_key not in (saved.llm.key_pool() or [saved.llm.api_key]):
+        return False
+    bound = saved.llm.api_key_origin
+    return bool(bound) and bound != endpoint_origin(base_url)
 
 
 def _restrict_file(path: Path) -> None:
@@ -616,6 +691,8 @@ def _strip_defaults(raw: dict) -> None:
     # website_url is preset-seeded metadata; an unset one carries no information.
     if raw.get("llm", {}).get("website_url") == "":
         raw["llm"].pop("website_url", None)
+    if raw.get("llm", {}).get("api_key_origin") == "":
+        raw["llm"].pop("api_key_origin", None)
     # Don't strip base_url/model if provider is set — they may be provider-specific.
     # Only strip when still at the OpenAI defaults, read from the preset so the
     # schema default and this stripper cannot drift apart.
@@ -784,6 +861,8 @@ PROVIDER_MODEL_ERRORS: dict[str, str] = {
     "not_found": "The provider has no model-listing endpoint at this base URL.",
     "provider_error": "The provider returned an error.",
     "invalid_response": "The provider returned a response that is not a model list.",
+    "unconfirmed": "The saved API key belongs to a different endpoint and was not sent. "
+    "Confirm it first (cyberclaw config confirm-key) or enter a new key.",
 }
 
 
@@ -798,6 +877,8 @@ def list_provider_models(
     """
     if not base_url or not api_key:
         return [], ""
+    if _saved_key_unconfirmed_for(api_key, base_url):
+        return [], "unconfirmed"
     import openai
 
     try:

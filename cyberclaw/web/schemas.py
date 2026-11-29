@@ -188,6 +188,8 @@ class ConfigView(BaseModel):
     model: str
     base_url: str
     api_key_configured: bool
+    # The saved key belongs to another endpoint and is withheld until confirmed.
+    api_key_needs_confirmation: bool = False
     language: ReportLanguage
     output_dir: str
     max_rounds: int

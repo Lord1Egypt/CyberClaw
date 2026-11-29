@@ -51,6 +51,10 @@ class MissingCredentialsError(TokenResolutionError):
     """No LLM credential is configured for a non-local endpoint."""
 
 
+class UnconfirmedCredentialError(MissingCredentialsError):
+    """The saved key belongs to another endpoint and has not been confirmed for this one."""
+
+
 # Stand-in bearer value for local OpenAI-compatible servers that need no key.
 LOCAL_ENDPOINT_PLACEHOLDER_KEY = "placeholder"
 

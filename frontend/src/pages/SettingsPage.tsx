@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ConfigView } from "../types/api";
-import { fetchProviderModels, updateConfig } from "../api/web";
+import { confirmSavedKey, fetchProviderModels, updateConfig } from "../api/web";
 import { SectionCard } from "../components/SectionCard";
 import { useConfigQuery, useMcpDiagnosticsQuery, useProvidersQuery } from "../hooks/queries";
 import { useT, type TFunction } from "../i18n";
@@ -281,6 +281,21 @@ export function SettingsPage({ initialSection = "basic", onOpenAdvanced }: Setti
           copy={activeMeta.copy}
           aside={<span className="status-badge">{configQuery.data?.api_key_configured ? t("settings.api_key_set") : t("settings.no_api_key")}</span>}
         >
+          {configQuery.data?.api_key_needs_confirmation && (
+            <div className="field-hint" role="alert">
+              <p>{t("settings.key_needs_confirmation")}</p>
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={async () => {
+                  await confirmSavedKey();
+                  await configQuery.refetch();
+                }}
+              >
+                {t("settings.confirm_key")}
+              </button>
+            </div>
+          )}
           {activeSection === "basic" && (
             <div className="form-grid">
               <label className="field">

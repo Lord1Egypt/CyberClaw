@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
@@ -150,6 +150,12 @@ class LLMConfig(BaseModel):
         default_factory=list,
         description="Optional list of API keys to fail over between when one is "
         "rate-limited, out of quota, or invalid. Overrides api_key when non-empty.",
+    )
+    api_key_origin: str = Field(
+        default="",
+        description="Endpoint (scheme://host[:port]) the saved static key is confirmed for. "
+        "Set automatically when a key is saved; after a provider/base_url change the key "
+        "is kept but not sent until `cyberclaw config confirm-key`.",
     )
     auth_mode: str = Field(
         default="static",
@@ -629,6 +635,8 @@ class CyberClawConfig(BaseModel):
     # to (file value, env value), and whether the config file failed to parse.
     _env_overrides: dict = PrivateAttr(default_factory=dict)
     _file_invalid: bool = PrivateAttr(default=False)
+    # (api_key, api_keys) as read from the file, to tell a new key from a kept one.
+    _persisted_keys: Optional[tuple] = PrivateAttr(default=None)
 
     model_config = ConfigDict(
         env_prefix="CYBERCLAW_",

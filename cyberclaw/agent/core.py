@@ -348,6 +348,11 @@ class AgentCore:
 
         auth_mode = str(getattr(llm, "auth_mode", "") or "static").strip().lower()
         if auth_mode in ("", "static"):
+            from cyberclaw.config.settings import unconfirmed_key_message
+            from cyberclaw.config.token_provider import UnconfirmedCredentialError
+
+            if problem := unconfirmed_key_message(self.config):
+                raise UnconfirmedCredentialError(problem)
             # Respect the failover rotation index rather than always resolving
             # the primary key, so rotate_api_key() actually switches keys.
             token = self._current_api_key()

@@ -445,6 +445,8 @@
   "settings.settings_saved": "Settings saved.",
   "settings.api_key_set": "API key set",
   "settings.no_api_key": "No API key",
+  "settings.key_needs_confirmation": "The saved API key was set for a different provider endpoint, so it is not being sent. Confirm to use it with the current endpoint, or enter a new key.",
+  "settings.confirm_key": "Use the saved key with this endpoint",
   "settings.local_only": "Local only",
   "settings.local_only_note": "UI preferences are stored in this browser. Runtime settings are saved to the backend.",
   "settings.language": "Language",

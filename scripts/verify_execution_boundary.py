@@ -116,7 +116,7 @@ ALLOWED_SPAWN_SITES: dict[str, str] = {
     "cyberclaw/cli/tui.py:2683:subprocess.run": (
         "operator control plane: Unix pbpaste/wl-paste/xclip/xsel for /config paste"
     ),
-    "cyberclaw/cli/main.py:2738:subprocess.run": (
+    "cyberclaw/cli/main.py:2742:subprocess.run": (
         "operator control plane: fixed Node.js version diagnostic"
     ),
     # First-run setup wizard (merged from dev): operator-driven fixed argv

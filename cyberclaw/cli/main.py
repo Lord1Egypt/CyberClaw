@@ -75,6 +75,7 @@ from cyberclaw.config.settings import (
     load_config,
     save_config,
     set_config_value,
+    unconfirmed_key_message,
 )
 from cyberclaw.config.token_provider import has_llm_credentials
 from cyberclaw.i18n import _
@@ -2582,6 +2583,9 @@ def config_provider(
             "[yellow]Set credentials first: [bold]cyberclaw config set llm.api_key <your-key>[/] "
             "or configure keyless auth (llm.auth_mode = env/file/command/wif)[/]"
         )
+    elif problem := unconfirmed_key_message(config):
+        console.print()
+        console.print(problem, style="yellow", markup=False)
 
 
 # ── Init command ──────────────────────────────────────────────────────────
@@ -3309,6 +3313,21 @@ def target_state_clear_cmd(
         console.print(f"[-] No target state found: {target}")
         raise typer.Exit(1)
     console.print(f"[+] Cleared target state: {target} (run history kept)")
+
+
+@config_app.command("confirm-key")
+def config_confirm_key() -> None:
+    """Allow the saved API key to be sent to the currently configured endpoint."""
+    from cyberclaw.config.settings import confirm_api_key_endpoint, endpoint_origin
+
+    config = load_config()
+    if not config.llm.primary_key():
+        err_console.print("[!] No saved API key to confirm.")
+        raise typer.Exit(1)
+    config = confirm_api_key_endpoint()
+    console.print(
+        f"[+] The saved API key may now be used with {endpoint_origin(config.llm.base_url)}"
+    )
 
 
 # Default command (no sub-command -> REPL)
