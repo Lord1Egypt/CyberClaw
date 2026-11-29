@@ -2,7 +2,7 @@
 
 All notable changes to CyberClaw are documented in this file.
 
-## [0.1.2] - unreleased
+## [0.1.2] - 2026-11-29
 
 - Licensing: THIRD_PARTY_NOTICES.md now carries the verified source and MIT
   notice for codex-redteam-mode (the red-team skill packs) and
