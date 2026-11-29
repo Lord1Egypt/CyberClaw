@@ -1,0 +1,1428 @@
+{
+  "audit_baseline_sha": "1046e681301cfa5df19de01032a8b39a1d17e2b9",
+  "remediation_base_sha": "57b23d24b29d7af79a35e2b2440de6d56de70717",
+  "final_sha": "12391e813b17b9058f5621d77998894c60ae265e",
+  "findings": [
+    {
+      "id": "CC-001",
+      "title": "Restore original license notices",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "PARTIAL",
+      "baseline_evidence": [
+        "LICENSE"
+      ],
+      "current_evidence": [],
+      "root_cause": "Rebrand replaced the upstream MIT copyright line.",
+      "remediation_summary": "LICENSE keeps 'Copyright (c) 2026 UncleC' plus a CyberClaw-modifications line; THIRD_PARTY_NOTICES.md added; both ship in sdist and wheel dist-info (PEP 639).",
+      "changed_paths": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "pyproject.toml"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py (license files required)"
+      ],
+      "validation_results": [
+        "verify_dist_artifacts: license files present in wheel and sdist"
+      ],
+      "commit_shas": [
+        "4769054"
+      ],
+      "residual_risk": "secknowledge-skill upstream copyright text not yet copied; source and license of imported redteam-* skill packs are not recorded.",
+      "blocker": "NEEDS_OWNER_DECISION: identify upstream and license of redteam-* packs before redistributing them (release blocker for that material)."
+    },
+    {
+      "id": "CC-002",
+      "title": "Release and validated commit mismatch",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "tag v0.1.0"
+      ],
+      "current_evidence": [],
+      "root_cause": "Release tag created from a commit other than the CI-validated one; later the published tag was moved.",
+      "remediation_summary": "Candidate 0.1.1 is built by the gate from the exact checked-out commit; SHA256SUMS.json records the commit and a clean-tree flag. No tag created or moved.",
+      "changed_paths": [
+        "scripts/release_preflight.py",
+        "scripts/verify_dist_artifacts.py",
+        "pyproject.toml"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py"
+      ],
+      "validation_results": [
+        "release_preflight --build passed (see TEST-EVIDENCE.md)"
+      ],
+      "commit_shas": [
+        "6ef2d04",
+        "8e4252c"
+      ],
+      "residual_risk": "Historical v0.1.0 tag on GitHub was moved after publication (observed, not altered).",
+      "blocker": ""
+    },
+    {
+      "id": "CC-003",
+      "title": "Release workflow does not gate on the same SHA",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        ".github/workflows/release.yml"
+      ],
+      "current_evidence": [],
+      "root_cause": "Release built on tag push without the full check set.",
+      "remediation_summary": "Read-only gate job (tag==version, full preflight --build, upload); publish job (only contents: write) downloads those artifacts, re-checks hashes against the manifest, never rebuilds.",
+      "changed_paths": [
+        ".github/workflows/release.yml",
+        ".github/workflows/release-preflight.yml"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py::test_release_publishes_only_after_the_gate_with_its_artifacts"
+      ],
+      "validation_results": [
+        "workflow structure tests pass"
+      ],
+      "commit_shas": [
+        "6ef2d04",
+        "8e4252c"
+      ],
+      "residual_risk": "Not executed on GitHub Actions in this assignment (no push to GitHub).",
+      "blocker": ""
+    },
+    {
+      "id": "CC-004",
+      "title": "Web authentication relies on loopback trust",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/auth.py:120-177"
+      ],
+      "current_evidence": [],
+      "root_cause": "Any loopback peer was trusted, including traffic through a local reverse proxy or a DNS-rebound name; no Origin or Host validation.",
+      "remediation_summary": "Loopback trust also requires a loopback Host header and no forwarding headers and can be disabled; cross-origin writes refused; optional Host allowlist.",
+      "changed_paths": [
+        "cyberclaw/web/auth.py",
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_auth_hardening.py"
+      ],
+      "validation_results": [
+        "pass; Docker container: 401 unauth, 403 cross-origin"
+      ],
+      "commit_shas": [
+        "c97702b"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-005",
+      "title": "Config secrets lack restrictive storage permissions",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/config/settings.py:151-158"
+      ],
+      "current_evidence": [],
+      "root_cause": "Config written in place with default umask.",
+      "remediation_summary": "Owner-only temp file (O_EXCL, 0600) in the same dir, fsync, os.replace; new config dirs 0700; config errors no longer echo values.",
+      "changed_paths": [
+        "cyberclaw/config/settings.py"
+      ],
+      "regression_tests": [
+        "tests/config/test_config_persistence.py"
+      ],
+      "validation_results": [
+        "pass on POSIX"
+      ],
+      "commit_shas": [
+        "9635c3c"
+      ],
+      "residual_risk": "Windows relies on the profile ACL (documented, not tested on Windows). Secrets are not yet stored separately from general config.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-006",
+      "title": "Environment secrets persisted unintentionally",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/config/settings.py:121-158"
+      ],
+      "current_evidence": [],
+      "root_cause": "save_config wrote the env-overlaid model.",
+      "remediation_summary": "load_config records env-only leaf values; save_config writes the file's own value for overrides the caller did not change.",
+      "changed_paths": [
+        "cyberclaw/config/settings.py",
+        "cyberclaw/config/schema.py"
+      ],
+      "regression_tests": [
+        "tests/config/test_config_persistence.py"
+      ],
+      "validation_results": [
+        "pass; fails on old code"
+      ],
+      "commit_shas": [
+        "9635c3c"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-007",
+      "title": "Credential ownership not bound to provider/endpoint",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "RISK",
+      "status": "NEEDS_OWNER_DECISION",
+      "baseline_evidence": [
+        "cyberclaw/config/settings.py:485-534"
+      ],
+      "current_evidence": [],
+      "root_cause": "Switching provider/base_url keeps the stored key, which is then sent to the new endpoint.",
+      "remediation_summary": "Not changed. Web model listing already refuses to send the saved key to a different provider/URL. Proposed: store the key's origin (scheme://host:port) with it and require re-entry or explicit confirmation when the endpoint origin changes, across CLI/TUI/wizard/config panel/Web.",
+      "changed_paths": [],
+      "regression_tests": [],
+      "validation_results": [],
+      "commit_shas": [],
+      "residual_risk": "A user who switches provider without re-entering a key sends the old key to the new endpoint.",
+      "blocker": "Owner to choose: clear keys on endpoint change, or add a credential-origin field with confirmation."
+    },
+    {
+      "id": "CC-008",
+      "title": "Web token path and lifecycle inconsistent",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC/RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/auth.py:32-66"
+      ],
+      "current_evidence": [],
+      "root_cause": "Token lived in ~/.cyberclaw regardless of CYBERCLAW_CONFIG_DIR (not in Docker /data) and doubled as the browser cookie forever.",
+      "remediation_summary": "Token in CYBERCLAW_CONFIG_DIR, created atomically 0600; --rotate-token; browser cookie is an expiring server-side session id; logout revokes.",
+      "changed_paths": [
+        "cyberclaw/web/auth.py",
+        "cyberclaw/web/app.py",
+        "cyberclaw/cli/main.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_auth_hardening.py",
+        "tests/web/test_auth.py"
+      ],
+      "validation_results": [
+        "pass; container: /data/web_token mode 600"
+      ],
+      "commit_shas": [
+        "c97702b"
+      ],
+      "residual_risk": "Sessions are in-memory and end on restart (by design).",
+      "blocker": ""
+    },
+    {
+      "id": "CC-009",
+      "title": "Task initialization outside exception handling",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/services/task_service.py:24-35"
+      ],
+      "current_evidence": [],
+      "root_cause": "Config/MCP/agent setup ran before try.",
+      "remediation_summary": "Setup inside the task's try/finally; started MCP servers stopped exactly once.",
+      "changed_paths": [
+        "cyberclaw/web/services/task_service.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py::test_initialization_failure_reaches_failed_and_cleans_up"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-010",
+      "title": "Unbounded per-task event queues",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/task_manager.py:19-59"
+      ],
+      "current_evidence": [],
+      "root_cause": "Unbounded asyncio.Queue per task, filled without subscribers.",
+      "remediation_summary": "Queues removed; subscribers read the bounded 500-event history by cursor.",
+      "changed_paths": [
+        "cyberclaw/web/task_manager.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py::test_events_without_subscribers_stay_bounded_and_keep_terminal"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-011",
+      "title": "Duplicated SSE events and competing subscribers",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/task_manager.py:53-59,117-133"
+      ],
+      "current_evidence": [],
+      "root_cause": "History replay plus the same queue; one shared queue split between subscribers.",
+      "remediation_summary": "Per-task seq and SSE id; independent cursors; Last-Event-ID resume.",
+      "changed_paths": [
+        "cyberclaw/web/task_manager.py",
+        "cyberclaw/web/stream.py",
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py",
+        "tests/web/test_web_routes.py::test_stream_honours_last_event_id"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-012",
+      "title": "Cancellation can mutate terminal states",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/task_manager.py:135-146"
+      ],
+      "current_evidence": [],
+      "root_cause": "No terminal-state guard; double stopped events.",
+      "remediation_summary": "Terminal states immutable; stop on finished task returns False/409; runtime refs dropped on completion.",
+      "changed_paths": [
+        "cyberclaw/web/task_manager.py",
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py (terminal/stop tests)"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-013",
+      "title": "Phantom running tasks after restart",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/task_manager.py:161-178"
+      ],
+      "current_evidence": [],
+      "root_cause": "Restored records kept nonterminal status with no runtime task.",
+      "remediation_summary": "Unfinished tasks marked failed with an interrupted flag on load; never re-run.",
+      "changed_paths": [
+        "cyberclaw/web/task_manager.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py::test_restart_marks_unfinished_tasks_interrupted"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-014",
+      "title": "No global Web task admission limit",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/services/task_service.py:16-33"
+      ],
+      "current_evidence": [],
+      "root_cause": "Tasks scheduled without a global ceiling.",
+      "remediation_summary": "CYBERCLAW_WEB_MAX_ACTIVE_TASKS (default 3, max 16); 429 when full; shutdown stops live tasks.",
+      "changed_paths": [
+        "cyberclaw/web/task_manager.py",
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py",
+        "tests/web/test_web_routes.py::test_task_capacity_returns_429"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "No per-task CPU/memory budget inside the process; container limits (CC-027) bound the whole service.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-015",
+      "title": "Catch-all route shadows specialized routes",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/app.py:198-221"
+      ],
+      "current_evidence": [],
+      "root_cause": "{target:path} detail route registered first and matched /raw and /snapshots.",
+      "remediation_summary": "Sub-resource routes registered before the catch-all.",
+      "changed_paths": [
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_web_routes.py::test_target_subresources_reach_their_own_handlers"
+      ],
+      "validation_results": [
+        "pass; fails on old code"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "A target id that itself ends in /raw or /snapshots resolves to the sub-resource.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-016",
+      "title": "Target list ignores run-index layout",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC/RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/services/target_service.py:26-35"
+      ],
+      "current_evidence": [],
+      "root_cause": "Only legacy */state.json was listed; one corrupt file failed the list.",
+      "remediation_summary": "List walks legacy and indexed targets via the detail lookup; unreadable/stale entries skipped with a warning, files kept.",
+      "changed_paths": [
+        "cyberclaw/target_state/store.py",
+        "cyberclaw/web/services/target_service.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_target_store_consistency.py"
+      ],
+      "validation_results": [
+        "pass; fails on old code"
+      ],
+      "commit_shas": [
+        "dbdf528"
+      ],
+      "residual_risk": "load_target_state still prefers a legacy state.json over a newer index (unchanged precedence).",
+      "blocker": ""
+    },
+    {
+      "id": "CC-017",
+      "title": "Rollback without associated metadata",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC/RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/target_state/store.py:545-553"
+      ],
+      "current_evidence": [],
+      "root_cause": "Rollback overwrote current state without keeping it or updating the index.",
+      "remediation_summary": "Replaced state saved as *_pre_rollback snapshot; resume_meta records rollback; index points at restored snapshot.",
+      "changed_paths": [
+        "cyberclaw/target_state/store.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_target_store_consistency.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "dbdf528"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-018",
+      "title": "False-success deletion",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/target_state/store.py:556-561"
+      ],
+      "current_evidence": [],
+      "root_cause": "rmtree(ignore_errors=True) then True.",
+      "remediation_summary": "Errors raised and reported (Web 500, CLI exit 1); legacy-key dir also cleared; run history explicitly kept.",
+      "changed_paths": [
+        "cyberclaw/target_state/store.py",
+        "cyberclaw/web/app.py",
+        "cyberclaw/cli/main.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_target_store_consistency.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "dbdf528"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-019",
+      "title": "Non-atomic configuration writes",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "PARTIAL",
+      "baseline_evidence": [
+        "cyberclaw/config/settings.py:151-158"
+      ],
+      "current_evidence": [],
+      "root_cause": "Direct in-place write; no lock around load-modify-save; invalid file silently replaced by defaults.",
+      "remediation_summary": "Atomic replace; config_lock() around set_config_value, Web settings and CLI provider switch; invalid file backed up before overwrite.",
+      "changed_paths": [
+        "cyberclaw/config/settings.py",
+        "cyberclaw/web/services/config_service.py",
+        "cyberclaw/cli/main.py"
+      ],
+      "regression_tests": [
+        "tests/config/test_config_persistence.py"
+      ],
+      "validation_results": [
+        "pass; 9/10 fail on old code"
+      ],
+      "commit_shas": [
+        "9635c3c"
+      ],
+      "residual_risk": "TUI config panel and setup wizard still save a long-lived draft and can overwrite a concurrent change.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-020",
+      "title": "Non-atomic Web task persistence",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/task_manager.py:53-59,148-169"
+      ],
+      "current_evidence": [],
+      "root_cause": "Whole state rewritten in place per event; corrupt file read as empty.",
+      "remediation_summary": "Atomic private writes; status changes immediate, round output at most once a second; corrupt file quarantined and reported.",
+      "changed_paths": [
+        "cyberclaw/web/task_manager.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "Up to ~1s of non-lifecycle round output may be lost on a crash; terminal states are durable.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-021",
+      "title": "Lost updates in multi-agent memory",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/agent/memory.py:51-119"
+      ],
+      "current_evidence": [],
+      "root_cause": "Each instance wrote its whole cache.",
+      "remediation_summary": "save/delete reload and change under the existing cross-process lock; corrupt store moved aside.",
+      "changed_paths": [
+        "cyberclaw/agent/memory.py"
+      ],
+      "regression_tests": [
+        "tests/agent/test_memory_consistency.py"
+      ],
+      "validation_results": [
+        "pass; 3/5 fail on old code"
+      ],
+      "commit_shas": [
+        "921125b"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-022",
+      "title": "Long-lived Web credentials printed at startup",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/cli/main.py:3747-3770"
+      ],
+      "current_evidence": [],
+      "root_cause": "Token and token URL printed into terminal/container logs.",
+      "remediation_summary": "Single-use 10-minute sign-in link (hashed on disk) instead; --login-link; token never printed.",
+      "changed_paths": [
+        "cyberclaw/cli/main.py",
+        "cyberclaw/web/auth.py",
+        "DOCKER.md",
+        "README.md"
+      ],
+      "regression_tests": [
+        "tests/web/test_auth_hardening.py::test_web_startup_output_contains_no_long_lived_token"
+      ],
+      "validation_results": [
+        "pass; container logs contain no token"
+      ],
+      "commit_shas": [
+        "c97702b"
+      ],
+      "residual_risk": "The short-lived link still appears in logs until used or expired.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-023",
+      "title": "UI implies isolation not provided",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC/GAP",
+      "status": "PARTIAL",
+      "baseline_evidence": [
+        "cyberclaw/config/schema.py:306-393",
+        "frontend Settings"
+      ],
+      "current_evidence": [],
+      "root_cause": "Safe/Lab modes described as restricting I/O while doing nothing.",
+      "remediation_summary": "Labels and schema descriptions corrected in both locales; tests pin the wording and the 'ask' approval default.",
+      "changed_paths": [
+        "frontend/src/i18n/en.json",
+        "frontend/src/i18n/zh.json",
+        "cyberclaw/config/schema.py"
+      ],
+      "regression_tests": [
+        "tests/security/test_isolation_claims.py"
+      ],
+      "validation_results": [
+        "pass; fails on old wording"
+      ],
+      "commit_shas": [
+        "f1e2018"
+      ],
+      "residual_risk": "python_execute stays enabled by default, including remote deployments; approvals (permission_mode=ask) remain the only control. No new isolation implemented.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-024",
+      "title": "Static boundary check is not runtime proof",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "scripts/verify_execution_boundary.py"
+      ],
+      "current_evidence": [],
+      "root_cause": "Limits undocumented.",
+      "remediation_summary": "Checker documents its blind spots; existing runtime gate tests (tests/security) unchanged and passing.",
+      "changed_paths": [
+        "scripts/verify_execution_boundary.py"
+      ],
+      "regression_tests": [
+        "tests/security/*"
+      ],
+      "validation_results": [
+        "154 passed, 4 skipped"
+      ],
+      "commit_shas": [
+        "f1e2018"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-025",
+      "title": "VPS internal network blocks provider connectivity",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "RISK",
+      "status": "NEEDS_OWNER_DECISION",
+      "baseline_evidence": [
+        "docker-compose.vps.yml:41-44"
+      ],
+      "current_evidence": [],
+      "root_cause": "App attached only to an internal network.",
+      "remediation_summary": "Confirmed with a dummy provider on isolated Docker networks: internal-only blocked, adding an egress network reachable. Documented in DOCKER.md; layout unchanged.",
+      "changed_paths": [
+        "DOCKER.md"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "local Docker test: blocked vs reachable"
+      ],
+      "commit_shas": [
+        "99d3bfa"
+      ],
+      "residual_risk": "VPS deployment cannot reach hosted LLM providers as shipped.",
+      "blocker": "Owner to choose open egress or an allowlisting egress proxy."
+    },
+    {
+      "id": "CC-026",
+      "title": "Runtime source writable by service user",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "Dockerfile:65-69"
+      ],
+      "current_evidence": [],
+      "root_cause": "chown -R of /app to the runtime user.",
+      "remediation_summary": "/app root-owned and read-only to the user; output in /data/output.",
+      "changed_paths": [
+        "Dockerfile"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "container: writes to /app denied, /data persists"
+      ],
+      "commit_shas": [
+        "99d3bfa"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-027",
+      "title": "No container resource limits",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "docker-compose*.yml"
+      ],
+      "current_evidence": [],
+      "root_cause": "No ceilings.",
+      "remediation_summary": "mem_limit 4g, cpus 2, pids_limit 512, overridable.",
+      "changed_paths": [
+        "docker-compose.yml",
+        "docker-compose.vps.yml",
+        ".env.example",
+        "DOCKER.md"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "container cgroup: memory.max 4294967296, cpu.max 200000/100000, pids.max 512"
+      ],
+      "commit_shas": [
+        "99d3bfa"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-028",
+      "title": "Browser SSE not closed on completion",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC/RISK",
+      "status": "PARTIAL",
+      "baseline_evidence": [
+        "frontend/src/App.tsx:163-203"
+      ],
+      "current_evidence": [],
+      "root_cause": "EventSource reconnected after the server ended the stream and replayed terminal events.",
+      "remediation_summary": "Client closes on terminal events and drops events whose seq it has seen; server resumes from Last-Event-ID.",
+      "changed_paths": [
+        "frontend/src/api/web.ts",
+        "frontend/src/types/api.ts"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "tsc + production build pass"
+      ],
+      "commit_shas": [
+        "55c3f1e"
+      ],
+      "residual_risk": "No frontend test framework exists (OBS-006); browser behavior not automatically tested.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-029",
+      "title": "Blocking provider lookup in async endpoint",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/web/app.py:155-157"
+      ],
+      "current_evidence": [],
+      "root_cause": "Sync network call inside async def.",
+      "remediation_summary": "Endpoint is a plain def (threadpool).",
+      "changed_paths": [
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_web_routes.py::test_slow_provider_lookup_does_not_block_other_requests"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-030",
+      "title": "Model lookup collapses failures",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/config/settings.py:630-645"
+      ],
+      "current_evidence": [],
+      "root_cause": "except Exception: return [].",
+      "remediation_summary": "Categorized, credential-free errors; Web response 'error' field.",
+      "changed_paths": [
+        "cyberclaw/config/settings.py",
+        "cyberclaw/web/services/provider_service.py",
+        "cyberclaw/web/schemas.py"
+      ],
+      "regression_tests": [
+        "tests/config/test_provider_model_errors.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "244d9e3"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-031",
+      "title": "Global language state leaks across tasks",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC/RISK",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/i18n/__init__.py:92-117"
+      ],
+      "current_evidence": [],
+      "root_cause": "Process-global translator replaced per task/request.",
+      "remediation_summary": "ContextVar-scoped language for server code; CLI global unchanged.",
+      "changed_paths": [
+        "cyberclaw/i18n/__init__.py",
+        "cyberclaw/web/services/task_service.py",
+        "cyberclaw/web/services/report_service.py"
+      ],
+      "regression_tests": [
+        "tests/i18n/test_language_isolation.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "42d4056"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-032",
+      "title": "Python artifacts lack native TUI",
+      "original_priority": "P1",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/cli/tui.py:460-515"
+      ],
+      "current_evidence": [],
+      "root_cause": "Contract undocumented; diagnostic assumed a source checkout.",
+      "remediation_summary": "Documented: the binary is not shipped and never downloaded; build instructions; accurate diagnostic.",
+      "changed_paths": [
+        "README.md",
+        "cyberclaw/cli/tui.py"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "Linux PTY run of the built binary (RT-006)"
+      ],
+      "commit_shas": [
+        "950224d"
+      ],
+      "residual_risk": "Windows clean-install not verified. Priority lowered: behavior is now documented and non-destructive.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-033",
+      "title": "Wheel may omit the React frontend",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "RISK/GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "pyproject.toml",
+        "cyberclaw/web/app.py:68-88"
+      ],
+      "current_evidence": [],
+      "root_cause": "frontend/dist excluded; wheel served only the fallback page.",
+      "remediation_summary": "Release wheels bundle the production build in cyberclaw/web/frontend_dist (served after a checkout build, before the fallback); verifier can require it.",
+      "changed_paths": [
+        "pyproject.toml",
+        "cyberclaw/web/app.py",
+        "scripts/release_preflight.py",
+        ".gitignore"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py::test_web_ui_can_be_required"
+      ],
+      "validation_results": [
+        "see TEST-EVIDENCE.md"
+      ],
+      "commit_shas": [
+        "6ef2d04"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-034",
+      "title": "Artifact verifier checks only names",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "scripts/verify_dist_artifacts.py:18-35"
+      ],
+      "current_evidence": [],
+      "root_cause": "Only filename/size checks.",
+      "remediation_summary": "Metadata, version, dependencies, licenses, package data, path safety, forbidden files, hash manifest, clean-install smoke test.",
+      "changed_paths": [
+        "scripts/verify_dist_artifacts.py"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py",
+        "tests/meta/test_release_workflow.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "6ef2d04"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-035",
+      "title": "Dependency resolution not reproducible",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "PARTIAL",
+      "baseline_evidence": [
+        "pyproject.toml"
+      ],
+      "current_evidence": [],
+      "root_cause": "Lower bounds only.",
+      "remediation_summary": "constraints/runtime.txt records the audited runtime set; used by the release smoke install.",
+      "changed_paths": [
+        "constraints/runtime.txt",
+        "scripts/verify_dist_artifacts.py"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "pip-audit -r constraints/runtime.txt: no known vulnerabilities"
+      ],
+      "commit_shas": [
+        "8e4252c"
+      ],
+      "residual_risk": "CI matrix and Docker still resolve unpinned; constraints generated on CPython 3.13 Linux only.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-036",
+      "title": "Supply-chain checks incomplete",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "PARTIAL",
+      "baseline_evidence": [
+        ".github/workflows/ci.yml"
+      ],
+      "current_evidence": [],
+      "root_cause": "No dependency audit; write-capable token in CI.",
+      "remediation_summary": "Audit job (pip-audit, npm audit high, cargo audit); CI read-only; vite 6.4.6 and npm audit fix (0 npm advisories).",
+      "changed_paths": [
+        ".github/workflows/ci.yml",
+        "frontend/package.json",
+        "frontend/package-lock.json"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py::test_ci_is_read_only_and_runs_the_required_checks"
+      ],
+      "validation_results": [
+        "local: pip-audit clean, npm 0, cargo audit 0 vulns + 3 warnings"
+      ],
+      "commit_shas": [
+        "8e4252c"
+      ],
+      "residual_risk": "Actions are pinned by tag, not SHA; no SBOM or provenance attestation yet; cargo warnings (lru, paste via ratatui 0.29) accepted until 2027-03-01.",
+      "blocker": ""
+    },
+    {
+      "id": "CC-037",
+      "title": "Version checks incomplete",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "tests/meta/test_release.py"
+      ],
+      "current_evidence": [],
+      "root_cause": "Only Python version checked.",
+      "remediation_summary": "One version across pyproject, fallback, Web app, frontend, lockfiles, Rust crate and manifest, with a mismatch test.",
+      "changed_paths": [
+        "tests/meta/test_release.py",
+        "cyberclaw/web/__init__.py",
+        "cyberclaw/web/app.py"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "6ef2d04"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-038",
+      "title": "WSL curl selection",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "tests/report/test_fetch_reproduction.py:84-87,184-188"
+      ],
+      "current_evidence": [],
+      "root_cause": "shutil.which('curl.exe') found Windows curl via WSL interop.",
+      "remediation_summary": "Native curl per OS with a resolution test.",
+      "changed_paths": [
+        "tests/report/test_fetch_reproduction.py"
+      ],
+      "regression_tests": [
+        "tests/report/test_fetch_reproduction.py::test_native_curl_prefers_the_host_binary"
+      ],
+      "validation_results": [
+        "WSL2: 14 baseline failures -> 34 passed"
+      ],
+      "commit_shas": [
+        "b136633"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-039",
+      "title": "Event-flow test permits duplicates",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "tests/web/test_web.py:502-522"
+      ],
+      "current_evidence": [],
+      "root_cause": "Membership-only assertions.",
+      "remediation_summary": "Exact order/count, multi-subscriber, reconnect, slow consumer, restart tests.",
+      "changed_paths": [
+        "tests/web/test_task_lifecycle.py"
+      ],
+      "regression_tests": [
+        "tests/web/test_task_lifecycle.py"
+      ],
+      "validation_results": [
+        "37 of 40 new web tests fail on the old code"
+      ],
+      "commit_shas": [
+        "861e4ed"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "CC-040",
+      "title": "CI omits production frontend build",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "ci.yml:53-55",
+        "scripts/release_preflight.py:23-31"
+      ],
+      "current_evidence": [],
+      "root_cause": "Typecheck only.",
+      "remediation_summary": "CI web-build job and release gate run npm ci + production build and package it.",
+      "changed_paths": [
+        ".github/workflows/ci.yml",
+        "scripts/release_preflight.py"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py"
+      ],
+      "validation_results": [
+        "local gate: build passed"
+      ],
+      "commit_shas": [
+        "6ef2d04",
+        "8e4252c"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    }
+  ],
+  "supplemental_findings": [
+    {
+      "id": "RT-001",
+      "title": "KB install hint markup",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "ALREADY_FIXED",
+      "baseline_evidence": [
+        "cyberclaw/i18n/en.json"
+      ],
+      "current_evidence": [],
+      "root_cause": "Doubled backslash in Rich markup.",
+      "remediation_summary": "Fix from 57b23d2 kept; runtime output shows 'pip install cyberclaw[kb]'.",
+      "changed_paths": [],
+      "regression_tests": [
+        "tests/kb/test_install_hint_markup.py"
+      ],
+      "validation_results": [
+        "pass; observed at runtime"
+      ],
+      "commit_shas": [
+        "57b23d2"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "RT-002",
+      "title": "typer dependency translated to 'type'",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "ALREADY_FIXED",
+      "baseline_evidence": [
+        "pyproject.toml"
+      ],
+      "current_evidence": [],
+      "root_cause": "Translation changed the dependency name.",
+      "remediation_summary": "Fix kept; source and built-metadata checks added.",
+      "changed_paths": [
+        "tests/meta/test_release.py"
+      ],
+      "regression_tests": [
+        "tests/meta/test_release.py::test_cli_dependency_is_typer_not_type",
+        "verify_dist_artifacts dependency check"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "572fe93",
+        "15caa6a"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "RT-003",
+      "title": "/help returns Unknown skill",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/cli/tui.py"
+      ],
+      "current_evidence": [],
+      "root_cause": "Slash dispatcher knew only registered commands and skills.",
+      "remediation_summary": "/help,/status,/tools,/clear,/exit,/quit resolve to the bare commands.",
+      "changed_paths": [
+        "cyberclaw/cli/tui.py"
+      ],
+      "regression_tests": [
+        "tests/cli/test_cli.py::TestReplSlashBuiltins"
+      ],
+      "validation_results": [
+        "pass; PTY REPL run shows help"
+      ],
+      "commit_shas": [
+        "f871cdd"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    },
+    {
+      "id": "RT-004",
+      "title": "Thinking... without credentials",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "STATIC",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "cyberclaw/agent/core.py",
+        "cyberclaw/agent/llm_client.py"
+      ],
+      "current_evidence": [],
+      "root_cause": "Missing key replaced by 'placeholder' and sent to the remote provider; connection errors and wording-dependent 401s retried 20x5s.",
+      "remediation_summary": "Key required for non-loopback endpoints (local preflight, no network); MissingCredentialsError and 401/403 not retried.",
+      "changed_paths": [
+        "cyberclaw/config/token_provider.py",
+        "cyberclaw/agent/core.py",
+        "cyberclaw/agent/llm_client.py"
+      ],
+      "regression_tests": [
+        "tests/config/test_missing_credentials.py",
+        "tests/run/test_mock_provider_lifecycle.py"
+      ],
+      "validation_results": [
+        "pass; PTY REPL shows the error immediately"
+      ],
+      "commit_shas": [
+        "f871cdd",
+        "950224d"
+      ],
+      "residual_risk": "During the first reproduction one test prompt reached api.openai.com with the literal key 'placeholder' (no secrets or project data).",
+      "blocker": ""
+    },
+    {
+      "id": "RT-005",
+      "title": "No provider-driven end-to-end run",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [],
+      "current_evidence": [],
+      "root_cause": "No deterministic lifecycle test.",
+      "remediation_summary": "Real client against a local OpenAI-compatible mock: chat, failure, Web task create/run/complete/persist/restart, cancellation.",
+      "changed_paths": [],
+      "regression_tests": [
+        "tests/run/test_mock_provider_lifecycle.py"
+      ],
+      "validation_results": [
+        "pass"
+      ],
+      "commit_shas": [
+        "950224d"
+      ],
+      "residual_risk": "Real hosted-provider compatibility is unverified (no credentials, by design).",
+      "blocker": ""
+    },
+    {
+      "id": "RT-006",
+      "title": "Native TUI never launched",
+      "original_priority": "P2",
+      "current_priority": "P2",
+      "evidence_type": "GAP",
+      "status": "PARTIAL",
+      "baseline_evidence": [],
+      "current_evidence": [],
+      "root_cause": "Only unit tests ran.",
+      "remediation_summary": "Linux PTY: start, resize, Ctrl+C exit 0, terminal fully restored; missing-binary diagnostic corrected.",
+      "changed_paths": [
+        "cyberclaw/cli/tui.py"
+      ],
+      "regression_tests": [],
+      "validation_results": [
+        "PTY check passed (see TEST-EVIDENCE.md)"
+      ],
+      "commit_shas": [
+        "950224d"
+      ],
+      "residual_risk": "Windows terminals not tested; typed-text rendering not asserted.",
+      "blocker": ""
+    },
+    {
+      "id": "RT-007",
+      "title": "Tag and artifact reconciliation",
+      "original_priority": "P1",
+      "current_priority": "P1",
+      "evidence_type": "GAP",
+      "status": "FIXED",
+      "baseline_evidence": [
+        "v0.1.0 release"
+      ],
+      "current_evidence": [],
+      "root_cause": "Published tag moved; assets replaced.",
+      "remediation_summary": "Fresh 0.1.1 candidate with hashes tied to the source commit; history left untouched.",
+      "changed_paths": [],
+      "regression_tests": [
+        "tests/meta/test_release_gate.py"
+      ],
+      "validation_results": [
+        "see TEST-EVIDENCE.md for hashes"
+      ],
+      "commit_shas": [
+        "6ef2d04"
+      ],
+      "residual_risk": "",
+      "blocker": ""
+    }
+  ],
+  "observations": [
+    {
+      "id": "OBS-001",
+      "status": "FIXED",
+      "summary": "OAuth tokens written in place and chmod-ed afterwards; now atomic and owner-only from creation."
+    },
+    {
+      "id": "OBS-002",
+      "status": "FIXED",
+      "summary": "Web lifespan shutdown stops live tasks and flushes state (CC-014)."
+    },
+    {
+      "id": "OBS-003",
+      "status": "DEFERRED",
+      "summary": "Report size and file read ceilings not reviewed beyond bounded task history."
+    },
+    {
+      "id": "OBS-004",
+      "status": "PARTIAL",
+      "summary": "Invalid config values now reported by location without values; cross-surface validation not unified."
+    },
+    {
+      "id": "OBS-005",
+      "status": "FIXED",
+      "summary": "Corrupt config, memory, task and target files are preserved and reported instead of silently replaced."
+    },
+    {
+      "id": "OBS-006",
+      "status": "OPEN",
+      "summary": "No frontend test framework; adding one (e.g. Vitest) is a new dependency for the owner to approve."
+    },
+    {
+      "id": "OBS-007",
+      "status": "PARTIAL",
+      "summary": "Dummy-secret canaries checked in config errors, startup output, container logs and provider errors; reports/archives not swept."
+    },
+    {
+      "id": "OBS-008",
+      "status": "FIXED",
+      "summary": "Checker limitations documented (CC-024)."
+    },
+    {
+      "id": "OBS-009",
+      "status": "PARTIAL",
+      "summary": "README/DOCKER.md updated for auth, TUI, Docker egress and limits; full doc audit not done."
+    },
+    {
+      "id": "OBS-010",
+      "status": "PARTIAL",
+      "summary": "Atomic same-directory writes with cleanup on failure; symlink policy not reviewed."
+    },
+    {
+      "id": "OBS-011",
+      "status": "PARTIAL",
+      "summary": "Provider lookups run in the threadpool with a timeout; HTTP client reuse not reviewed."
+    },
+    {
+      "id": "OBS-012",
+      "status": "PARTIAL",
+      "summary": "Read-only CI, gated publishing, hash manifest; actions not SHA-pinned, no attestations."
+    },
+    {
+      "id": "OBS-013",
+      "status": "FIXED",
+      "summary": "New: translation doubled regex escapes and newlines (proof patterns, report filter, tool output); restored to upstream behavior (dcb3889)."
+    },
+    {
+      "id": "OBS-014",
+      "status": "NEEDS_OWNER_DECISION",
+      "summary": "New: protected model-facing files (prompts_zh.py, tool_schemas.py, kb_context.py) contain literal '\\\\n' sequences introduced by the translation; not edited (protected scope)."
+    },
+    {
+      "id": "OBS-015",
+      "status": "NEEDS_OWNER_DECISION",
+      "summary": "New: README advertises 'Sandbox Mode Prompting' that 'unlocks' capabilities; it relates to protected prompt content and was not reviewed or changed (BLOCKED_SCOPE)."
+    }
+  ]
+}
