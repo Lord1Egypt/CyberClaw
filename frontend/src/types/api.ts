@@ -228,6 +228,7 @@ export interface TaskRecord {
 export interface TaskEvent {
   event: string;
   task_id: string;
+  seq?: number;
   timestamp: string;
   payload: Record<string, unknown>;
 }

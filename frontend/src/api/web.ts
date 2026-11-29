@@ -203,19 +203,33 @@ export function stopTask(taskId: string): Promise<{ status: string; task_id: str
   });
 }
 
+const TERMINAL_TASK_EVENTS = new Set(["task_completed", "task_failed", "task_stopped"]);
+
 export function openTaskStream(taskId: string, onEvent: (event: TaskEvent) => void): EventSource {
   const source = new EventSource(`/api/tasks/${taskId}/stream`);
+  // EventSource reconnects on its own and resends the last id; the server then
+  // resumes after it. The seq check also drops anything replayed regardless.
+  let lastSeq = 0;
   const handler = (message: MessageEvent<string>) => {
+    let parsed: TaskEvent;
     try {
-      const parsed = JSON.parse(message.data) as TaskEvent;
-      onEvent(parsed);
+      parsed = JSON.parse(message.data) as TaskEvent;
     } catch {
-      // Ignore malformed events.
+      return; // Ignore malformed events.
+    }
+    const seq = typeof parsed.seq === "number" ? parsed.seq : 0;
+    if (seq > 0 && seq <= lastSeq) return;
+    lastSeq = Math.max(lastSeq, seq);
+    onEvent(parsed);
+    if (TERMINAL_TASK_EVENTS.has(parsed.event)) {
+      // The task is over: closing stops the browser from reconnecting forever.
+      source.close();
     }
   };
 
   source.addEventListener("task_created", handler as EventListener);
   source.addEventListener("task_started", handler as EventListener);
+  source.addEventListener("task_restoring", handler as EventListener);
   source.addEventListener("task_state_changed", handler as EventListener);
   source.addEventListener("round_output", handler as EventListener);
   source.addEventListener("cycle_completed", handler as EventListener);
