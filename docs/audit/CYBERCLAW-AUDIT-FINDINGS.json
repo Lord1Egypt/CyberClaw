@@ -95,7 +95,7 @@
         "6ef2d04",
         "8e4252c"
       ],
-      "residual_risk": "Not executed on GitHub Actions in this assignment (no push to GitHub).",
+      "residual_risk": "None observed: the release workflow ran on tag v0.1.2 (run 46289971595), passed the gate and published byte-identical artifacts.",
       "blocker": ""
     },
     {

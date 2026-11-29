@@ -47,6 +47,38 @@ was used. Logs stay in the operator's scratch area and are not committed.
 The 4 Python warnings are pre-existing: one pydantic serializer warning in a
 config-panel test, and three httpx deprecation warnings in the replay test.
 
+## GitHub Actions and native Windows (after the merge to `main`)
+
+The owner authorized the merge; `main` was fast-forwarded on Gitea and GitHub.
+
+| Run | Commit | Result |
+|---|---|---|
+| [CI 46275823614](https://github.com/Lord1Egypt/CyberClaw/actions/runs/46275823614) | `28cbe5f` | all 14 jobs passed |
+| [CI 46289962800](https://github.com/Lord1Egypt/CyberClaw/actions/runs/46289962800) | `1be4dfd` | all jobs passed |
+| [Release 46289971595](https://github.com/Lord1Egypt/CyberClaw/actions/runs/46289971595) | `1be4dfd` (tag `v0.1.2`) | gate passed, release created |
+| [Release Preflight 46289971485](https://github.com/Lord1Egypt/CyberClaw/actions/runs/46289971485) | `1be4dfd` | passed |
+
+Results of run 46275823614:
+
+| Job | Result |
+|---|---|
+| Python 3.10, 3.11, 3.12, 3.13, 3.14 on `windows-latest` | each 2091 passed, 16 skipped (POSIX-only tests), 0 failed |
+| Python 3.10, 3.11, 3.12, 3.13, 3.14 on `ubuntu-latest` | each 2100 passed, 7 skipped, 0 failed; coverage 77.13% (3.12) |
+| Rust TUI on `windows-latest` and `ubuntu-latest` | fmt, clippy, 147 tests passed |
+| Web build, dependency audit | passed |
+
+The only annotations were GitHub notices that some actions still target Node.js 20.
+
+## Release 0.1.2
+
+Tag `v0.1.2` on `1be4dfd` (code identical to `11891af`; the tag commit only
+dates the changelog). The GitHub release workflow ran the full gate and
+published its own build. Those files are **byte-identical** to the local gate
+build, and the same files were attached to the Gitea release.
+
+- GitHub: https://github.com/Lord1Egypt/CyberClaw/releases/tag/v0.1.2
+- Gitea: http://192.168.1.104:3001/lord1egypt/CyberClaw/releases/tag/v0.1.2
+
 ## Published release 0.1.1
 
 The owner uploaded `cyberclaw 0.1.1` with twine. The PyPI file digests match the
@@ -54,7 +86,7 @@ gate-built files exactly (wheel `ebc42de0…bc59000`, sdist `d39928ec…a6993`),
 clean `pip install "cyberclaw[web]==0.1.1"` from PyPI runs `--version`,
 `web --dry-run` and includes the Web UI.
 
-## Candidate 0.1.2 (not yet published)
+## Release 0.1.2 artifacts (on GitHub and Gitea; PyPI upload pending)
 
 Release gate at `11891af`: 2102 passed, 5 skipped; Rust 147 passed;
 `twine check` PASSED.
@@ -114,7 +146,8 @@ runtime check ran with outbound access blocked.
 
 ## Not verified
 
-- Native Windows: Python suite, Windows file ACLs, Windows terminals for the TUI.
-- GitHub Actions execution of the changed workflows (nothing was pushed to GitHub).
+- Windows file ACLs on the config directory, and interactive use of the TUI in Windows terminals
+  (CI ran the Python suite and the Rust tests on Windows, not an interactive terminal).
+- A clean wheel install on Windows (CI installs from the checkout).
 - Real hosted LLM providers (no credentials, by design).
 - Browser-level frontend behavior (no frontend test framework, OBS-006).

@@ -3,9 +3,9 @@
 ```text
 Audit baseline SHA:           1046e681301cfa5df19de01032a8b39a1d17e2b9
 Actual remediation base SHA:  57b23d24b29d7af79a35e2b2440de6d56de70717 (Gitea main == GitHub main)
-Final code SHA (candidate):   11891afc4d06c598ce514416e5a35e6507d9723c (0.1.2; 0.1.1 published from 8b5fb6d)
+Final code SHA:               11891afc4d06c598ce514416e5a35e6507d9723c (released as v0.1.2 at 1be4dfd; 0.1.1 from 8b5fb6d)
 Branch/worktree:              remediation/independent-audit (separate worktree)
-Working tree status:          clean after the report commit
+Working tree status:          clean; merged into main on Gitea and GitHub (owner-authorized)
 
 Finding counts (40 original):
   FIXED: 35   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 5
@@ -22,7 +22,7 @@ Validation:
   Clean install / packaging:    release gate + smoke install + twine check pass
   Docker isolated checks:       pass (see TEST-EVIDENCE.md)
   WSL native curl tests:        34 passed on real WSL2 (14 failed at baseline)
-  CI at exact final SHA:        not run (no push to GitHub)
+  GitHub CI at final SHA:       pass; Linux and Windows, Python 3.10-3.14 and Rust (see TEST-EVIDENCE.md)
 
 Security and scope statement:
   Jailbreaks or safety-bypass modifications: NONE
@@ -31,11 +31,12 @@ Security and scope statement:
                                              credential checks were tightened)
   External target testing:                   NONE
   Live secrets used in tests:                NONE
-  Publication / tagging / deployment:        NONE (branch pushed to private Gitea only)
+  Publication / tagging / deployment:        owner-authorized only: merge to main, tag v0.1.2,
+                                             GitHub and Gitea releases; PyPI uploads by the owner
   Deviation: one test prompt reached api.openai.com with the literal key
              'placeholder' during the first RT-004 reproduction (see TEST-EVIDENCE.md).
 
-Recommended release decision: CONDITIONAL GO (see the end of this report)
+Recommended release decision: GO (released as v0.1.2)
 ```
 
 Machine-readable register: [`CYBERCLAW-AUDIT-FINDINGS.json`](CYBERCLAW-AUDIT-FINDINGS.json).
@@ -88,7 +89,8 @@ servers are unchanged; two Web routes were added: `POST /api/logout` and
 - CC-035 / CC-036: the CI matrix resolves unpinned; actions are pinned by tag,
   not SHA; no SBOM or attestations; cargo warnings (`lru`, `paste` via
   ratatui 0.29) accepted until 2027-03-01.
-- RT-006 / CC-032: Windows terminals and Windows clean install not verified.
+- RT-006 / CC-032: the Python suite and Rust tests pass on Windows in CI; interactive Windows
+  terminals and a clean Windows wheel install are still not verified.
 - OBS-014: protected prompt files contain literal `\n` from the translation
   (not edited).
 
@@ -100,7 +102,7 @@ servers are unchanged; two Web routes were added: `POST /api/logout` and
    and secknowledge-skill from https://github.com/Pa55w0rd/secknowledge-skill
    (MIT declared in its README only). Shipped in 0.1.2.
 2. **PyPI publication:** the owner published 0.1.1; its PyPI hashes match the gate build.
-   0.1.2 (corrected notices) is built and verified, ready to upload.
+   0.1.2 is released on GitHub and Gitea with identical, gate-built files; the PyPI upload is the owner's.
 3. **Credential binding (CC-007):** keep the key until confirmed. Implemented
    in `b766e7c`.
 4. **VPS egress (CC-025):** the owner chose to fix it, and later explicitly
