@@ -22,7 +22,11 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
+      # backend: internal, Caddy <-> app only. egress: outbound access for LLM
+      # providers and authorized targets. No ports are published on either;
+      # only Caddy is reachable from outside.
       - backend
+      - egress
 
   caddy:
     image: caddy:2.8.4-alpine
@@ -46,6 +50,7 @@ networks:
   public:
   backend:
     internal: true
+  egress:
 
 volumes:
   cyberclaw-data:

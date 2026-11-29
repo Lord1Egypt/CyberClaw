@@ -8,8 +8,8 @@ Branch/worktree:              remediation/independent-audit (separate worktree)
 Working tree status:          clean after the report commit
 
 Finding counts (40 original):
-  FIXED: 33   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 6
-  OPEN: 0     BLOCKED_ENV: 0     BLOCKED_SCOPE: 0    NEEDS_OWNER_DECISION: 1   DEFERRED: 0
+  FIXED: 34   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 6
+  OPEN: 0     BLOCKED_ENV: 0     BLOCKED_SCOPE: 0    NEEDS_OWNER_DECISION: 0   DEFERRED: 0
 Supplemental RT-001..RT-007: FIXED 4, ALREADY_FIXED 2, PARTIAL 1
 
 Validation:
@@ -101,12 +101,10 @@ servers are unchanged; two Web routes were added: `POST /api/logout` and
 2. **PyPI publication:** deferred. The verified 0.1.1 artifacts stay local.
 3. **Credential binding (CC-007):** keep the key until confirmed. Implemented
    in `b766e7c`.
-4. **VPS egress (CC-025):** the owner chose to fix it. The agent's permission
-   policy refused the edit, so it is still pending. The prepared change to
-   `docker-compose.vps.yml`: add `- egress` under the `cyberclaw` service's
-   `networks:` and a top-level `egress:` network (not internal, no ports),
-   keeping `backend` internal. Optionally route outbound traffic through an
-   allowlisting proxy with `HTTPS_PROXY`.
+4. **VPS egress (CC-025):** the owner chose to fix it, and later explicitly
+   approved the change. The app now joins a separate `egress` network (no
+   ports); `backend` stays internal. Verified with the real Compose file and
+   a local dummy provider.
 5. **Still open:** README "Sandbox Mode Prompting" (OBS-015) and frontend
    test tooling (OBS-006).
 

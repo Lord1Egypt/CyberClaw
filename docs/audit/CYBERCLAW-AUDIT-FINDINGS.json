@@ -718,25 +718,26 @@
       "original_priority": "P1",
       "current_priority": "P1",
       "evidence_type": "RISK",
-      "status": "NEEDS_OWNER_DECISION",
+      "status": "FIXED",
       "baseline_evidence": [
         "docker-compose.vps.yml:41-44"
       ],
       "current_evidence": [],
       "root_cause": "App attached only to an internal network.",
-      "remediation_summary": "Confirmed with a dummy provider: internal-only blocked, with an egress network reachable. Owner chose to fix it (add a non-internal egress network to the app service); the edit was refused by the agent's permission policy and is left for the owner to apply or approve.",
+      "remediation_summary": "Owner-approved: the app service joins a separate non-internal 'egress' network (no published ports); 'backend' stays internal between Caddy and the app.",
       "changed_paths": [
+        "docker-compose.vps.yml",
         "DOCKER.md"
       ],
       "regression_tests": [],
       "validation_results": [
-        "local Docker test: blocked vs reachable"
+        "compose project from docker-compose.vps.yml: app reaches a dummy provider on egress, no published ports, backend internal, health ok, token absent from logs"
       ],
       "commit_shas": [
         "99d3bfa"
       ],
-      "residual_risk": "VPS deployment cannot reach hosted LLM providers as shipped.",
-      "blocker": "Apply the egress-network change (prepared in the report) or approve the agent to make it."
+      "residual_risk": "Outbound access is unrestricted unless the operator sets an allowlisting proxy; task scope is enforced by CyberClaw itself.",
+      "blocker": ""
     },
     {
       "id": "CC-026",

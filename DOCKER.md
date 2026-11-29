@@ -39,13 +39,11 @@ HTTPS, and marks the browser session cookie `Secure`.
    For a new link, run
    `docker compose -f docker-compose.vps.yml exec cyberclaw cyberclaw web --login-link`.
 
-> **Known limitation: no outbound access.** In `docker-compose.vps.yml` the
-> `cyberclaw` service is attached only to the `backend` network, which is
-> `internal: true`. Verified with a local dummy provider: the container cannot
-> open any outbound connection, so calls to a hosted LLM provider fail. Giving
-> it outbound access (a second, non-internal network, or an egress proxy with
-> an allowlist of provider hosts) is a deliberate network-policy decision and
-> is left to the operator.
+Networks: the app is on `backend` (internal, shared only with Caddy) and
+`egress` (outbound access to LLM providers and authorized targets). Neither
+publishes a port. To limit outbound traffic further, set `HTTPS_PROXY` /
+`HTTP_PROXY` in `.env` to an allowlisting egress proxy. CyberClaw's own scope
+restrictions (`--only-host`, `--only-path` and similar) still apply to every task.
 
 Only Caddy exposes ports 80/443; do not add a public `7788` mapping. The
 long-lived API token for scripted clients is never printed: it is stored in
