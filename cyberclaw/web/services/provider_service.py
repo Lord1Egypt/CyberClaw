@@ -8,7 +8,11 @@ API key server-side (the key is never sent to the browser).
 from __future__ import annotations
 
 from cyberclaw.config.schema import PROVIDER_PRESETS, LLMProvider
-from cyberclaw.config.settings import fetch_provider_models, load_config
+from cyberclaw.config.settings import (
+    PROVIDER_MODEL_ERRORS,
+    list_provider_models,
+    load_config,
+)
 from cyberclaw.web.schemas import (
     ProviderModelsRequest,
     ProviderModelsResponse,
@@ -105,11 +109,17 @@ def fetch_models(request: ProviderModelsRequest) -> ProviderModelsResponse:
             ),
         )
 
-    models = fetch_provider_models(base_url, api_key)
-    detail = "" if models else "The provider returned no models (check the base URL / key)."
+    models, error = list_provider_models(base_url, api_key)
+    if error:
+        detail = PROVIDER_MODEL_ERRORS[error]
+    elif not models:
+        detail = "The provider returned an empty model list."
+    else:
+        detail = ""
     return ProviderModelsResponse(
         base_url=base_url,
         models=models,
         has_api_key=True,
         detail=detail,
+        error=error,
     )

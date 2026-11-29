@@ -76,6 +76,7 @@ export interface ProviderModelsResponse {
   models: string[];
   has_api_key: boolean;
   detail: string;
+  error?: string;
 }
 
 export interface TargetView {

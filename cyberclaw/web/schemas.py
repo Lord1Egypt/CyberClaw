@@ -265,6 +265,8 @@ class ProviderModelsResponse(BaseModel):
     models: list[str] = Field(default_factory=list)
     has_api_key: bool = False
     detail: str = ""
+    # "" on success; otherwise a key of settings.PROVIDER_MODEL_ERRORS.
+    error: str = ""
 
 
 class ReportContentView(BaseModel):

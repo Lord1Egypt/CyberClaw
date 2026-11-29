@@ -128,7 +128,9 @@ class TestWebServices:
             captured["api_key"] = api_key
             return ["model-b", "model-a"]
 
-        monkeypatch.setattr(provider_service, "fetch_provider_models", fake_fetch)
+        monkeypatch.setattr(
+            provider_service, "list_provider_models", lambda *a, **k: (fake_fetch(*a, **k), "")
+        )
 
         resp = provider_service.fetch_models(ProviderModelsRequest())
         assert resp.has_api_key is True
@@ -147,7 +149,7 @@ class TestWebServices:
         def must_not_call(*args, **kwargs):
             raise AssertionError("fetch_provider_models must not run without a key")
 
-        monkeypatch.setattr(provider_service, "fetch_provider_models", must_not_call)
+        monkeypatch.setattr(provider_service, "list_provider_models", must_not_call)
 
         resp = provider_service.fetch_models(ProviderModelsRequest())
         assert resp.has_api_key is False
@@ -168,7 +170,7 @@ class TestWebServices:
         def must_not_call(*args, **kwargs):
             raise AssertionError("a saved key must not cross provider boundaries")
 
-        monkeypatch.setattr(provider_service, "fetch_provider_models", must_not_call)
+        monkeypatch.setattr(provider_service, "list_provider_models", must_not_call)
 
         resp = provider_service.fetch_models(
             ProviderModelsRequest(provider="openai", base_url="https://api.openai.com/v1")
@@ -194,7 +196,7 @@ class TestWebServices:
         def must_not_call(*args, **kwargs):
             raise AssertionError("a saved key must not cross base URL boundaries")
 
-        monkeypatch.setattr(provider_service, "fetch_provider_models", must_not_call)
+        monkeypatch.setattr(provider_service, "list_provider_models", must_not_call)
 
         resp = provider_service.fetch_models(
             ProviderModelsRequest(provider="openai", base_url="https://openrouter.ai/api/v1")
@@ -223,7 +225,9 @@ class TestWebServices:
             captured.update(base_url=base_url, api_key=api_key)
             return ["custom-model"]
 
-        monkeypatch.setattr(provider_service, "fetch_provider_models", fake_fetch)
+        monkeypatch.setattr(
+            provider_service, "list_provider_models", lambda *a, **k: (fake_fetch(*a, **k), "")
+        )
 
         resp = provider_service.fetch_models(
             ProviderModelsRequest(provider=saved_provider, base_url="https://llm.example.com/v1")
@@ -248,7 +252,7 @@ class TestWebServices:
         def must_not_call(*args, **kwargs):
             raise AssertionError("fetch_provider_models must not run for an untrusted base_url")
 
-        monkeypatch.setattr(provider_service, "fetch_provider_models", must_not_call)
+        monkeypatch.setattr(provider_service, "list_provider_models", must_not_call)
 
         resp = provider_service.fetch_models(
             ProviderModelsRequest(base_url="https://attacker.example/v1")

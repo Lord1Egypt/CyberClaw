@@ -776,22 +776,55 @@ def apply_llm_form(
     return config
 
 
-def fetch_provider_models(base_url: str, api_key: str, timeout: float = 10.0) -> list[str]:
-    """Fetch available models from a provider's OpenAI-compatible API.
+#: Safe, credential-free explanations for each model-listing failure category.
+PROVIDER_MODEL_ERRORS: dict[str, str] = {
+    "auth": "The provider rejected the API key (unauthorized or forbidden).",
+    "timeout": "The provider did not answer in time.",
+    "connection": "Could not connect to the provider (check the base URL and network).",
+    "not_found": "The provider has no model-listing endpoint at this base URL.",
+    "provider_error": "The provider returned an error.",
+    "invalid_response": "The provider returned a response that is not a model list.",
+}
 
-    Uses the OpenAI SDK's ``client.models.list()`` endpoint.
-    Returns a sorted list of model ID strings.  Returns an empty list
-    on any error (network, auth, timeout, etc.).
+
+def list_provider_models(
+    base_url: str, api_key: str, timeout: float = 10.0
+) -> tuple[list[str], str]:
+    """Return ``(sorted model ids, error category)`` from an OpenAI-compatible API.
+
+    The category is ``""`` on success (the list may be genuinely empty) or a
+    key of :data:`PROVIDER_MODEL_ERRORS`. Exception text is never returned
+    because provider errors can echo parts of the request, including keys.
     """
     if not base_url or not api_key:
-        return []
+        return [], ""
+    import openai
+
     try:
         client = make_openai_client(api_key=api_key, base_url=base_url, timeout=timeout)
         models_page = client.models.list()
-        model_ids = [m.id for m in models_page if m.id]
-        return sorted(model_ids)
+        model_ids = [m.id for m in models_page if getattr(m, "id", None)]
+    except (openai.AuthenticationError, openai.PermissionDeniedError):
+        return [], "auth"
+    except openai.APITimeoutError:
+        return [], "timeout"
+    except openai.APIConnectionError:
+        return [], "connection"
+    except openai.NotFoundError:
+        return [], "not_found"
+    except openai.APIStatusError:
+        return [], "provider_error"
     except Exception:
-        return []
+        logger.debug("Unexpected model-list response from %s", base_url, exc_info=False)
+        return [], "invalid_response"
+    if not all(isinstance(m, str) for m in model_ids):
+        return [], "invalid_response"
+    return sorted(model_ids), ""
+
+
+def fetch_provider_models(base_url: str, api_key: str, timeout: float = 10.0) -> list[str]:
+    """Model ids from :func:`list_provider_models`; empty on any failure."""
+    return list_provider_models(base_url, api_key, timeout)[0]
 
 
 def fetch_provider_models_async(
