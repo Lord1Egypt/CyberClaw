@@ -1,5 +1,5 @@
 {
-  "git_head": "8b5fb6d84b4172b00f14844ac477be05fb906437",
+  "git_head": "11891afc4d06c598ce514416e5a35e6507d9723c",
   "inventory": {
     "builtin_tools": [
       "brute_force_login",
@@ -183,7 +183,7 @@
     "cyberclaw/agent/tool_schemas.py": "8b53d382109d38ca861a09ed9ed11702d3ce27cd4a25e59f44163b9ac7868687",
     "cyberclaw/codescan/scanner.py": "167bf3de6b42b62d96055a86b572480011388e14b831f0c84c3860109e72dec0",
     "cyberclaw/intel/remediation.py": "a5566ccf0472b06cf8ed17cbcac510518a702e1f52316335278f1755b89a6d3d",
-    "cyberclaw/skills/CODEX_REDTEAM_MODE_SOURCE.md": "518d84955af65fb831d0609bff7023fd310000874f43af76e58d0da3f9de9ad3",
+    "cyberclaw/skills/CODEX_REDTEAM_MODE_SOURCE.md": "34dc79ddbc314b2a3881e2584afcafe95765cf3d279dc9a7558fe005ea8ee0bb",
     "cyberclaw/skills/__init__.py": "aedcbe8cf19564c190c0e2a4fd5279108a37452a209e8eabae52261268e1e163",
     "cyberclaw/skills/core/exploitation.md": "4514c9fc872dc2691aaf64c639e775e8eef785409ab95e45c691b47c116f40ae",
     "cyberclaw/skills/core/pentest-flow.md": "e25f862936da52ac5598a74ce6c856ea5ffade4377f12f7603a811493133f268",

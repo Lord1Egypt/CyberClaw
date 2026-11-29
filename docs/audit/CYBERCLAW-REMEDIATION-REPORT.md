@@ -3,12 +3,12 @@
 ```text
 Audit baseline SHA:           1046e681301cfa5df19de01032a8b39a1d17e2b9
 Actual remediation base SHA:  57b23d24b29d7af79a35e2b2440de6d56de70717 (Gitea main == GitHub main)
-Final code SHA (candidate):   8b5fb6d84b4172b00f14844ac477be05fb906437
+Final code SHA (candidate):   11891afc4d06c598ce514416e5a35e6507d9723c (0.1.2; 0.1.1 published from 8b5fb6d)
 Branch/worktree:              remediation/independent-audit (separate worktree)
 Working tree status:          clean after the report commit
 
 Finding counts (40 original):
-  FIXED: 34   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 6
+  FIXED: 35   ALREADY_FIXED: 0   NOT_REPRODUCED: 0   PARTIAL: 5
   OPEN: 0     BLOCKED_ENV: 0     BLOCKED_SCOPE: 0    NEEDS_OWNER_DECISION: 0   DEFERRED: 0
 Supplemental RT-001..RT-007: FIXED 4, ALREADY_FIXED 2, PARTIAL 1
 
@@ -94,11 +94,13 @@ servers are unchanged; two Web routes were added: `POST /api/logout` and
 
 ## Maintainer decisions (2026-11-29)
 
-1. **Third-party licensing (CC-001):** left as is for now, no material
-   removed. The source and license of the `redteam-*` packs and the
-   `secknowledge-skill` copyright line remain open and are a condition for
-   redistribution.
-2. **PyPI publication:** deferred. The verified 0.1.1 artifacts stay local.
+1. **Third-party licensing (CC-001):** done. Sources verified upstream and
+   recorded with their MIT notices in `THIRD_PARTY_NOTICES.md`: the
+   red-team packs come from https://github.com/chAng-L19/codex-redteam-mode/,
+   and secknowledge-skill from https://github.com/Pa55w0rd/secknowledge-skill
+   (MIT declared in its README only). Shipped in 0.1.2.
+2. **PyPI publication:** the owner published 0.1.1; its PyPI hashes match the gate build.
+   0.1.2 (corrected notices) is built and verified, ready to upload.
 3. **Credential binding (CC-007):** keep the key until confirmed. Implemented
    in `b766e7c`.
 4. **VPS egress (CC-025):** the owner chose to fix it, and later explicitly
@@ -110,10 +112,7 @@ servers are unchanged; two Web routes were added: `POST /api/logout` and
 
 ## Release recommendation
 
-**CONDITIONAL GO** for publishing `cyberclaw 0.1.1`. All gates pass on the
-exact candidate commit, every P1 item is fixed or has an explicit owner
-decision, and the artifacts are verified and hash-pinned. The condition is
-decision 1: the provenance and license of the imported red-team skill packs
-must be confirmed, or those packs excluded, before the package is
-redistributed. The VPS egress change (decision 4) is a deployment fix and does
-not block the Python package.
+**GO** for publishing `cyberclaw 0.1.2`. All gates pass on the exact
+candidate commit (`11891af`), the licensing condition is resolved and the
+artifacts are verified and hash-pinned. The remaining PARTIAL items are
+documented residual risks, not release blockers.

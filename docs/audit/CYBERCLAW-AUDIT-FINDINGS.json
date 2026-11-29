@@ -1,7 +1,7 @@
 {
   "audit_baseline_sha": "1046e681301cfa5df19de01032a8b39a1d17e2b9",
   "remediation_base_sha": "57b23d24b29d7af79a35e2b2440de6d56de70717",
-  "final_sha": "8b5fb6d84b4172b00f14844ac477be05fb906437",
+  "final_sha": "11891afc4d06c598ce514416e5a35e6507d9723c",
   "findings": [
     {
       "id": "CC-001",
@@ -9,29 +9,33 @@
       "original_priority": "P1",
       "current_priority": "P1",
       "evidence_type": "STATIC",
-      "status": "PARTIAL",
+      "status": "FIXED",
       "baseline_evidence": [
         "LICENSE"
       ],
       "current_evidence": [],
       "root_cause": "Rebrand replaced the upstream MIT copyright line.",
-      "remediation_summary": "LICENSE keeps 'Copyright (c) 2026 UncleC' plus a CyberClaw-modifications line; THIRD_PARTY_NOTICES.md added; both ship in sdist and wheel dist-info (PEP 639).",
+      "remediation_summary": "LICENSE keeps the VulnClaw notice (UncleC) plus a CyberClaw line. THIRD_PARTY_NOTICES.md records the verified sources and MIT texts for codex-redteam-mode (redteam-* packs) and secknowledge-skill; the source URL lost in translation is restored. Shipped in sdist and wheel dist-info.",
       "changed_paths": [
         "LICENSE",
         "THIRD_PARTY_NOTICES.md",
-        "pyproject.toml"
+        "pyproject.toml",
+        "cyberclaw/skills/CODEX_REDTEAM_MODE_SOURCE.md"
       ],
       "regression_tests": [
-        "tests/meta/test_release_gate.py (license files required)"
+        "tests/meta/test_release.py::test_third_party_notices_name_every_imported_source",
+        "tests/meta/test_release_gate.py"
       ],
       "validation_results": [
-        "verify_dist_artifacts: license files present in wheel and sdist"
+        "upstream LICENSE/README checked via GitHub API on 2026-11-29",
+        "0.1.2 wheel contains the notices"
       ],
       "commit_shas": [
-        "4769054"
+        "4769054",
+        "11891af"
       ],
-      "residual_risk": "secknowledge-skill upstream copyright text not yet copied; source and license of imported redteam-* skill packs are not recorded.",
-      "blocker": "NEEDS_OWNER_DECISION: identify upstream and license of redteam-* packs before redistributing them (release blocker for that material)."
+      "residual_risk": "codex-redteam-mode's notice names no holder; secknowledge-skill declares MIT only in its README (no LICENSE file). Published 0.1.1 carries the older notices; 0.1.2 corrects them.",
+      "blocker": ""
     },
     {
       "id": "CC-002",

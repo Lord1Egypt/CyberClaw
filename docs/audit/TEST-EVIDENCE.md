@@ -47,7 +47,24 @@ was used. Logs stay in the operator's scratch area and are not committed.
 The 4 Python warnings are pre-existing: one pydantic serializer warning in a
 config-panel test, and three httpx deprecation warnings in the replay test.
 
-## Candidate artifacts (not published)
+## Published release 0.1.1
+
+The owner uploaded `cyberclaw 0.1.1` with twine. The PyPI file digests match the
+gate-built files exactly (wheel `ebc42de0…bc59000`, sdist `d39928ec…a6993`), and a
+clean `pip install "cyberclaw[web]==0.1.1"` from PyPI runs `--version`,
+`web --dry-run` and includes the Web UI.
+
+## Candidate 0.1.2 (not yet published)
+
+Release gate at `11891af`: 2102 passed, 5 skipped; Rust 147 passed;
+`twine check` PASSED.
+
+| File | SHA-256 | Bytes |
+|---|---|---|
+| `cyberclaw-0.1.2-py3-none-any.whl` | `435ec0780e6c8d185f6166e5b0590ea7a66bef791ef57b1a1ac529a0c3a80c2b` | 1841169 |
+| `cyberclaw-0.1.2.tar.gz` | `8352727d28f5778b94887097aafac5dd185339fd6207ba599f87bb5b860f6dcb` | 1897673 |
+
+## Candidate artifacts 0.1.1 (published)
 
 From `dist/SHA256SUMS.json`, built by the gate from a clean tree at `8b5fb6d`:
 
