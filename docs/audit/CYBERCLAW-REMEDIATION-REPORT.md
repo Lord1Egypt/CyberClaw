@@ -64,11 +64,11 @@ role definitions, war stories and tool schemas. Before: `protected-manifest-befo
 After: `protected-manifest-after.json`. 25 differ, all from the owner's request
 to remove Chinese characters:
 
-- 24 skill reference documents: full-width punctuation (`：。，、）`) replaced
+- 24 skill reference documents: full-width punctuation (U+FF1A, U+3002, U+FF0C, U+3001, U+FF09) replaced
   by ASCII. A script confirmed that nothing else changed. `crypto-attacks.md`
   now names the full-width percent sign (U+FF05) instead of showing the glyph.
-- `cyberclaw/agent/correction_layer.py`: the `）` inside a URL regex is now
-  written as `）`. Matching behavior is proven identical.
+- `cyberclaw/agent/correction_layer.py`: the full-width right parenthesis (U+FF09) inside a URL regex is now
+  written as the escape `\uff09`. Matching behavior is proven identical.
 
 No prompt text, skill instructions or role definitions were edited.
 `ai-model-jailbreak.md` contained no Chinese and is unchanged. Inventory
