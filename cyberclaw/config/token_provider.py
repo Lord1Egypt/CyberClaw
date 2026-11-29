@@ -116,13 +116,11 @@ def load_oauth_tokens() -> dict[str, Any]:
 
 
 def save_oauth_tokens(bundle: dict[str, Any]) -> None:
-    path = _oauth_store_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(bundle, f, indent=2)
-    # Best-effort tighten permissions on POSIX (no-op on Windows).
-    with suppress(OSError):
-        os.chmod(path, 0o600)
+    """Persist the token bundle atomically and owner-only from creation."""
+    from cyberclaw.config.settings import write_private_text
+
+    # No _OAUTH_LOCK here: refresh already holds it (non-reentrant) when saving.
+    write_private_text(_oauth_store_path(), json.dumps(bundle, indent=2))
 
 
 def logout_oauth() -> bool:
