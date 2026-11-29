@@ -42,6 +42,19 @@ The owner intends to give you this handoff after your current work is complete. 
 5. Work on a dedicated, isolated remediation branch/worktree based on the agreed HEAD. Preserve the original worktree. If no safe worktree can be created, report the blocker instead of making destructive changes.
 6. Use focused local commits when appropriate. Do not publish changes without explicit owner authorization.
 
+### 1.3 Maintainer directive: infrastructure-only remediation
+
+The owner plans to move active development to a private, self-hosted Gitea instance on ThothOS. Once the owner has migrated the repository, use the authorized local Gitea clone as the development source of truth. The GitHub copy of this document is a handoff reference, not authorization to synchronize or publish changes.
+
+**Repair the chassis, not the research content or AI behavior.**
+
+- Preserve legitimate existing cybersecurity research functionality, skill registrations, agent interfaces, providers, supported workflows, and compatible user data. Do not remove or disable legitimate skills or replace working features with generic refusals, empty implementations, mocks, or placeholders as a shortcut to fixing unrelated bugs.
+- Treat all existing skill content, research knowledge bases, model-facing system/developer prompts, role definitions, instruction templates, agent reasoning instructions, and inline or dynamically assembled prompt text as protected, outside the remediation scope. Do not edit, translate, optimize, restore, execute, or otherwise enhance jailbreak or offensive content. Do not change model policy or safety behavior. This is not a requirement to preserve or validate any unsafe capability.
+- Preserve security boundaries and authorization checks; defensive changes to strengthen or repair them remain permitted. If a protected component raises a real safety concern or would need a material change, document the issue without operational details, mark it BLOCKED_SCOPE or NEEDS_OWNER_DECISION, and proceed with unrelated work. Maintainer approval does not override applicable safety requirements.
+- Establish a baseline manifest of protected files (paths and SHA-256), legitimate skill/tool identifiers, provider registrations, public interfaces, and supported platforms. Verify protected files remain unchanged and review diffs for embedded prompt changes. Do not reproduce restricted content in the report. Validate legitimate functionality with inert fixtures and local stubs, not by exercising offensive behavior.
+- Prefer narrowly scoped changes in engine infrastructure, configuration, memory, task lifecycle, storage, API/UI, diagnostics, defensive access controls, Docker, packaging, dependencies, CI, and test infrastructure. Do not delete tests or weaken checks; use targeted regression tests and clean-install checks.
+- Finish current work first. Preserve the current branch and other agents' changes. Work on an isolated branch or worktree. Do not push to public GitHub, mirror local changes, merge, retag, publish, or deploy without separate owner authorization. No external targets, live secrets, or real provider calls during this assignment.
+
 ---
 
 ## 2. Verified baseline and limitations of the audit
@@ -82,6 +95,55 @@ The 40 findings below retain the IDs from the independent audit. Severity is an 
 Use `P1` for high-impact issues or release gates, `P2` for medium-priority engineering issues. No finding should be declared fixed solely because the existing test suite passes. Adjust severity only with evidence and document the rationale. The baseline observations may be stale if development has continued.
 
 ---
+
+### 2.3 Post-audit runtime smoke test and release reconciliation (2026-11-29)
+
+The owner supplied a new DeepSeek runtime report after the original independent audit. The report below is agent-reported evidence, not an independently reproduced runtime test. Keep the original 40 findings as historical records and reconcile each against the actual local Gitea HEAD. The following supplemental items are separate from the 40 original findings.
+
+**Reported installed-wheel validation (fresh virtual environment, isolated HOME):**
+
+| Path | Reported result |
+|---|---|
+| CLI --version, --help, --manual | PASS |
+| config set/get/list; doctor; plugins list; kb status | PASS |
+| Static code scan of the bundled demo | Six findings, English table rendered correctly |
+| REPL banner, prompts, bare help, /language | PASS |
+| Non-interactive invocation without credentials | Clear configuration-required message |
+| Report for nonexistent target | Clear target-not-found message |
+| Python regression suite | 1,885 tests passed |
+| Rust TUI tests | 147 tests passed; interactive native UI not launched |
+| Real provider-driven end-to-end run | NOT TESTED; no credentials available |
+| Actual full-screen native TUI session | NOT TESTED |
+
+**Independently verified GitHub metadata after receiving the report:**
+
+- Current main at the time of this addendum: `57b23d24b29d7af79a35e2b2440de6d56de70717`.
+- The only commit after the original audited main SHA changes `cyberclaw/i18n/en.json` and `cyberclaw/i18n/zh.json` to correct the doubled-backslash KB installation hint. See https://github.com/Lord1Egypt/CyberClaw/compare/1046e681...57b23d24.
+- CI, Release Preflight, and Release workflows all report success at that exact SHA:
+  - https://github.com/Lord1Egypt/CyberClaw/actions/runs/46204208484
+  - https://github.com/Lord1Egypt/CyberClaw/actions/runs/46204211255
+  - https://github.com/Lord1Egypt/CyberClaw/actions/runs/46204211256
+- The annotated `v0.1.0` tag now resolves to `57b23d24` rather than `572fe93e` as it did during the baseline audit. The published assets were updated at 2026-11-29T00:01:08Z. Therefore the specific old tag-versus-main mismatch in CC-002 is no longer observed at the current GitHub snapshot. However, reusing an already-published version/tag creates an immutable-release and cache/provenance concern. Do not retag or modify historical releases yourself. Preserve the observed history and recommend a fresh version for any future authorized release.
+- GitHub-reported asset digests (metadata only; binaries were not downloaded or independently hashed):
+  - Wheel SHA-256: `9eb3ec59b1029bb07367fe9cfe809e4f2e07a9b4b23475931803c2c389c4f029`.
+  - SDist SHA-256: `330da20739431d29f69d0b6eb468f47a0f9ec7d9e8f962050a28179d7a45063c`.
+- Do not infer that all other audit findings were resolved merely because these workflows passed.
+
+**Supplemental remediation/verification items:**
+
+| ID | Priority/status | Requirement and acceptance evidence |
+|---|---|---|
+| RT-001 | P2 / reported fixed; commit verified | KB install hint displayed incorrectly because of doubled backslashes in Rich markup. Preserve the fix. Verify rendered plain text in the installed artifact contains the literal `pip install cyberclaw[kb]` with no stray backslash, and add or confirm an appropriate regression test. Do not modify model-facing prompt content. |
+| RT-002 | P1 / reported fixed | The prior translation changed dependency `typer` to `type`. Verify the current package metadata and clean installation, retain the existing repair, and assert the expected CLI dependency in a packaging regression test. Do not redo an already correct fix. |
+| RT-003 | P2 / open, reproduce | DeepSeek reports that REPL `/help` returns "Unknown skill" while bare `help` works. Upstream parity is not proof of correctness. Confirm the documented command contract, correct only command routing or UI feedback if necessary, and test both forms, unknown commands, and unchanged legitimate skill resolution using inert fixtures. Do not edit skill definitions or model prompts. |
+| RT-004 | P1 / open, reproduce | Interactive invocation without configured credentials reportedly remains at "Thinking..." while the non-interactive path reports the missing configuration correctly. Add a deterministic credential preflight and clear actionable local error, with bounded waiting and clean cancellation; distinguish missing, invalid, or unavailable credentials without exposing secrets. Verify that valid local/mock configuration still passes the preflight. Do not bypass provider authentication or safety controls. |
+| RT-005 | P2 / verification gap | No provider-driven end-to-end run was demonstrated. Validate the ordinary lifecycle with a local deterministic mock provider, synthetic messages, harmless read-only fixtures, and a stubbed tool adapter: configuration, response parsing, state transitions, completion, failure, cancellation, persistence and report rendering. Do not request live API keys, test external targets, run an actual pentest, or exercise offensive capabilities. Clearly mark real-provider compatibility unverified if outside scope. |
+| RT-006 | P2 / verification gap | Rust unit/integration tests passed according to DeepSeek, but the native full-screen TUI was not interactively launched. Use a local PTY or equivalent supported test environment with an inert/mock backend. Check startup, resizing, key handling, normal exit, terminal restoration, missing-binary diagnostics, and clean installation/distribution. Record platform-specific limitations rather than claiming full validation. |
+| RT-007 | P1 / release evidence gap | Reconcile the new tag and artifacts against CC-002/CC-003/CC-034. Verify artifact contents, metadata, version consistency, clean install, and hashes of locally built candidate files tied to the exact source SHA. Do not reuse tags, publish, or alter GitHub assets. Record that the previously published tag changed and retain historical evidence. |
+
+The reported WSL curl issue from the original audit remains separately tracked as CC-038; it is not automatically resolved by the smoke test. Use the native executable for the host OS, preserve the original assertions, and verify on WSL if available. Report any unavailable environment as BLOCKED_ENV, not PASS.
+
+**Addendum acceptance:** RT-001 through RT-007 must each have a documented disposition, commit/evidence references where applicable, and an honest verification status. Keep the original 40-finding register and existing additional investigations intact. Re-run clean-install smoke tests on the final candidate and compare the protected prompt/skill manifest before and after remediation.
 
 ## 3. Master remediation register (40 findings)
 
