@@ -1,21 +1,22 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "cyberclaw"
-version = "0.1.0"
+version = "0.1.1"
 description = "AI-powered penetration testing CLI tool for cybersecurity professionals"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.10"
 authors = [
-    { name = "CyberClaw" },
+    { name = "CyberClaw contributors" },
+    { name = "UncleC (original VulnClaw author)" },
 ]
 keywords = ["pentest", "security", "ai", "mcp", "cli", "vulnerability", "red-team"]
 classifiers = [
     "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -105,6 +106,9 @@ exclude = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["cyberclaw"]
+# The production Web UI, copied in by scripts/release_preflight.py --build.
+# It is git-ignored, so it must be listed as an artifact to be packaged.
+artifacts = ["cyberclaw/web/frontend_dist/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "protocol/tui-v1.schema.json" = "cyberclaw/protocol/tui-v1.schema.json"
@@ -119,6 +123,7 @@ include = [
     "/protocol",
     "/README.md",
     "/LICENSE",
+    "/THIRD_PARTY_NOTICES.md",
     "/CONTRIBUTING.md",
     "/pyproject.toml",
 ]

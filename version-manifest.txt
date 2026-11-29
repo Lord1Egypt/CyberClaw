@@ -1,4 +1,4 @@
-VERSION=0.1.0
+VERSION=0.1.1
 
 # CyberClaw versioned file manifest
 # Keep these files in sync when bumping a release version.

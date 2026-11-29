@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.parametrize("evidence", [
-    "Status code: 503", "Response code：500", "Difference: 12",
+    "Status code: 503", "Response code\uff1a500", "Difference: 12",
     "CVE-2021-44228", "10.0.0.1", "42 bytes",
 ])
 def test_proof_patterns_match_numeric_evidence(evidence):
@@ -58,7 +58,7 @@ def test_no_doubled_regex_escapes_in_raw_strings(path):
 
 def test_tracked_files_contain_no_chinese_characters():
     """Owner requirement: CJK text is written as escapes, never as glyphs."""
-    cjk = re.compile(r"[㐀-䶿一-鿿豈-﫿　-〿＀-￯]")
+    cjk = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
     files = subprocess.run(
         ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.split("\n")

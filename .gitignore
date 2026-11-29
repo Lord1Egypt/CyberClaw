@@ -62,6 +62,7 @@ _test_report_raw.txt
 # Frontend build/deps
 frontend/node_modules/
 frontend/dist/
+cyberclaw/web/frontend_dist/
 frontend/.vite/
 frontend/.npm-cache/
 frontend/*.tsbuildinfo

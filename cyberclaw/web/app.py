@@ -70,14 +70,17 @@ except ImportError:  # pragma: no cover - exercised in CLI dry-run and tests
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).with_name("static")
 FRONTEND_DIST_DIR = PROJECT_ROOT / "frontend" / "dist"
+# Release wheels carry the production React build here (see pyproject.toml).
+PACKAGED_DIST_DIR = Path(__file__).with_name("frontend_dist")
 task_manager = WebTaskManager()
 
 
 def resolve_web_index() -> Path:
     """Return the preferred index file for the Web UI."""
-    dist_index = FRONTEND_DIST_DIR / "index.html"
-    if dist_index.exists():
-        return dist_index
+    for dist_dir in (FRONTEND_DIST_DIR, PACKAGED_DIST_DIR):
+        dist_index = dist_dir / "index.html"
+        if dist_index.exists():
+            return dist_index
     return STATIC_DIR / "index.html"
 
 
@@ -87,7 +90,7 @@ def resolve_web_asset(path: str) -> Path:
     if not normalized:
         return resolve_web_index()
 
-    for base_dir in (FRONTEND_DIST_DIR, STATIC_DIR):
+    for base_dir in (FRONTEND_DIST_DIR, PACKAGED_DIST_DIR, STATIC_DIR):
         candidate = (base_dir / normalized).resolve()
         base_resolved = base_dir.resolve()
         if base_resolved in candidate.parents and candidate.is_file():
