@@ -9,7 +9,7 @@ from collections import deque
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterator, Optional
+from typing import Any, Callable, Iterator, Optional
 from uuid import uuid4
 
 from cyberclaw.config.settings import KB_DIR
@@ -78,34 +78,51 @@ class MemoryStore:
 
     def _load(self) -> None:
         """Load the small key/value store; archives stay on disk as JSONL."""
-        if self._memory_file.exists():
-            try:
-                with open(self._memory_file, "r", encoding="utf-8") as handle:
-                    self._cache = json.load(handle)
-            except (json.JSONDecodeError, OSError):
-                self._cache = {}
+        self._cache = self._read_disk(preserve_corrupt=False)
 
-    def _save(self) -> None:
+    def _read_disk(self, *, preserve_corrupt: bool) -> dict[str, Any]:
+        if not self._memory_file.exists():
+            return {}
+        try:
+            with open(self._memory_file, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+            if isinstance(data, dict):
+                return data
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+            pass
+        if preserve_corrupt:
+            # About to overwrite: keep the unreadable file for manual recovery.
+            corrupt = self.store_dir / f"long_term.corrupt-{uuid4().hex[:12]}.json"
+            os.replace(self._memory_file, corrupt)
+        return {}
+
+    def _mutate(self, apply: Callable[[dict[str, Any]], Any]) -> None:
+        """Re-read, change and write under one lock so other instances' keys survive."""
+        with _file_lock(self.store_dir / ".long_term.lock"):
+            self._cache = self._read_disk(preserve_corrupt=True)
+            apply(self._cache)
+            self._write_locked()
+
+    def _write_locked(self) -> None:
         """Atomically persist key/value memory without exposing partial JSON."""
-        lock_path = self.store_dir / ".long_term.lock"
-        with _file_lock(lock_path):
-            temporary = self.store_dir / f".long_term.{os.getpid()}.{uuid4().hex}.tmp"
+        temporary = self.store_dir / f".long_term.{os.getpid()}.{uuid4().hex}.tmp"
+        try:
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with open(fd, "w", encoding="utf-8") as handle:
+                json.dump(self._cache, handle, ensure_ascii=False, indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, self._memory_file)
             try:
-                with open(temporary, "w", encoding="utf-8") as handle:
-                    json.dump(self._cache, handle, ensure_ascii=False, indent=2)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                os.replace(temporary, self._memory_file)
-                try:
-                    os.chmod(self._memory_file, 0o600)
-                except OSError:
-                    pass
-            finally:
-                temporary.unlink(missing_ok=True)
+                os.chmod(self._memory_file, 0o600)
+            except OSError:
+                pass
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def save(self, key: str, value: Any) -> None:
-        self._cache[key] = {"value": value, "updated_at": datetime.now().isoformat()}
-        self._save()
+        entry = {"value": value, "updated_at": datetime.now().isoformat()}
+        self._mutate(lambda cache: cache.__setitem__(key, entry))
 
     def retrieve(self, key: str) -> Optional[Any]:
         entry = self._cache.get(key)
@@ -115,8 +132,7 @@ class MemoryStore:
         return list(self._cache.keys())
 
     def delete(self, key: str) -> None:
-        self._cache.pop(key, None)
-        self._save()
+        self._mutate(lambda cache: cache.pop(key, None))
 
     def search(self, query: str) -> list[tuple[str, Any, float]]:
         results = []
